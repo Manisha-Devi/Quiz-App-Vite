@@ -862,31 +862,34 @@ function ExamPage() {
             </header>
 
             {!practiceMode && showHalfTimeWarning && (
-              <div className="time-warning half-time-warning">
-                ⏰ Half time reached! You have {formatTime(timeLeft)} remaining.
-                <button className="close-btn" onClick={closeHalfTimeWarning}>✖️</button>
+              <div className="time-warning half-time-warning" role="alert">
+                <span className="exam-alert-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                <div className="exam-alert-copy"><strong>Half Time Reached</strong><span>You have {formatTime(timeLeft)} remaining.</span></div>
+                <button type="button" className="close-btn" aria-label="Dismiss warning" onClick={closeHalfTimeWarning}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
               </div>
             )}
 
             {!practiceMode && showQuarterTimeWarning && (
-              <div className="time-warning quarter-time-warning">
-                ⚡ Quarter time left! Only {formatTime(timeLeft)} remaining. Speed up!
-                <button className="close-btn" onClick={closeQuarterTimeWarning}>✖️</button>
+              <div className="time-warning quarter-time-warning" role="alert">
+                <span className="exam-alert-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg></span>
+                <div className="exam-alert-copy"><strong>Quarter Time Left</strong><span>Only {formatTime(timeLeft)} remaining. Speed up!</span></div>
+                <button type="button" className="close-btn" aria-label="Dismiss warning" onClick={closeQuarterTimeWarning}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
               </div>
             )}
 
             {!practiceMode && showTimeWarning && timeLeft <= 300 && timeLeft > 0 && (
-              <div className="time-warning critical-time-warning">
-                🚨 CRITICAL: Only 5 minutes left! Please finish up immediately!
-                <button className="close-btn" onClick={closeTimeWarning}>✖️</button>
+              <div className="time-warning critical-time-warning" role="alert">
+                <span className="exam-alert-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10.3 4.5 2.8 18a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 4.5a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/></svg></span>
+                <div className="exam-alert-copy"><strong>Critical — 5 Minutes Left</strong><span>Please finish up immediately!</span></div>
+                <button type="button" className="close-btn" aria-label="Dismiss warning" onClick={closeTimeWarning}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
               </div>
             )}
 
             {!practiceMode && showTabLeaveWarning && (
-              <div className="time-warning tab-leave-warning">
-                ⚠️ WARNING #{tabLeaveWarnings}: Don't leave this tab during exam! 
-                {tabLeaveWarnings >= 2 && " Next leave will auto-submit your exam!"}
-                <button className="close-btn" onClick={closeTabLeaveWarning}>✖️</button>
+              <div className="time-warning tab-leave-warning" role="alert">
+                <span className="exam-alert-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10.3 4.5 2.8 18a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 4.5a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/></svg></span>
+                <div className="exam-alert-copy"><strong>Warning #{tabLeaveWarnings}</strong><span>Don't leave this tab during exam! {tabLeaveWarnings >= 2 && " Next leave will auto-submit your exam!"}</span></div>
+                <button type="button" className="close-btn" aria-label="Dismiss warning" onClick={closeTabLeaveWarning}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
               </div>
             )}
 
@@ -959,10 +962,11 @@ function ExamPage() {
         {/* Custom Submit Confirmation Modal */}
         {showSubmitModal && (
           <div className="submit-modal-overlay" onClick={timeLeft <= 0 ? undefined : cancelSubmit}>
-            <div className="submit-modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className={`submit-modal-content${timeLeft <= 0 ? " exam-time-ended" : ""}`} role="dialog" aria-modal="true" aria-labelledby="exam-submit-title" onClick={(e) => e.stopPropagation()}>
               <div className="submit-modal-header">
-                <h3 className="submit-modal-title">
-                  {timeLeft <= 0 ? "⏰ Time's Up!" : "Are You Sure?"}
+                <span className="exam-modal-icon">{timeLeft <= 0 ? (<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>) : (<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m8 14 3 3 5-6"/></svg>)}</span>
+                <h3 id="exam-submit-title" className="submit-modal-title">
+                  {timeLeft <= 0 ? "Time's Up!" : "Submit Exam?"}
                 </h3>
               </div>
               <div className="submit-modal-body">
@@ -976,12 +980,12 @@ function ExamPage() {
               <div className="submit-modal-footer">
                 {timeLeft > 0 && (
                   <button className="submit-modal-btn cancel-btn" onClick={cancelSubmit}>
-                    <span className="btn-icon">✗</span>
+                    <span className="btn-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg></span>
                     <span>Cancel</span>
                   </button>
                 )}
                 <button className="submit-modal-btn confirm-btn" onClick={confirmSubmit}>
-                  <span className="btn-icon">✓</span>
+                  <span className="btn-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6"/></svg></span>
                   <span>{timeLeft <= 0 ? "View Results" : "Submit"}</span>
                 </button>
               </div>

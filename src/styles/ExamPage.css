@@ -1043,3 +1043,61 @@
 }
 
 /* 4F curve border matches the navigator panel in both themes. */
+
+
+/* Approved Soft Pastel exam alerts and confirmation states. */
+.exam-ui .half-time-warning { --alert-bg:#eff6ff; --alert-ink:#1d4ed8; --alert-edge:#bfdbfe; }
+.exam-ui .quarter-time-warning { --alert-bg:#fff3df; --alert-ink:#9a3412; --alert-edge:#fed7aa; }
+.exam-ui .critical-time-warning { --alert-bg:#fee2e2; --alert-ink:#b91c1c; --alert-edge:#fca5a5; }
+.exam-ui .tab-leave-warning { --alert-bg:#fff0ef; --alert-ink:#b91c1c; --alert-edge:#fecaca; }
+.exam-ui.dark-mode .half-time-warning { --alert-bg:#263b60; --alert-ink:#93c5fd; --alert-edge:#405b83; }
+.exam-ui.dark-mode .quarter-time-warning { --alert-bg:#53392a; --alert-ink:#fdba74; --alert-edge:#815637; }
+.exam-ui.dark-mode .critical-time-warning { --alert-bg:#49262c; --alert-ink:#fca5a5; --alert-edge:#85434b; }
+.exam-ui.dark-mode .tab-leave-warning { --alert-bg:#422b30; --alert-ink:#fca5a5; --alert-edge:#70434b; }
+.exam-ui .time-warning,.exam-ui.dark-mode .time-warning {
+  box-sizing:border-box; flex-shrink:0; width:auto; margin:6px 20px;
+  padding:8px 10px; gap:10px; text-align:left; border-radius:10px;
+  background:var(--alert-bg) !important; color:var(--alert-ink) !important;
+  border:1px solid var(--alert-edge) !important; box-shadow:none; animation:none !important;
+}
+.exam-ui .exam-alert-icon { display:grid; place-items:center; width:36px; height:36px; flex:0 0 36px; border-radius:9px; background:var(--alert-edge); }
+.exam-ui .exam-alert-icon svg { width:21px; height:21px; }
+.exam-ui .exam-alert-copy { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; line-height:1.35; }
+.exam-ui .exam-alert-copy strong { font-size:13px; font-weight:600; }
+.exam-ui .exam-alert-copy span { font-size:12px; font-weight:400; }
+.exam-ui .time-warning .close-btn { display:grid; place-items:center; width:32px; height:36px; flex:0 0 32px; color:inherit; border-radius:7px; margin:0; }
+.exam-ui .time-warning .close-btn svg { width:19px; height:19px; }
+.exam-ui .time-warning .close-btn:hover { background:var(--alert-edge); transform:none; }
+.exam-ui .time-warning .close-btn:focus-visible,.exam-ui .submit-modal-btn:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+.exam-ui .submit-modal-content { box-sizing:border-box; background:#fff; border:1px solid #e0e3eb; border-radius:16px; max-width:400px; }
+.exam-ui .submit-modal-header { display:flex; flex-direction:column; align-items:center; gap:12px; padding:20px 20px 0; }
+.exam-ui .exam-modal-icon { display:grid; place-items:center; width:48px; height:48px; border-radius:50%; background:#ede9fe; color:#6355ca; }
+.exam-ui .exam-modal-icon svg { width:27px; height:27px; }
+.exam-ui .exam-time-ended .exam-modal-icon { background:#ffedd5; color:#c2410c; }
+.exam-ui .submit-modal-title { color:#334155; font-size:20px; }
+.exam-ui .submit-modal-body { padding:14px 20px 18px; }
+.exam-ui .submit-modal-body p { color:#64748b; }
+.exam-ui .submit-modal-footer { padding:0 20px 20px; gap:8px; }
+.exam-ui .submit-modal-btn { flex:1; min-width:0; min-height:44px; padding:10px; border-radius:9px; border:1px solid transparent; font-weight:600; }
+.exam-ui .submit-modal-btn .btn-icon { display:flex; }
+.exam-ui .submit-modal-btn svg { width:17px; height:17px; }
+.exam-ui .submit-modal-btn.cancel-btn { background:#f1f5f9; color:#475569; border-color:#e0e3eb; }
+.exam-ui .submit-modal-btn.confirm-btn { background:#dcfce7; color:#166534; border-color:#bbf7d0; }
+.exam-ui .exam-time-ended .confirm-btn { background:#ede9fe; color:#6355ca; border-color:#c4b5fd; }
+.exam-ui.dark-mode .submit-modal-content { background:#25252c; border-color:#484851; }
+.exam-ui.dark-mode .submit-modal-title { color:#f1f5f9; }
+.exam-ui.dark-mode .submit-modal-body p { color:#cbd5e1; }
+.exam-ui.dark-mode .exam-modal-icon { background:#44335e; color:#c4b5fd; }
+.exam-ui.dark-mode .exam-time-ended .exam-modal-icon { background:#53392a; color:#fdba74; }
+.exam-ui.dark-mode .submit-modal-btn.cancel-btn { background:#383d47; color:#cbd5e1; border-color:#484851; }
+.exam-ui.dark-mode .submit-modal-btn.confirm-btn { background:#1d4034; color:#86efac; border-color:#376b50; }
+.exam-ui.dark-mode .exam-time-ended .confirm-btn { background:#44335e; color:#c4b5fd; border-color:#655481; }
+.exam-ui .submit-modal-btn:hover { filter:brightness(.96); transform:none; }
+@media(max-width:768px) {
+  .exam-ui .time-warning,.exam-ui.dark-mode .time-warning { margin:4px 10px; padding:7px 8px; gap:8px; }
+  .exam-ui .exam-alert-icon { width:32px; height:32px; flex-basis:32px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .exam-ui .submit-modal-overlay,.exam-ui .submit-modal-content { animation:none; }
+  .exam-ui .submit-modal-btn,.exam-ui .time-warning .close-btn { transition:none; }
+}
