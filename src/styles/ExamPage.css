@@ -922,3 +922,12 @@
     .exam-ui.dark-mode .exam-right { transition:none; }
   }
 }
+
+
+/* Keep the fullscreen control behind the mobile navigator and attached close button. */
+@media(max-width:768px) {
+  .exam-ui > .fullscreen-btn-container { z-index:90; }
+  .exam-ui .exam-right { z-index:99; }
+  .exam-ui .exam-navigator-close-row { z-index:2; }
+  .exam-ui .exam-navigator-close-circle { position:relative; z-index:1; }
+}
