@@ -40,9 +40,9 @@ function App() {
 
   if (isLoading) {
     return (
-      <div className="loading-screen">
-        <div className="loading-spinner"></div>
-        <p>Initializing IndexedDB application...</p>
+      <div role="status" aria-live="polite" style={{ minHeight: "100dvh", display: "grid", placeContent: "center", textAlign: "center", gap: "12px" }}>
+        <strong style={{ color: "#7060cb", fontSize: "1.25rem" }}>Vidya Neer</strong>
+        <span>Loading...</span>
       </div>
     );
   }
