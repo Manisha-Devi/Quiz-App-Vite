@@ -1,0 +1,3 @@
+# Always revalidate HTML, route responses and the service worker after deployment.
+/*
+  Cache-Control: no-cache, max-age=0, must-revalidate
