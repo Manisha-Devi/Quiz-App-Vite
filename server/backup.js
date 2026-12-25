@@ -2,17 +2,15 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { constants } from "node:fs";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import JSZip from "jszip";
 
-const MAX_BYTES = 128 * 1024 * 1024;
-const MAX_ENTRIES = 20000;
 const digest = value => createHash("sha256").update(value).digest();
 
 export async function buildBackup({ dataDirectory, assetDirectory, resourceDirectory }) {
   const zip = new JSZip();
   zip.folder("data");
-  let bytes = 0;
-  let count = 0;
   async function walk(directory, target, { optional = false, skip = [] } = {}) {
     let entries;
     try {
@@ -26,23 +24,22 @@ export async function buildBackup({ dataDirectory, assetDirectory, resourceDirec
     zip.folder(target);
     for (const entry of entries.sort((a,b) => a.name.localeCompare(b.name))) {
       if (skip.includes(entry.name)) continue;
-      if (++count > MAX_ENTRIES) throw Object.assign(new Error("Backup entry limit exceeded."), { status: 413 });
       if (entry.name.includes("\\")) throw new Error("Invalid backup filename");
       const source = path.join(directory, entry.name);
       const dest = target + "/" + entry.name;
       if (entry.isSymbolicLink()) throw new Error("Symbolic links are not supported in backups");
       if (entry.isDirectory()) { await walk(source, dest); continue; }
       if (!entry.isFile()) throw new Error("Unsupported backup file type");
-      const file = await fs.open(source, constants.O_RDONLY | (constants.O_NOFOLLOW || 0));
-      try {
-        const stat = await file.stat();
-        if (!stat.isFile()) throw new Error("Invalid backup file");
-        if (stat.size > MAX_BYTES - bytes) throw Object.assign(new Error("Backup exceeds 128 MiB limit."), { status: 413 });
-        const data = await file.readFile();
-        bytes += data.length;
-        if (bytes > MAX_BYTES) throw Object.assign(new Error("Backup exceeds 128 MiB limit."), { status: 413 });
-        zip.file(dest, data, { date: stat.mtime });
-      } finally { await file.close(); }
+      const stat = await fs.lstat(source);
+      if (!stat.isFile()) throw new Error("Invalid backup file");
+      const stream = Readable.from((async function* () {
+        const file = await fs.open(source, constants.O_RDONLY | (constants.O_NOFOLLOW || 0));
+        try {
+          if (!(await file.stat()).isFile()) throw new Error("Invalid backup file");
+          for await (const chunk of file.createReadStream({ autoClose: false })) yield chunk;
+        } finally { await file.close(); }
+      })(), { objectMode: false });
+      zip.file(dest, stream, { date: stat.mtime });
     }
   }
   await walk(dataDirectory, "data", { optional: true, skip: ["json", "resources"] });
@@ -70,13 +67,20 @@ export function createBackupHandler({ dataDirectory, assetDirectory, resourceDir
     if (busy) return response.status(429).json({ error: "A backup is already running." });
     busy = true;
     try {
-      const zip = await withSnapshot(() => buildBackup({ dataDirectory, assetDirectory, resourceDirectory }));
-      const archive = await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE", compressionOptions: { level: 3 } });
+
       const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
       const stamp = ["year","month","day"].map(key => date.find(p => p.type === key).value).join("-");
-      response.attachment("VidyaNeer_Backup_" + stamp + ".zip");
-      response.type("application/zip").send(archive);
-    } catch (error) { next(error); }
+      await withSnapshot(async () => {
+        const zip = await buildBackup({ dataDirectory, assetDirectory, resourceDirectory });
+        if (response.destroyed) return;
+        response.attachment("VidyaNeer_Backup_" + stamp + ".zip");
+        response.type("application/zip");
+        await pipeline(zip.generateNodeStream({ streamFiles: true, compression: "DEFLATE", compressionOptions: { level: 3 } }), response);
+      });
+    } catch (error) {
+      if (!response.headersSent && !response.destroyed) next(error);
+      else console.error("Backup stream interrupted:", error.message);
+    }
     finally { busy = false; }
   };
 }
