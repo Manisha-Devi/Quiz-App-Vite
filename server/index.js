@@ -3,41 +3,18 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import express from "express";
-import { JSONFilePreset } from "lowdb/node";
 import { createQuestionBankService } from "./questionBank.js";
 
 const projectRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "..",
 );
-const dataFile =
-  process.env.LOWDB_FILE ||
-  path.join(projectRoot, "data", "question-bank.json");
-const bundledJsonDirectory = path.join(projectRoot, "public", "json");
-
-await fs.mkdir(path.dirname(dataFile), { recursive: true });
-const db = await JSONFilePreset(dataFile, { files: {} });
-db.data.files ||= {};
-await db.write();
+const bundledJsonDirectory = process.env.QUESTION_BANK_DIR || path.join(projectRoot, "public", "json");
+await fs.mkdir(bundledJsonDirectory, { recursive: true });
 
 const questionBank = createQuestionBankService({
-  db,
   assetDirectory: bundledJsonDirectory,
 });
-
-// Seed a fresh LowDB database from the bundled question banks.
-// Never overwrite an existing database on startup.
-if (Object.keys(db.data.files).length === 0) {
-  try {
-    const result = await questionBank.importBundledFiles();
-    console.log(`Automatic question-bank import: ${result.imported} file(s).`);
-    if (result.errors.length > 0) {
-      console.warn("Bundled question-bank validation errors:", result.errors);
-    }
-  } catch (error) {
-    console.error("Automatic question-bank import failed:", error);
-  }
-}
 
 const app = express();
 app.disable("x-powered-by");
