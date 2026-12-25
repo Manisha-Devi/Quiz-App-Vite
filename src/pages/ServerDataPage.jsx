@@ -99,7 +99,13 @@ function ServerDataPage() {
   };
   const count = items => items.reduce((sum, f) => sum + (Number(f.questionCount) || 0), 0);
   const subjects = new Set(examFiles.map(f => indexOf(f)[0])).size;
-  const filteredFiles = examFiles.filter(f => [titleOf(f), f.filename, ...indexOf(f)].join(" ").toLowerCase().includes(searchTerm.trim().toLowerCase()));
+  // Comma-separated terms use OR matching; spaces inside each term remain a phrase.
+  const searchTerms = [...new Set(searchTerm.split(",").map(term => term.trim().toLowerCase()).filter(Boolean))];
+  const isSearching = searchTerms.length > 0;
+  const filteredFiles = examFiles.filter(f => {
+    const searchable = [titleOf(f), f.filename, ...indexOf(f)].join(" ").toLowerCase();
+    return !isSearching || searchTerms.some(term => searchable.includes(term));
+  });
   const selectedFiles = examFiles.filter(f => selectedNames.includes(f.filename));
   const tree = { children: new Map(), files: [] };
   for (const file of filteredFiles) {
@@ -121,7 +127,7 @@ function ServerDataPage() {
     {[...node.children].sort(([a],[b]) => a === "Other Question Banks" ? 1 : b === "Other Question Banks" ? -1 : a.localeCompare(b)).map(([name, child]) => {
       const parts = [...prefix, name];
       const key = JSON.stringify(parts);
-      const expanded = opened.has(key) || Boolean(searchTerm.trim());
+      const expanded = opened.has(key) || isSearching;
       return <div key={key} className="vn-topic-folder">
         <button type="button" className="vn-folder-button" aria-expanded={expanded} onClick={() => setOpened(old => { const next = new Set(old); if(next.has(key)) next.delete(key); else next.add(key); return next; })}>
           <DashboardIcon name={expanded ? "folderOpen" : "folder"} className="vn-folder-icon" />
@@ -191,12 +197,12 @@ function ServerDataPage() {
           {[[subjects,"Subjects","folder"],[examFiles.length,"Topics","book"],[count(examFiles),"MCQ'S","clipboard"]].map(([value,label,icon]) => <div key={label} className="vn-stat-cell"><div className="vn-stat-value"><DashboardIcon name={icon} className="vn-stat-icon" /><strong>{loading ? "—" : value.toLocaleString("en-IN")}</strong></div><span className="vn-stat-label">{label}</span></div>)}
         </div>
         <div className="vn-search-row">
-          <input aria-label="Search topics" placeholder="Search topics..." value={searchTerm} onChange={e=>setSearchTerm(e.target.value)} />
+          <input aria-label="Search topics" placeholder="Search topics (e.g. Excel, Word)" value={searchTerm} onChange={e=>setSearchTerm(e.target.value)} />
           <button type="button" className="vn-refresh-icon" aria-label="Refresh topics" title="Refresh topics" onClick={loadFiles} disabled={loading}><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 8a7 7 0 0 1 12-2l2 6M4 12l2 6a7 7 0 0 0 12-2"/></svg></button>
         </div>
         {!loading && files.some(f => !f.metadata) && <p role="alert">Some server files are missing metadata. Check the deployed server branch and question-bank directory.</p>}
         {error && <pre className="server-message error" role="alert">{error}</pre>}
-        <div className="vn-browse"><span className="vn-browse-title"><DashboardIcon name="notebookTabs" /><strong>Browse Subjects</strong></span><button type="button" className="vn-expand-toggle" aria-label={allOpen ? "Collapse All" : "Expand All"} title={allOpen ? "Collapse All" : "Expand All"} disabled={!keys.length || Boolean(searchTerm.trim())} onClick={()=>setOpened(allOpen ? new Set() : new Set(keys))}><DashboardIcon name={allOpen ? "collapse" : "expand"} /></button></div>
+        <div className="vn-browse"><span className="vn-browse-title"><DashboardIcon name="notebookTabs" /><strong>Browse Subjects</strong></span><button type="button" className="vn-expand-toggle" aria-label={allOpen ? "Collapse All" : "Expand All"} title={allOpen ? "Collapse All" : "Expand All"} disabled={!keys.length || isSearching} onClick={()=>setOpened(allOpen ? new Set() : new Set(keys))}><DashboardIcon name={allOpen ? "collapse" : "expand"} /></button></div>
         {loading ? <div className="vn-loading" role="status">{[1,2,3].map(i=><div key={i}/>)}<span>Loading server topics…</span></div> : filteredFiles.length ? <div className="vn-topic-tree">{renderTree(tree)}</div> : <div className="vn-empty">{error ? "Unable to load topics. Try Refresh." : "No matching topics found."}</div>}
         <div className="vn-selected"><span>{selectedFiles.length} {selectedFiles.length === 1 ? "Topic" : "Topics"} Selected</span><strong>{count(selectedFiles)} MCQ'S</strong></div>
         {selectedFiles.length > 0 && <>
