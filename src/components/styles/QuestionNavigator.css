@@ -242,3 +242,77 @@
   .exam-ui .exam-right .legend-pill { font-size:10px; padding:5px 8px; gap:4px; }
   .exam-ui .exam-right .legend-pill input[type="checkbox"] { width:12px; height:12px; }
 }
+
+
+/* Approved Option 2 — Soft Pastel, for light and dark exam themes.
+   Keep panel geometry, question status and filter behavior unchanged. */
+.question-navigator .nav-dot.answered,
+.question-navigator .legend-pill.answered {
+  --nav-accent:#15803d; --nav-soft:#dcfce7; --nav-ink:#166534;
+  --nav-night:#1d4034; --nav-light:#86efac;
+}
+.question-navigator .nav-dot.review,
+.question-navigator .legend-pill.review {
+  --nav-accent:#2563eb; --nav-soft:#dbeafe; --nav-ink:#1d4ed8;
+  --nav-night:#263b60; --nav-light:#93c5fd;
+}
+.question-navigator .nav-dot.review-answered,
+.question-navigator .legend-pill.review-answered {
+  --nav-accent:#ea580c; --nav-soft:#ffedd5; --nav-ink:#9a3412;
+  --nav-night:#53392a; --nav-light:#fdba74;
+}
+.question-navigator .nav-dot.not-visited,
+.question-navigator .legend-pill.not-visited {
+  --nav-accent:#64748b; --nav-soft:#f1f5f9; --nav-ink:#475569;
+  --nav-night:#383d47; --nav-light:#cbd5e1;
+}
+.question-navigator .nav-dot.active,
+.question-navigator .legend-pill.current {
+  --nav-accent:#6d28d9; --nav-soft:#ede9fe; --nav-ink:#6d28d9;
+  --nav-night:#44335e; --nav-light:#c4b5fd;
+}
+.question-navigator .nav-dot {
+  background:var(--nav-soft);
+  color:var(--nav-ink);
+  border:1px solid color-mix(in srgb,var(--nav-accent) 25%,transparent);
+  box-shadow:none;
+  transition:transform .15s ease;
+}
+.question-navigator .nav-dot:hover { transform:none; box-shadow:none; }
+.question-navigator .nav-dot:active { transform:scale(.92); }
+.question-navigator .nav-dot.active {
+  background:linear-gradient(145deg,#a78bfa,#6d28d9);
+  color:#fff;
+  box-shadow:0 0 0 3px #a78bfa55;
+}
+.question-navigator .legend-pill {
+  background:var(--nav-soft);
+  color:var(--nav-ink);
+  border:1px solid transparent;
+  border-radius:7px;
+  box-shadow:none;
+}
+.question-navigator .legend-pill:hover:not(.active):not(.current) {
+  opacity:1; transform:none; box-shadow:none;
+}
+.question-navigator .legend-pill input[type="checkbox"] { accent-color:var(--nav-accent); }
+.question-navigator .legend-pill:has(input:checked) {
+  outline:2px solid var(--nav-accent);
+  outline-offset:1px;
+}
+.question-navigator .legend-pill.current svg { flex-shrink:0; }
+.dark-mode .question-navigator .legend-pill,
+.dark-mode .question-navigator .nav-dot:not(.active) {
+  background:var(--nav-night);
+  color:var(--nav-light);
+}
+.dark-mode .question-navigator .legend-pill:has(input:checked) { outline-color:var(--nav-light); }
+.question-navigator .nav-dot:focus-visible,
+.question-navigator .legend-pill:has(input:focus-visible) {
+  outline:2px solid #8b5cf6;
+  outline-offset:2px;
+}
+@media(prefers-reduced-motion:reduce) {
+  .question-navigator .nav-dot,
+  .question-navigator .legend-pill { transition:none; }
+}

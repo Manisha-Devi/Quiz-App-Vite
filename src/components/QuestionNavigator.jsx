@@ -99,14 +99,7 @@ const QuestionNavigator = React.memo(function QuestionNavigator({
 
       <div className="legend">
         <div className="legend-row">
-          <label className="legend-pill answered">
-            <input
-              type="checkbox"
-              checked={selectedTypes.includes("answered")}
-              onChange={() => handleTypeToggle("answered")}
-            />
-            Answered ({counts.answered})
-          </label>
+          <span className="legend-pill current"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg> Current</span>
 
           <label className="legend-pill review">
             <input
@@ -117,7 +110,14 @@ const QuestionNavigator = React.memo(function QuestionNavigator({
             Review ({counts.reviewOnly})
           </label>
 
-          <span className="legend-pill current">🎯Current</span>
+          <label className="legend-pill answered">
+            <input
+              type="checkbox"
+              checked={selectedTypes.includes("answered")}
+              onChange={() => handleTypeToggle("answered")}
+            />
+            Answered ({counts.answered})
+          </label>
         </div>
 
         <div className="legend-row">
