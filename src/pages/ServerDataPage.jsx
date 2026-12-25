@@ -216,7 +216,7 @@ function ServerDataPage() {
         </div>
         <div className="vn-search-row">
           <input aria-label="Search topics" placeholder="Search topics..." value={searchTerm} onChange={e=>setSearchTerm(e.target.value)} />
-          <button type="button" className="refresh-btn" onClick={loadFiles} disabled={loading}>↻ Refresh</button>
+          <button type="button" className="vn-refresh-icon" aria-label="Refresh topics" title="Refresh topics" onClick={loadFiles} disabled={loading}><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 8a7 7 0 0 1 12-2l2 6M4 12l2 6a7 7 0 0 0 12-2"/></svg></button>
         </div>
         {!loading && files.some(f => !f.metadata) && <p role="alert">Some server files are missing metadata. Check the deployed server branch and question-bank directory.</p>}
         {message && <p className="server-message success">{message}</p>}
