@@ -1035,3 +1035,9 @@
   .exam-ui .exam-navigator-close-circle:hover svg { background:#ddd6fe; }
   .exam-ui.dark-mode .exam-navigator-close-circle:hover svg { background:#51406e; }
 }
+
+
+/* Mobile: retain only Submit Exam in the footer; desktop actions unchanged. */
+@media(max-width:768px) {
+  .exam-ui .exam-footer .footer-left { display:none; }
+}
