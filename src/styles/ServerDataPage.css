@@ -429,3 +429,8 @@
 .vn-selected-scroll{display:flex;align-items:center;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;max-width:100%;min-width:0;padding:6px;margin-top:10px;border:1px solid var(--vn-border);background:var(--vn-surface);border-radius:28px;scrollbar-width:thin;scrollbar-color:#7060cb transparent}.vn-selected-chip{display:flex;align-items:center;gap:8px;flex:0 0 auto;white-space:nowrap;background:#7060cb;color:#fff;border-radius:24px;padding:5px 8px 5px 14px;font-size:.85rem;font-weight:600}.vn-selected-chip button{display:grid;place-items:center;width:32px;height:32px;flex-shrink:0;border:0;border-radius:50%;background:#ffffff22;color:white;font:inherit;font-size:1.2rem;cursor:pointer;padding:0}.vn-clear-row{display:flex;justify-content:flex-end;margin-top:8px}.vn-clear-row button{border:1px solid var(--vn-border);border-radius:8px;padding:8px 12px;background:transparent;color:inherit;font:inherit;font-size:.85rem;cursor:pointer}.vn-selected-scroll:focus-visible{outline:2px solid var(--vn-accent);outline-offset:2px}
 
 @media(min-width:900px){.server-data-page .vn-exam-panel{max-width:960px;margin-left:auto;margin-right:auto;padding:28px}.vn-exam-panel .vn-stat-grid{gap:14px}.vn-exam-panel .vn-topic-tree{gap:12px}}
+
+/* Keep the fixed header clearance equal to its actual responsive height. */
+.server-data-page{padding-top:calc(clamp(60px, 8vh, 80px) + 14px)}
+.server-data-page .vn-exam-panel{margin-top:0}
+@media(max-width:768px){.server-data-page{padding-top:calc(clamp(54px, 8vh, 80px) + 12px)}}
