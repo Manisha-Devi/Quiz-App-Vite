@@ -228,7 +228,6 @@ function ServerDataPage() {
           <div className="vn-selected-scroll" role="region" aria-label="Selected topics" tabIndex={0}>
             {selectedFiles.map(file => <div className="vn-selected-chip" key={file.filename}><span>{titleOf(file)} ({file.questionCount})</span><button type="button" aria-label={`Remove ${titleOf(file)}`} onClick={()=>toggleFile(file.filename)}>×</button></div>)}
           </div>
-          <div className="vn-clear-row"><button type="button" onClick={()=>setSelectedNames([])}>Clear All</button></div>
         </>}
         <div className="action-section">
           <button type="button" className="vn-continue-btn" onClick={continueToSetup} disabled={!selectedFiles.length || loading}>Continue with {selectedFiles.length} {selectedFiles.length === 1 ? "topic" : "topics"} →</button>
