@@ -41,17 +41,13 @@ async function createFixture() {
     Buffer.from("unused-image"),
   );
 
-  const db = {
-    data: { files: {} },
-    async write() {},
-  };
-  const service = createQuestionBankService({ db, assetDirectory });
+  const service = createQuestionBankService({ assetDirectory });
 
-  return { root, db, service };
+  return { root, assetDirectory, service };
 }
 
 test("sync imports bundled files while list results contain metadata only", async () => {
-  const { root, db, service } = await createFixture();
+  const { root, assetDirectory, service } = await createFixture();
   try {
     const result = await service.importBundledFiles();
     assert.equal(result.imported, 1);
@@ -61,7 +57,7 @@ test("sync imports bundled files while list results contain metadata only", asyn
     assert.equal(result.files[0].questionCount, 3);
     assert.deepEqual(result.files[0].levelCounts, { 0: 1, 1: 1, 2: 1 });
     assert.equal(Object.hasOwn(result.files[0], "questions"), false);
-    assert.equal(db.data.files["Image Bank"].questions.length, 3);
+    assert.equal(JSON.parse(await fs.readFile(path.join(assetDirectory, "Image Bank.json"), "utf8")).length, 3);
   } finally {
     await fs.rm(root, { recursive: true, force: true });
   }
@@ -124,4 +120,15 @@ test("server range selection keeps source order and validates question files", a
   } finally {
     await fs.rm(root, { recursive: true, force: true });
   }
+});
+
+test("uploaded files persist directly and survive service recreation", async () => {
+  const { root, assetDirectory, service } = await createFixture();
+  try {
+    const result = await service.importUploadedFiles([{ filename: "New.json", questions: [makeQuestion(1, 0)] }]);
+    assert.equal(result.imported, 1);
+    const fresh = createQuestionBankService({ assetDirectory });
+    assert.equal((await fresh.listFiles()).find(file => file.filename === "New").questionCount, 1);
+    assert.equal(JSON.parse(await fs.readFile(path.join(assetDirectory, "New.json"), "utf8"))[0].id, 1);
+  } finally { await fs.rm(root, { recursive: true, force: true }); }
 });
