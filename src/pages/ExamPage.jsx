@@ -834,21 +834,29 @@ function ExamPage() {
           <div className="exam-ui">
             <header className="exam-header">
               <div className="page-title">
-                <span className="title-icon">📚</span>
+                <span className="title-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 7C9 4 5 4 2 5v15c4-1 7-1 10 2 3-3 6-3 10-2V5c-3-1-7-1-10 2Zm0 0v15"/></svg>
+                </span>
                 <span className="title-text">{practiceMode ? 'Practice' : 'Exam'}</span>
               </div>
               <div className="header-controls">
-                <div className={`timer-box ${getTimerColorClass()}`}>
-                  {practiceMode ? '∞' : formatTime(timeLeft)}
+                <div className={`timer-box ${getTimerColorClass()}`} title={practiceMode ? 'Unlimited practice time' : 'Time remaining'}>
+                  <svg className="exam-timer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 2h4M12 14l3-3M19 5l2 2"/><circle cx="12" cy="14" r="8"/></svg>
+                  <span className="exam-timer-value">{practiceMode ? '∞' : formatTime(timeLeft)}</span>
                 </div>
-                <button className="theme-toggle-btn" onClick={toggleDarkMode} title="Toggle Dark Mode">
-                  {isDarkMode ? '☀️' : '🌙'}
+                <button type="button" className="theme-toggle-btn" onClick={toggleDarkMode} title="Toggle Dark Mode" aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    {isDarkMode ? <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></> : <path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/>}
+                  </svg>
                 </button>
-                <button className={`bold-toggle-btn ${isBoldMode ? 'active' : ''}`} onClick={toggleBoldMode} title="Toggle Bold Mode">
-                  <strong>B</strong>
+                <button type="button" className={`bold-toggle-btn ${isBoldMode ? 'active' : ''}`} onClick={toggleBoldMode} title="Toggle Bold Mode" aria-label="Toggle bold mode" aria-pressed={isBoldMode}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 12h8a4 4 0 0 1 0 8H6V4h7a4 4 0 0 1 0 8"/></svg>
                 </button>
-                <button className="toggle-btn" onClick={() => setIsSidebarOpen(o => !o)}>
-                  {isMobile ? (isSidebarOpen ? '⬇️' : '⬆️') : (isSidebarOpen ? '⬅️' : '➡️')}
+                <button type="button" className="toggle-btn" onClick={() => setIsSidebarOpen(o => !o)} title={isSidebarOpen ? 'Close question navigator' : 'Open question navigator'} aria-label={isSidebarOpen ? 'Close question navigator' : 'Open question navigator'} aria-expanded={isSidebarOpen}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    {isMobile ? <><path d="M3 15h18"/><path d={isSidebarOpen ? 'm9 7 3 3 3-3' : 'm9 10 3-3 3 3'}/></> : <><path d="M15 3v18"/><path d={isSidebarOpen ? 'm7 9 3 3-3 3' : 'm10 9-3 3 3 3'}/></>}
+                  </svg>
                 </button>
               </div>
             </header>

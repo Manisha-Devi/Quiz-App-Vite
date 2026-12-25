@@ -795,3 +795,53 @@
 .exam-ui .exam-header .timer-box{margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:768px){.exam-ui .exam-header{padding-inline:12px}.exam-ui .exam-header .header-controls{gap:5px}.exam-ui .exam-header .header-controls>button{width:40px;height:40px}.exam-ui .exam-header .page-title{gap:6px;font-size:18px}.exam-ui .exam-header .title-icon{font-size:22px}}
 @media(max-width:360px){.exam-ui .exam-header{padding-inline:8px;gap:4px}.exam-ui .exam-header .header-controls{gap:4px}.exam-ui .exam-header .header-controls>button{width:36px;height:38px}.exam-ui .exam-header .timer-box{padding:5px 8px}.exam-ui .exam-header .page-title{font-size:16px;gap:4px}.exam-ui .exam-header .title-icon{font-size:19px}}
+
+/* Premium Compact exam header — match home and setup without changing timer states. */
+.exam-ui .exam-header {
+  height:52px; min-height:52px; max-height:52px;
+  padding:0 24px; gap:8px; align-items:center;
+  box-shadow:0 3px 12px rgba(0,0,0,.09);
+}
+.exam-ui .exam-header .page-title { flex:1 1 auto; min-width:0; font-size:22px; gap:8px; }
+.exam-ui .exam-header .title-icon { display:grid; place-items:center; flex-shrink:0; filter:none; }
+.exam-ui .exam-header .title-icon svg { width:26px; height:26px; }
+.exam-ui .exam-header .title-text { min-width:0; }
+.exam-ui .exam-header .header-controls { gap:6px; }
+.exam-ui .exam-header .timer-box {
+  display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  padding:0 8px; height:30px; box-sizing:border-box; border-radius:8px;
+  font-size:14px; line-height:1; font-weight:700; font-variant-numeric:tabular-nums;
+}
+.exam-ui .exam-header .exam-timer-icon { display:block; width:16px; height:16px; flex:0 0 16px; }
+.exam-ui .exam-header .exam-timer-value { display:block; line-height:1; }
+.exam-ui .exam-header .header-controls>button {
+  width:44px; min-width:0; height:44px; padding:0; margin:0;
+  border:0; border-radius:8px; background:transparent; color:#fff;
+  box-shadow:none; transform:none; backdrop-filter:none;
+}
+.exam-ui .exam-header .header-controls>button svg { display:block; width:23px; height:23px; }
+.exam-ui .exam-header .header-controls>button:hover { background:rgba(255,255,255,.13); }
+.exam-ui .exam-header .header-controls>button:focus-visible { outline:2px solid #fff; outline-offset:-2px; }
+.exam-ui .exam-header .bold-toggle-btn.active { background:rgba(255,255,255,.26); color:#fff; }
+.exam-ui.dark-mode .exam-header .title-icon { color:#b6aaff; }
+.exam-ui.dark-mode .exam-header .theme-toggle-btn { background:transparent !important; border:0 !important; color:#ffd166 !important; }
+.exam-ui.dark-mode .exam-header .toggle-btn { background:transparent !important; border:0 !important; color:#fff !important; }
+.exam-ui.dark-mode .exam-header .theme-toggle-btn:hover,
+.exam-ui.dark-mode .exam-header .toggle-btn:hover { background:rgba(255,255,255,.13) !important; }
+@media(max-width:768px) {
+  .exam-ui .exam-header { height:48px; min-height:48px; max-height:48px; padding:0 10px; gap:6px; }
+  .exam-ui .exam-header .page-title { font-size:18px; gap:5px; }
+  .exam-ui .exam-header .title-icon svg { width:22px; height:22px; }
+  .exam-ui .exam-header .header-controls { gap:3px; }
+  .exam-ui .exam-header .header-controls>button { width:36px; height:42px; }
+  .exam-ui .exam-header .header-controls>button svg { width:21px; height:21px; }
+  .exam-ui .exam-header .timer-box { height:28px; padding:0 6px; font-size:13px; }
+}
+@media(max-width:360px) {
+  .exam-ui .exam-header { padding-inline:8px; gap:4px; }
+  .exam-ui .exam-header .page-title { font-size:16px; gap:4px; }
+  .exam-ui .exam-header .header-controls { gap:2px; }
+  .exam-ui .exam-header .header-controls>button { width:32px; }
+  .exam-ui .exam-header .timer-box { padding:0 5px; gap:3px; }
+  .exam-ui .exam-header .exam-timer-icon { width:14px; height:14px; flex-basis:14px; }
+}
