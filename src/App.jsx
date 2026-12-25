@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import UploadPage from './pages/UploadPage';
 import SectionSetupPage from './pages/SectionSetupPage';
 import ExamPage from './pages/ExamPage';
@@ -9,6 +9,12 @@ import QuestionExtractorPage from './pages/QuestionExtractorPage';
 import ServerDataPage from './pages/ServerDataPage';
 import dataManager from './utils/dataManager';
 import './App.css';
+
+function HomePage() {
+  const { search } = useLocation();
+  const mode = new URLSearchParams(search).get("mode");
+  return mode === "local" || mode === "upload" ? <UploadPage /> : <ServerDataPage />;
+}
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -45,7 +51,7 @@ function App() {
     <Router>
       <div className="App">
         <Routes>
-          <Route path="/" element={<UploadPage />} />
+          <Route path="/" element={<HomePage />} />
           <Route path="/sections" element={<SectionSetupPage />} />
           <Route path="/exam" element={<ExamPage />} />
           <Route path="/result" element={<ResultPage />} />
