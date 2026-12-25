@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getAllImagesForJSONFile } from '../utils/indexedDB';
 import dataManager from '../utils/dataManager';
+import { shuffleAnswerOptions } from '../utils/shuffleAnswerOptions';
 import '../styles/SectionSetupPage.css';
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "https://vidyaneer.onvoroa.com").replace(/\/+$/, "");
@@ -42,6 +43,7 @@ function SectionSetupPage() {
   const [practiceMode, setPracticeMode] = useState(false);
   const [enableDrawing, setEnableDrawing] = useState(false);
   const [retryMode, setRetryMode] = useState(false);
+  const [shuffleOptions, setShuffleOptions] = useState(true);
   const [questionRanges, setQuestionRanges] = useState({});
   const [sectionShuffleSettings, setSectionShuffleSettings] = useState({});
   const navigate = useNavigate();
@@ -346,7 +348,8 @@ function SectionSetupPage() {
       await dataManager.setUserSetting('enableDrawing', enableDrawing);
       await dataManager.setUserSetting('retryMode', retryMode);
 
-      const saved = await dataManager.setExamData('finalQuiz', selectedQuestions);
+      await dataManager.setUserSetting('shuffleAnswerOptions', shuffleOptions);
+      const saved = await dataManager.setExamData('finalQuiz', shuffleOptions ? shuffleAnswerOptions(selectedQuestions) : selectedQuestions);
       if (!saved) throw new Error('Could not save the selected quiz in this browser.');
       navigate('/exam');
     } catch (error) {
@@ -683,6 +686,14 @@ function SectionSetupPage() {
               </label>
             </div>
 
+            <div className="config-item">
+              <span className="config-icon">🔀</span>
+              <label className="config-checkbox">
+                <input type="checkbox" checked={shuffleOptions} onChange={(e) => setShuffleOptions(e.target.checked)} />
+                <span className="checkbox-custom"></span>
+                <span className="config-label">Shuffle Answer Options</span>
+              </label>
+            </div>
             <div className="config-item">
               <span className="config-icon">🔄</span>
               <label className="config-checkbox">
