@@ -223,7 +223,13 @@ function ServerDataPage() {
         {error && <pre className="server-message error" role="alert">{error}</pre>}
         <div className="vn-browse"><strong>Browse Subjects</strong><button type="button" disabled={!keys.length || Boolean(searchTerm.trim())} onClick={()=>setOpened(allOpen ? new Set() : new Set(keys))}>{allOpen ? "Collapse All" : "Expand All"}</button></div>
         {loading ? <div className="vn-loading" role="status">{[1,2,3].map(i=><div key={i}/>)}<span>Loading server topics…</span></div> : filteredFiles.length ? <div className="vn-topic-tree">{renderTree(tree)}</div> : <div className="vn-empty">{error ? "Unable to load topics. Try Refresh." : "No matching topics found."}</div>}
-        <div className="vn-selected"><span>{selectedFiles.length} Topics Selected</span><strong>{count(selectedFiles)} MCQ\'S</strong>{selectedFiles.length > 0 && <button type="button" onClick={()=>setSelectedNames([])}>Clear All</button>}</div>
+        <div className="vn-selected"><span>{selectedFiles.length} {selectedFiles.length === 1 ? "Topic" : "Topics"} Selected</span><strong>{count(selectedFiles)} MCQ'S</strong></div>
+        {selectedFiles.length > 0 && <>
+          <div className="vn-selected-scroll" role="region" aria-label="Selected topics" tabIndex={0}>
+            {selectedFiles.map(file => <div className="vn-selected-chip" key={file.filename}><span>{titleOf(file)} ({file.questionCount})</span><button type="button" aria-label={`Remove ${titleOf(file)}`} onClick={()=>toggleFile(file.filename)}>×</button></div>)}
+          </div>
+          <div className="vn-clear-row"><button type="button" onClick={()=>setSelectedNames([])}>Clear All</button></div>
+        </>}
         <div className="action-section">
           <button type="button" className="vn-continue-btn" onClick={continueToSetup} disabled={!selectedFiles.length || loading}>Continue with {selectedFiles.length} {selectedFiles.length === 1 ? "topic" : "topics"} →</button>
         </div>
