@@ -270,7 +270,7 @@ function ServerDataPage() {
         isDarkMode={isDarkMode}
         onToggleDarkMode={toggleDarkMode}
         onLibraryAction={() => navigate("/?mode=local")}
-        libraryIcon="📁"
+        libraryIcon="🗄️"
         libraryTitle="Open Local File List"
       />
       <header className="server-data-header">
