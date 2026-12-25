@@ -40,12 +40,15 @@ function ServerDataPage() {
     try {
       const response = await fetch(`${API_BASE_URL}/api/question-bank`, {
         cache: "no-store",
+        signal: AbortSignal.timeout(20000),
       });
       const body = await response.json();
       if (!response.ok) {
         throw new Error(body.error || "Could not load the server question bank.");
       }
-      setFiles(body.files || []);
+      if (!Array.isArray(body.files)) throw new Error("Invalid question-bank response from server.");
+      setFiles(body.files);
+      setSelectedNames(old => old.filter(name => body.files.some(f => f.filename === name)));
     } catch (loadError) {
       setError(loadError.message || "Could not connect to the server.");
     } finally {
@@ -126,7 +129,7 @@ function ServerDataPage() {
       </div>;
     })}
     {[...node.files].sort((a,b) => titleOf(a).localeCompare(titleOf(b))).map(file => (
-      <label key={file.filename} className="vn-topic-file">
+      <label key={file.filename} className={`vn-topic-file${selectedNames.includes(file.filename) ? " vn-file-selected" : ""}`}>
         <input type="checkbox" checked={selectedNames.includes(file.filename)} onChange={() => toggleFile(file.filename)} />
         <span><strong>{titleOf(file)}</strong><small>{file.imageCount ? file.imageCount + " images" : ""}</small></span>
         <span className="vn-file-count">{file.questionCount}</span>
@@ -201,8 +204,7 @@ function ServerDataPage() {
         libraryTitle="Open Local File List"
       />
       <section className="server-data-panel vn-exam-panel">
-        <h1>🎓 Vidya Neer</h1>
-        <p className="vn-eyebrow">EXAM PREPARATION</p>
+        <div className="vn-hero"><div><p className="vn-eyebrow">EXAM PREPARATION</p><h1>🎓 Vidya Neer</h1><p>Choose your exam and start practicing.</p></div><span className="vn-status" role="status">{loading ? "Connecting…" : error ? "Check connection" : "Question bank ready"}</span></div>
         <label className="vn-exam-label" htmlFor="vn-exam">Select Exam</label>
         <select id="vn-exam" aria-label="Select exam" className="vn-exam-select" value={exam} onChange={e => { setExam(e.target.value); setSelectedNames([]); setOpened(new Set()); }}>
           <option value="all">All Exams</option>
@@ -219,7 +221,7 @@ function ServerDataPage() {
         {message && <p className="server-message success">{message}</p>}
         {error && <pre className="server-message error" role="alert">{error}</pre>}
         <div className="vn-browse"><strong>Browse Subjects</strong><button type="button" disabled={!keys.length || Boolean(searchTerm.trim())} onClick={()=>setOpened(allOpen ? new Set() : new Set(keys))}>{allOpen ? "Collapse All" : "Expand All"}</button></div>
-        {loading ? <p>Loading server topics...</p> : filteredFiles.length ? <div className="vn-topic-tree">{renderTree(tree)}</div> : <p>No matching topics found.</p>}
+        {loading ? <div className="vn-loading" role="status">{[1,2,3].map(i=><div key={i}/>)}<span>Loading server topics…</span></div> : filteredFiles.length ? <div className="vn-topic-tree">{renderTree(tree)}</div> : <div className="vn-empty">{error ? "Unable to load topics. Try Refresh." : "No matching topics found."}</div>}
         <div className="vn-selected"><span>{selectedFiles.length} Topics Selected</span><strong>{count(selectedFiles)} MCQ\'S</strong>{selectedFiles.length > 0 && <button type="button" onClick={()=>setSelectedNames([])}>Clear All</button>}</div>
         <div className="action-section">
           <button type="button" className="vn-continue-btn" onClick={continueToSetup} disabled={!selectedFiles.length || loading}>Continue with {selectedFiles.length} {selectedFiles.length === 1 ? "topic" : "topics"} →</button>
