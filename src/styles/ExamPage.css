@@ -845,3 +845,82 @@
   .exam-ui .exam-header .timer-box { padding:0 5px; gap:3px; }
   .exam-ui .exam-header .exam-timer-icon { width:14px; height:14px; flex-basis:14px; }
 }
+
+
+/* Mobile question navigator: use available layout space rather than cover the exam. */
+@media(max-width:768px) {
+  .exam-ui, .exam-ui.dark-mode {
+    box-sizing:border-box;
+    height:100vh;
+    min-height:0 !important;
+    max-height:100vh !important;
+  }
+  @supports(height:100dvh) {
+    .exam-ui, .exam-ui.dark-mode {
+      height:100dvh;
+      max-height:100dvh !important;
+    }
+  }
+  .exam-ui > .exam-ui {
+    flex:1 1 0;
+    height:100%;
+    min-height:0;
+    max-height:100%;
+  }
+  .exam-ui .exam-main-layout {
+    display:flex;
+    flex:1 1 0;
+    flex-direction:column;
+    min-height:0;
+    height:auto;
+    gap:8px;
+    margin:6px 0;
+  }
+  .exam-ui .exam-left {
+    flex:1 1 0;
+    min-height:0;
+    min-width:0;
+    overflow-y:auto;
+  }
+  .exam-ui .exam-right {
+    position:relative;
+    inset:auto;
+    z-index:auto;
+    box-sizing:border-box;
+    width:100%;
+    height:auto;
+    max-height:48%;
+    min-height:0;
+    flex:0 1 auto;
+    padding:6px;
+    border-radius:12px;
+    transform:none;
+    transition:none;
+  }
+  .exam-ui .exam-right.open { display:flex; transform:none; }
+  .exam-ui .exam-right.closed { display:none; }
+  .exam-ui .exam-footer {
+    box-sizing:border-box;
+    height:auto;
+    flex:0 0 auto;
+    padding:7px 10px max(7px,env(safe-area-inset-bottom));
+    gap:6px;
+  }
+  .exam-ui .footer-left, .exam-ui .footer-right {
+    margin:0;
+    gap:8px;
+  }
+  .exam-ui .exam-footer button {
+    min-height:40px;
+    padding:8px 10px;
+    line-height:1.25;
+  }
+}
+@media(max-width:768px) and (max-height:480px) {
+  .exam-ui .exam-right { max-height:55%; }
+  .exam-ui .exam-right .legend { flex:0 1 auto; max-height:50%; overflow-y:auto; }
+  .exam-ui .exam-footer { flex-direction:row; }
+  .exam-ui .footer-left { flex:2 1 0; }
+  .exam-ui .footer-right { flex:1 1 0; }
+  .exam-ui .exam-footer button { font-size:12px; min-height:34px; padding:5px; }
+}

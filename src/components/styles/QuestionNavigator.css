@@ -187,3 +187,44 @@
     padding: 4px 8px;
   }
 }
+
+
+/* Keep rows together instead of stretching a short question list to fill the panel. */
+.exam-ui .navigator-grid {
+  align-content:start;
+  grid-auto-rows:max-content;
+  justify-items:center;
+}
+.exam-ui .question-navigator .legend { flex:0 0 auto; }
+@media(max-width:768px) {
+  .exam-ui .exam-right .question-navigator {
+    flex:1 1 auto;
+    height:auto;
+    min-height:0;
+    min-width:0;
+  }
+  .exam-ui .exam-right .navigator-grid {
+    flex:0 1 auto;
+    min-height:0;
+    grid-template-columns:repeat(auto-fill,minmax(36px,1fr));
+    gap:8px;
+    padding:10px;
+    overflow-y:auto;
+    overscroll-behavior-y:contain;
+    scrollbar-width:thin;
+  }
+  .exam-ui .exam-right .navigator-grid::-webkit-scrollbar {
+    display:block; width:4px;
+  }
+  .exam-ui .exam-right .navigator-grid::-webkit-scrollbar-thumb {
+    background:#8875db88; border-radius:4px;
+  }
+  .exam-ui .exam-right .nav-dot { flex-shrink:0; margin:0; }
+  .exam-ui .exam-right .legend {
+    padding:8px 5px;
+    margin-top:0;
+  }
+  .exam-ui .exam-right .legend-row { gap:5px; margin-bottom:5px; }
+  .exam-ui .exam-right .legend-row:last-child { margin-bottom:0; }
+  .exam-ui .exam-right .legend-pill { padding:4px 7px; gap:4px; }
+}
