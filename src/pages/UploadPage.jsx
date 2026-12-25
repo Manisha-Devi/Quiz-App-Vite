@@ -472,7 +472,7 @@ function UploadPage() {
             navigate("/server-data");
           }
         }}
-        libraryIcon={showLocalJSON ? "📤" : "🗄️"}
+        libraryIcon={showLocalJSON ? "📁" : "💾"}
         libraryTitle={
           showLocalJSON ? "Open Upload Files" : "Open Server Data"
         }
