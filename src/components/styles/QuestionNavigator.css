@@ -316,3 +316,11 @@
   .question-navigator .nav-dot,
   .question-navigator .legend-pill { transition:none; }
 }
+
+/* Match the current-question marker to the dark pastel palette, without glow. */
+.exam-ui.dark-mode .question-navigator .nav-dot.active {
+  background:#44335e !important;
+  color:#e9ddff !important;
+  border:2px solid #a78bfa !important;
+  box-shadow:none !important;
+}
