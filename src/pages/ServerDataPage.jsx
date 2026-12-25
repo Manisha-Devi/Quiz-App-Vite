@@ -7,6 +7,8 @@ import dataManager from "../utils/dataManager";
 import { openDb } from "../utils/indexedDB";
 import "../styles/ServerDataPage.css";
 
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "https://vidyaneer.onvoroa.com").replace(/\/+$/, "");
+
 async function clearObjectStore(db, storeName) {
   if (!db.objectStoreNames.contains(storeName)) return;
 
@@ -39,7 +41,7 @@ function ServerDataPage() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/question-bank", {
+      const response = await fetch(`${API_BASE_URL}/api/question-bank`, {
         cache: "no-store",
       });
       const body = await response.json();
@@ -82,7 +84,7 @@ function ServerDataPage() {
     setMessage("");
     setError("");
     try {
-      const response = await fetch("/api/question-bank/import-bundled", {
+      const response = await fetch(`${API_BASE_URL}/api/question-bank/import-bundled`, {
         method: "POST",
       });
       const body = await response.json();
@@ -152,7 +154,7 @@ function ServerDataPage() {
         throw new Error(clientErrors.join("\n") || "No valid JSON files found.");
       }
 
-      const response = await fetch("/api/question-bank/import", {
+      const response = await fetch(`${API_BASE_URL}/api/question-bank/import`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ files: validFiles }),
