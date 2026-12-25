@@ -441,16 +441,20 @@ function SectionSetupPage() {
       {/* Header */}
       <header className="section-header">
         <div className="page-title">
-          <span className="title-icon">🎯</span>
+          <span className="title-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h5m4 0h7M4 17h9m4 0h3"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>
+          </span>
           <span className="title-text">Setup</span>
         </div>
         <div className="header-controls">
-          <div className="selection-summary">
+          <div className="selection-summary" aria-label={`${getTotalSelected()} of ${getTotalAvailable()} questions selected`} title="Selected / available questions">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6M9 15h6M9 19h4"/></svg>
             <span className="summary-text">{getTotalSelected()}/{getTotalAvailable()}</span>
-            <span className="summary-label">Questions</span>
           </div>
-          <button className="theme-toggle-btn" onClick={toggleDarkMode}>
-            {isDarkMode ? '☀️' : '🌙'}
+          <button type="button" className="theme-toggle-btn" onClick={toggleDarkMode} aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'} title={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              {isDarkMode ? <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></> : <path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/>}
+            </svg>
           </button>
         </div>
       </header>

@@ -1310,3 +1310,49 @@
   .section-page .section-header .selection-summary { padding: 6px 8px; gap: 4px; }
   .section-page .section-header .summary-label { font-size: 8px; letter-spacing: 0.3px; }
 }
+
+/* Premium Compact setup header — scoped to this page. */
+.section-page .section-header {
+  display:flex; justify-content:space-between; align-items:center;
+  height:8vh; min-height:60px; max-height:80px; padding:0 24px;
+  gap:12px; box-sizing:border-box;
+  box-shadow:0 3px 12px rgba(0,0,0,.09);
+}
+.section-page .section-header > .page-title { display:flex; flex:1; min-width:0; gap:9px; font-size:22px; }
+.section-page .section-header .title-icon { display:grid; place-items:center; flex-shrink:0; filter:none; }
+.section-page .section-header .title-icon svg { width:26px; height:26px; }
+.section-page .section-header > .header-controls { display:flex; flex-shrink:0; align-items:center; gap:10px; }
+.section-page .section-header .selection-summary {
+  display:flex; gap:6px; align-items:center; min-width:0; padding:0;
+  border:0; background:transparent; backdrop-filter:none;
+}
+.section-page .section-header .selection-summary:hover { background:transparent; transform:none; }
+.section-page .section-header .selection-summary svg { width:21px; height:21px; flex-shrink:0; }
+.section-page .section-header .summary-text { font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; color:#fff; background:none; -webkit-text-fill-color:currentColor; }
+.section-page .section-header .theme-toggle-btn {
+  display:grid; place-items:center; flex-shrink:0; width:44px; height:44px;
+  padding:0; margin:0; border:0; border-radius:10px; background:transparent; color:#fff;
+  backdrop-filter:none; box-shadow:none; transform:none;
+}
+.section-page .section-header .theme-toggle-btn svg { width:24px; height:24px; }
+.section-page .section-header .theme-toggle-btn:hover { background:rgba(255,255,255,.13); }
+.section-page .section-header .theme-toggle-btn:focus-visible { outline:2px solid white; outline-offset:1px; }
+.section-page.dark-mode .section-header .title-icon { color:#b6aaff; }
+.section-page.dark-mode .section-header .theme-toggle-btn { background:transparent !important; color:#ffd166 !important; border:0 !important; }
+.section-page .section-content { padding-top:calc(clamp(60px,8vh,80px) + 14px); }
+@media(max-width:768px){
+  .section-page .section-header { min-height:54px; max-height:80px; padding:0 12px; gap:8px; }
+  .section-page .section-header > .page-title { font-size:18px; gap:7px; }
+  .section-page .section-header .title-icon svg { width:23px; height:23px; }
+  .section-page .section-header > .header-controls { gap:8px; }
+  .section-page .section-header .summary-text { font-size:16px; }
+  .section-page .section-header .theme-toggle-btn { width:42px; }
+  .section-page .section-header .theme-toggle-btn svg { width:21px; height:21px; }
+  .section-page .section-content { padding-top:calc(clamp(54px,8vh,80px) + 12px); }
+}
+@media(max-width:360px){
+  .section-page .section-header { padding-inline:9px; gap:5px; }
+  .section-page .section-header > .page-title { font-size:16px; gap:5px; }
+  .section-page .section-header > .header-controls { gap:4px; }
+  .section-page .section-header .summary-text { font-size:14px; }
+}
