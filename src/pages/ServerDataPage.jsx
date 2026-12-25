@@ -15,6 +15,8 @@ const dashboardGlyphs = {
   file: <><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 13h6M9 17h6"/></>,
   notebookTabs: <><rect x="4" y="2" width="15" height="20" rx="2"/><path d="M2 6h4M2 10h4M2 14h4M2 18h4M19 6h3v4h-3M19 14h3v4h-3M9 7h6M9 11h6"/></>,
   right: <path d="m9 6 6 6-6 6"/>,
+  arrowRight: <path d="M5 12h14m-6-6 6 6-6 6"/>,
+  close: <path d="m6 6 12 12M18 6 6 18"/>,
   down: <path d="m6 9 6 6 6-6"/>,
   expand: <path d="m7 9 5-5 5 5M7 15l5 5 5-5"/>,
   collapse: <path d="m7 4 5 5 5-5M7 20l5-5 5 5"/>,
@@ -211,11 +213,18 @@ function ServerDataPage() {
         <div className="vn-selected"><span>{selectedFiles.length} {selectedFiles.length === 1 ? "Topic" : "Topics"} Selected</span><strong>{count(selectedFiles)} MCQ'S</strong></div>
         {selectedFiles.length > 0 && <>
           <div className="vn-selected-scroll" role="region" aria-label="Selected topics" tabIndex={0}>
-            {selectedFiles.map(file => <div className="vn-selected-chip" key={file.filename}><span>{titleOf(file)} ({file.questionCount})</span><button type="button" aria-label={`Remove ${titleOf(file)}`} onClick={()=>toggleFile(file.filename)}>×</button></div>)}
+            {selectedFiles.map(file => <div className="vn-selected-chip" key={file.filename}><DashboardIcon name="file" className="vn-chip-icon" /><span>{titleOf(file)} ({file.questionCount})</span><button type="button" aria-label={`Remove ${titleOf(file)}`} onClick={()=>toggleFile(file.filename)}><DashboardIcon name="close" /></button></div>)}
           </div>
         </>}
         <div className="action-section">
-          <button type="button" className="vn-continue-btn" onClick={continueToSetup} disabled={!selectedFiles.length || loading}>Continue with {selectedFiles.length} {selectedFiles.length === 1 ? "topic" : "topics"} →</button>
+          <button type="button" className="vn-continue-btn" onClick={continueToSetup} disabled={!selectedFiles.length || loading}>
+            <span className="vn-continue-symbol"><DashboardIcon name="clipboard" /></span>
+            <span className="vn-continue-copy">
+              <strong>Continue with {selectedFiles.length} {selectedFiles.length === 1 ? "topic" : "topics"}</strong>
+              <small>{count(selectedFiles).toLocaleString("en-IN")} MCQs · Section Setup</small>
+            </span>
+            <DashboardIcon name="arrowRight" className="vn-continue-arrow" />
+          </button>
         </div>
         <p className="server-selection-note">Only the selected quiz and required images are saved in this browser.</p>
       </section>
