@@ -204,7 +204,8 @@ function ServerDataPage() {
         libraryTitle="Open Local File List"
       />
       <section className="server-data-panel vn-exam-panel">
-        <div className="vn-hero"><div><p className="vn-eyebrow">EXAM PREPARATION</p><h1>🎓 Vidya Neer</h1><p>Choose your exam and start practicing.</p></div><span className="vn-status" role="status">{loading ? "Connecting…" : error ? "Check connection" : "Question bank ready"}</span></div>
+        <h1>🎓 Vidya Neer</h1>
+        <p className="vn-eyebrow">EXAM PREPARATION</p>
         <label className="vn-exam-label" htmlFor="vn-exam">Select Exam</label>
         <select id="vn-exam" aria-label="Select exam" className="vn-exam-select" value={exam} onChange={e => { setExam(e.target.value); setSelectedNames([]); setOpened(new Set()); }}>
           <option value="all">All Exams</option>
