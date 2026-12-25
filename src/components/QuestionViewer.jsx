@@ -222,6 +222,7 @@ const QuestionViewer = React.memo(function QuestionViewer({
                 className={`section-nav-item-horizontal ${isActive ? 'active' : ''}`}
                 onClick={() => window.jumpToSection && window.jumpToSection(index)}
                 title={`${section.name} (Q${startNum}-${endNum})`}
+                aria-current={isActive ? "true" : undefined}
               >
                 <span className="section-nav-name">{section.name}</span>
                 <span className="section-nav-range">{startNum}-{endNum}</span>
@@ -238,22 +239,25 @@ const QuestionViewer = React.memo(function QuestionViewer({
           <div className="q-number">Q{currentIndex + 1}</div>
           <div className="header-actions">
             {practiceMode && (
-              <div className="show-answer" onClick={handleShowAnswer} title="Show/Hide Answer">
-                {showAnswer ? '🙈' : '👁️'}
-              </div>
+              <button type="button" className="show-answer" onClick={handleShowAnswer} title="Show/Hide Answer" aria-pressed={showAnswer}>
+                {showAnswer ? 'Hide Answer' : 'Show Answer'}
+              </button>
             )}
             {!practiceMode && (
-              <div 
-                className={`fifty-fifty ${isFiftyFiftyUsed ? 'used' : ''}`} 
-                onClick={handleFiftyFifty} 
+              <button
+                type="button"
+                className={`fifty-fifty ${isFiftyFiftyUsed ? 'used' : ''}`}
+                onClick={handleFiftyFifty}
+                disabled={isFiftyFiftyUsed}
                 title="50/50 Lifeline - Remove 2 wrong answers"
               >
-                {isFiftyFiftyUsed ? '❌' : '50/50'}
-              </div>
+                {isFiftyFiftyUsed ? '50/50 Used' : '50/50'}
+              </button>
             )}
-            <div className="mark-review" onClick={onToggleReview}>
-              Mark for Review: {reviewMarked ? '⭐' : '☆'}
-            </div>
+            <button type="button" className={`mark-review ${reviewMarked ? 'marked' : ''}`} onClick={onToggleReview} aria-pressed={!!reviewMarked}>
+              <svg viewBox="0 0 24 24" fill={reviewMarked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+              {reviewMarked ? 'Marked' : 'Mark for Review'}
+            </button>
           </div>
         </div>
 
@@ -275,8 +279,8 @@ const QuestionViewer = React.memo(function QuestionViewer({
                 onClick={() => !showAnswer && !isHidden && onOptionClick(idx)}
                 aria-label={`Option ${String.fromCharCode(65 + idx)}`}
               >
-                <strong>{String.fromCharCode(65 + idx)}.</strong>{' '}
-                <span>
+                <strong className="option-label">{String.fromCharCode(65 + idx)}</strong>
+                <span className="option-content">
                   {renderMathAndHTML(opt)}
                 </span>
                 {isHidden && <span className="red-fifty">❌</span>}
