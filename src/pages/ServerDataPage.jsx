@@ -13,7 +13,7 @@ const dashboardGlyphs = {
   book: <path d="M12 7C9 4 5 4 2 5v15c4-1 7-1 10 2 3-3 6-3 10-2V5c-3-1-7-1-10 2Zm0 0v15"/>,
   clipboard: <><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6M9 15h6M9 19h4"/></>,
   file: <><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 13h6M9 17h6"/></>,
-  tree: <><path d="M3 8v12h5M3 14h5"/><path d="M3 3h4l2 2h5v4H3zM8 12h3l2 2h7v4H8zM8 20h3l2 1h7v2H8z"/></>,
+  notebookTabs: <><rect x="4" y="2" width="15" height="20" rx="2"/><path d="M2 6h4M2 10h4M2 14h4M2 18h4M19 6h3v4h-3M19 14h3v4h-3M9 7h6M9 11h6"/></>,
   right: <path d="m9 6 6 6-6 6"/>,
   down: <path d="m6 9 6 6 6-6"/>,
   expand: <path d="m7 9 5-5 5 5M7 15l5 5 5-5"/>,
@@ -196,7 +196,7 @@ function ServerDataPage() {
         </div>
         {!loading && files.some(f => !f.metadata) && <p role="alert">Some server files are missing metadata. Check the deployed server branch and question-bank directory.</p>}
         {error && <pre className="server-message error" role="alert">{error}</pre>}
-        <div className="vn-browse"><span className="vn-browse-title"><DashboardIcon name="tree" /><strong>Browse Subjects</strong></span><button type="button" className="vn-expand-toggle" aria-label={allOpen ? "Collapse All" : "Expand All"} title={allOpen ? "Collapse All" : "Expand All"} disabled={!keys.length || Boolean(searchTerm.trim())} onClick={()=>setOpened(allOpen ? new Set() : new Set(keys))}><DashboardIcon name={allOpen ? "collapse" : "expand"} /></button></div>
+        <div className="vn-browse"><span className="vn-browse-title"><DashboardIcon name="notebookTabs" /><strong>Browse Subjects</strong></span><button type="button" className="vn-expand-toggle" aria-label={allOpen ? "Collapse All" : "Expand All"} title={allOpen ? "Collapse All" : "Expand All"} disabled={!keys.length || Boolean(searchTerm.trim())} onClick={()=>setOpened(allOpen ? new Set() : new Set(keys))}><DashboardIcon name={allOpen ? "collapse" : "expand"} /></button></div>
         {loading ? <div className="vn-loading" role="status">{[1,2,3].map(i=><div key={i}/>)}<span>Loading server topics…</span></div> : filteredFiles.length ? <div className="vn-topic-tree">{renderTree(tree)}</div> : <div className="vn-empty">{error ? "Unable to load topics. Try Refresh." : "No matching topics found."}</div>}
         <div className="vn-selected"><span>{selectedFiles.length} {selectedFiles.length === 1 ? "Topic" : "Topics"} Selected</span><strong>{count(selectedFiles)} MCQ'S</strong></div>
         {selectedFiles.length > 0 && <>
