@@ -43,7 +43,7 @@ function SectionSetupPage() {
   const [practiceMode, setPracticeMode] = useState(false);
   const [enableDrawing, setEnableDrawing] = useState(false);
   const [retryMode, setRetryMode] = useState(false);
-  const [shuffleOptions, setShuffleOptions] = useState(true);
+  const [shuffleOptions, setShuffleOptions] = useState(false);
   const [questionRanges, setQuestionRanges] = useState({});
   const [sectionShuffleSettings, setSectionShuffleSettings] = useState({});
   const navigate = useNavigate();
@@ -691,7 +691,7 @@ function SectionSetupPage() {
               <label className="config-checkbox">
                 <input type="checkbox" checked={shuffleOptions} onChange={(e) => setShuffleOptions(e.target.checked)} />
                 <span className="checkbox-custom"></span>
-                <span className="config-label">Shuffle Answer Options</span>
+                <span className="config-label">Shuffle</span>
               </label>
             </div>
             <div className="config-item">
