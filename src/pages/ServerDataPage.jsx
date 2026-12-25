@@ -3,22 +3,9 @@ import { useNavigate } from "react-router-dom";
 import AppHeader from "../components/AppHeader";
 import useOfflineStorage from "../hooks/useOfflineStorage";
 import dataManager from "../utils/dataManager";
-import { openDb } from "../utils/indexedDB";
 import dashboardCss from "../styles/ServerDataPage.css?inline";
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "https://vidyaneer.onvoroa.com").replace(/\/+$/, "");
-
-async function clearObjectStore(db, storeName) {
-  if (!db.objectStoreNames.contains(storeName)) return;
-
-  await new Promise((resolve, reject) => {
-    const transaction = db.transaction(storeName, "readwrite");
-    const request = transaction.objectStore(storeName).clear();
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error);
-    transaction.onerror = () => reject(transaction.error);
-  });
-}
 
 function ServerDataPage() {
   const [files, setFiles] = useState([]);
@@ -28,7 +15,6 @@ function ServerDataPage() {
   const [opened, setOpened] = useState(new Set());
   const [loading, setLoading] = useState(true);
   const [isDarkMode, setIsDarkMode] = useState(false);
-  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const navigate = useNavigate();
   const { isOnline } = useOfflineStorage();
@@ -163,36 +149,6 @@ function ServerDataPage() {
     }
   };
 
-  const clearOldBrowserBank = async () => {
-    const hasSavedQuiz = (await dataManager.getExamData("finalQuiz"))?.length > 0;
-    const details = hasSavedQuiz
-      ? "This clears the old full question-bank cache and setup copy from this browser. Your saved quiz, results, settings, and quiz images will be kept."
-      : "This clears the old full question-bank cache, setup copy, and cached images from this browser. Your settings and results will be kept.";
-
-    if (!window.confirm(`${details}\n\nContinue?`)) return;
-
-    setError("");
-    setMessage("");
-    try {
-      const db = await openDb();
-      await clearObjectStore(db, "jsonFiles");
-      await dataManager.deleteExamData("quizData");
-
-      if (!hasSavedQuiz) {
-        await clearObjectStore(db, "jsonImages");
-        await dataManager.deleteExamData("fileImageMap");
-      }
-
-      setMessage(
-        hasSavedQuiz
-          ? "Old question-bank data cleared. The current quiz and its images were kept."
-          : "Old question-bank and image caches cleared. Settings and results were kept.",
-      );
-    } catch (clearError) {
-      setError(clearError.message || "Could not clear the old browser cache.");
-    }
-  };
-
   return (
     <main className={`server-data-page${isDarkMode ? " dark-mode" : ""}`}>
       <style>{dashboardCss}</style>
@@ -220,7 +176,6 @@ function ServerDataPage() {
           <button type="button" className="vn-refresh-icon" aria-label="Refresh topics" title="Refresh topics" onClick={loadFiles} disabled={loading}><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 8a7 7 0 0 1 12-2l2 6M4 12l2 6a7 7 0 0 0 12-2"/></svg></button>
         </div>
         {!loading && files.some(f => !f.metadata) && <p role="alert">Some server files are missing metadata. Check the deployed server branch and question-bank directory.</p>}
-        {message && <p className="server-message success">{message}</p>}
         {error && <pre className="server-message error" role="alert">{error}</pre>}
         <div className="vn-browse"><strong>Browse Subjects</strong><button type="button" disabled={!keys.length || Boolean(searchTerm.trim())} onClick={()=>setOpened(allOpen ? new Set() : new Set(keys))}>{allOpen ? "Collapse All" : "Expand All"}</button></div>
         {loading ? <div className="vn-loading" role="status">{[1,2,3].map(i=><div key={i}/>)}<span>Loading server topics…</span></div> : filteredFiles.length ? <div className="vn-topic-tree">{renderTree(tree)}</div> : <div className="vn-empty">{error ? "Unable to load topics. Try Refresh." : "No matching topics found."}</div>}
@@ -234,24 +189,6 @@ function ServerDataPage() {
           <button type="button" className="vn-continue-btn" onClick={continueToSetup} disabled={!selectedFiles.length || loading}>Continue with {selectedFiles.length} {selectedFiles.length === 1 ? "topic" : "topics"} →</button>
         </div>
         <p className="server-selection-note">Only the selected quiz and required images are saved in this browser.</p>
-        <div className="browser-cache-card">
-          <div>
-            <h3>Free space on this browser</h3>
-            <p>
-              This removes the old full question-bank copy after you have
-              stored the files on the server. Existing settings and results are
-              preserved.
-            </p>
-          </div>
-          <button
-            type="button"
-            className="server-danger-button"
-            onClick={clearOldBrowserBank}
-            disabled={files.length === 0}
-          >
-            Clear old local bank cache
-          </button>
-        </div>
       </section>
     </main>
   );
