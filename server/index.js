@@ -27,6 +27,21 @@ const questionBank = createQuestionBankService({
 
 const app = express();
 app.disable("x-powered-by");
+const allowedOrigins = new Set((process.env.CORS_ORIGINS || "")
+  .split(",").map(value => value.trim()).filter(Boolean));
+app.use("/api", (request, response, next) => {
+  const origin = request.get("Origin");
+  response.vary("Origin");
+  if (origin && allowedOrigins.has(origin)) {
+    response.set("Access-Control-Allow-Origin", origin);
+    response.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    response.set("Access-Control-Allow-Headers", "Content-Type");
+    if (request.method === "OPTIONS") return response.sendStatus(204);
+  } else if (origin && request.method === "OPTIONS") {
+    return response.sendStatus(403);
+  }
+  next();
+});
 app.use(express.json({ limit: "15mb" }));
 
 app.get("/api/health", (_request, response) => {
