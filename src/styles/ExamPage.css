@@ -904,17 +904,19 @@
     flex:0 0 36px;
     padding:0;
     margin:0 0 -1px;
-    background:#fff;
-    color:#434650;
-    border:1px solid #d5d5dc;
-    border-radius:50%;
+    background:#ede9fe;
+    color:#6355ca;
+    border:1px solid #ddd6fe;
+    border-radius:10px;
     box-shadow:0 2px 6px #00000018;
     cursor:pointer;
     pointer-events:auto;
   }
   .exam-ui .exam-right.closed .exam-navigator-close-circle { pointer-events:none; }
   .exam-ui .exam-navigator-close-circle svg { display:block; width:19px; height:19px; }
-  .exam-ui .exam-navigator-close-circle:hover { background:#f0edfa; color:#7060cb; }
+  .exam-ui .exam-navigator-close-circle:hover { background:#ddd6fe; color:#5144bb; }
+  .exam-ui.dark-mode .exam-navigator-close-circle { background:#44335e; color:#c4b5fd; border-color:#655481; }
+  .exam-ui.dark-mode .exam-navigator-close-circle:hover { background:#51406e; color:#ede9fe; }
   .exam-ui .exam-navigator-close-circle:focus-visible { outline:2px solid #7060cb; outline-offset:2px; }
   @media(prefers-reduced-motion:reduce) {
     .exam-ui .exam-right,
