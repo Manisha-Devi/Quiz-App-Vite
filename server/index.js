@@ -37,11 +37,13 @@ app.use("/api", (request, response, next) => {
 app.use(express.json({ limit: "15mb" }));
 
 app.get("/api/health", (_request, response) => {
-  response.json({ ok: true });
+  response.set("Cache-Control", "no-store");
+  response.json({ ok: true, questionBankSchema: 2 });
 });
 
 app.get("/api/question-bank", async (_request, response) => {
-  response.json({ files: await questionBank.listFiles() });
+  response.set("Cache-Control", "no-store");
+  response.json({ schemaVersion: 2, files: await questionBank.listFiles() });
 });
 
 app.post("/api/question-bank/import-bundled", async (_request, response) => {
