@@ -17,7 +17,9 @@ const makeQuestion = (id, level, question = `Question ${id}`) => ({
 async function createFixture() {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "quiz-question-bank-"));
   const assetDirectory = path.join(root, "json");
-  await fs.mkdir(path.join(assetDirectory, "Image Bank"), { recursive: true });
+  const resourceDirectory = path.join(root, "resources");
+  await fs.mkdir(assetDirectory, { recursive: true });
+  await fs.mkdir(path.join(resourceDirectory, "Image Bank"), { recursive: true });
 
   const questions = [
     makeQuestion(
@@ -33,15 +35,15 @@ async function createFixture() {
     JSON.stringify(questions),
   );
   await fs.writeFile(
-    path.join(assetDirectory, "Image Bank", "diagram.png"),
+    path.join(resourceDirectory, "Image Bank", "diagram.png"),
     Buffer.from("sample-image"),
   );
   await fs.writeFile(
-    path.join(assetDirectory, "Image Bank", "unused.png"),
+    path.join(resourceDirectory, "Image Bank", "unused.png"),
     Buffer.from("unused-image"),
   );
 
-  const service = createQuestionBankService({ assetDirectory });
+  const service = createQuestionBankService({ assetDirectory, resourceDirectory });
 
   return { root, assetDirectory, service };
 }

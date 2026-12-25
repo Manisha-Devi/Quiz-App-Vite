@@ -181,7 +181,7 @@ async function getImagesForQuestions(assetDirectory, filename, questions) {
   return images;
 }
 
-export function createQuestionBankService({ assetDirectory }) {
+export function createQuestionBankService({ assetDirectory, resourceDirectory = assetDirectory }) {
   let writeQueue = Promise.resolve();
 
   const readFile = async (filename) => {
@@ -224,7 +224,7 @@ export function createQuestionBankService({ assetDirectory }) {
         filename: file.filename,
         questionCount: file.questions.length,
         levelCounts: getLevelCounts(file.questions),
-        imageCount: await getImageCount(assetDirectory, file.filename),
+        imageCount: await getImageCount(resourceDirectory, file.filename),
         updatedAt: file.updatedAt,
       })),
     );
@@ -395,7 +395,7 @@ export function createQuestionBankService({ assetDirectory }) {
       selectedQuestions.push(...sectionQuestionsWithName);
 
       const images = await getImagesForQuestions(
-        assetDirectory,
+        resourceDirectory,
         filename,
         sectionQuestions,
       );

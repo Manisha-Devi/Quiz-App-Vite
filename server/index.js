@@ -9,11 +9,12 @@ const projectRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "..",
 );
-const bundledJsonDirectory = process.env.QUESTION_BANK_DIR || path.join(projectRoot, "public", "json");
+const bundledJsonDirectory = process.env.QUESTION_BANK_DIR || path.join(projectRoot, "server", "data", "json");
 await fs.mkdir(bundledJsonDirectory, { recursive: true });
 
 const questionBank = createQuestionBankService({
   assetDirectory: bundledJsonDirectory,
+  resourceDirectory: process.env.QUESTION_RESOURCE_DIR || path.join(projectRoot, "server", "data", "resources"),
 });
 
 const app = express();
