@@ -86,7 +86,10 @@ function ServerDataPage() {
   const examOptions = [...new Set(["JKSSB JA", "JKSSB Constable", "JKSSB FAA", ...files.flatMap(f => Array.isArray(f.metadata?.exams) ? f.metadata.exams : [])])];
   const examFiles = files.filter(f => exam === "all" || f.metadata?.exams?.includes(exam));
   const titleOf = f => f.metadata?.title || f.filename;
-  const indexOf = f => Array.isArray(f.metadata?.index) && f.metadata.index.length ? f.metadata.index : ["Other Question Banks"];
+  const indexOf = f => {
+    const parts = Array.isArray(f.metadata?.index) ? f.metadata.index.filter(x => typeof x === "string" && x.trim()).map(x => x.trim()) : [];
+    return parts.length ? parts : ["Other Question Banks"];
+  };
   const count = items => items.reduce((sum, f) => sum + (Number(f.questionCount) || 0), 0);
   const subjects = new Set(examFiles.map(f => indexOf(f)[0])).size;
   const filteredFiles = examFiles.filter(f => [titleOf(f), f.filename, ...indexOf(f)].join(" ").toLowerCase().includes(searchTerm.trim().toLowerCase()));
@@ -100,10 +103,11 @@ function ServerDataPage() {
     }
     node.files.push(file);
   }
+  const folderCount = node => count(node.files) + [...node.children.values()].reduce((sum, child) => sum + folderCount(child), 0);
   const renderTree = node => <>
     {[...node.children].sort(([a],[b]) => a.localeCompare(b)).map(([name, child]) => (
       <details key={name} className="vn-topic-folder" open={searchTerm.trim() ? true : undefined}>
-        <summary><span aria-hidden="true">📁</span> {name}</summary>
+        <summary><span aria-hidden="true">📁</span> {name} <small>({folderCount(child).toLocaleString("en-IN")} MCQ\'S)</small></summary>
         <div className="vn-topic-children">{renderTree(child)}</div>
       </details>
     ))}
@@ -195,6 +199,7 @@ function ServerDataPage() {
           <input aria-label="Search topics" placeholder="Search topics..." value={searchTerm} onChange={e=>setSearchTerm(e.target.value)} />
           <button type="button" className="refresh-btn" onClick={loadFiles} disabled={loading}>↻ Refresh</button>
         </div>
+        {!loading && files.some(f => !f.metadata) && <p role="alert">Some server files are missing metadata. Check the deployed server branch and question-bank directory.</p>}
         {message && <p className="server-message success">{message}</p>}
         {error && <pre className="server-message error" role="alert">{error}</pre>}
         {loading ? <p>Loading server topics...</p> : filteredFiles.length ? <div className="vn-topic-tree">{renderTree(tree)}</div> : <p>No matching topics found.</p>}
