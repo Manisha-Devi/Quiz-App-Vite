@@ -4,7 +4,7 @@ import AppHeader from "../components/AppHeader";
 import useOfflineStorage from "../hooks/useOfflineStorage";
 import dataManager from "../utils/dataManager";
 import { openDb } from "../utils/indexedDB";
-import "../styles/ServerDataPage.css";
+import dashboardCss from "../styles/ServerDataPage.css?inline";
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "https://vidyaneer.onvoroa.com").replace(/\/+$/, "");
 
@@ -195,6 +195,7 @@ function ServerDataPage() {
 
   return (
     <main className={`server-data-page${isDarkMode ? " dark-mode" : ""}`}>
+      <style>{dashboardCss}</style>
       <AppHeader
         isOnline={isOnline}
         isDarkMode={isDarkMode}
