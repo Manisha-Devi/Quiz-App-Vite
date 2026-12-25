@@ -1101,3 +1101,13 @@
   .exam-ui .submit-modal-overlay,.exam-ui .submit-modal-content { animation:none; }
   .exam-ui .submit-modal-btn,.exam-ui .time-warning .close-btn { transition:none; }
 }
+
+
+/* Restore the original warning pulse while retaining Soft Pastel styling. */
+.exam-ui .tab-leave-warning,
+.exam-ui.dark-mode .tab-leave-warning { animation:tabLeaveWarningPulse 1.5s infinite !important; }
+.exam-ui .critical-time-warning,
+.exam-ui.dark-mode .critical-time-warning { animation:criticalWarningPulse 1s infinite !important; }
+@media(prefers-reduced-motion:reduce) {
+  .exam-ui .time-warning,.exam-ui.dark-mode .time-warning { animation:none !important; }
+}
