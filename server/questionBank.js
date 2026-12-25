@@ -183,28 +183,72 @@ async function getImagesForQuestions(assetDirectory, filename, questions) {
 
 export function createQuestionBankService({ assetDirectory, resourceDirectory = assetDirectory }) {
   let writeQueue = Promise.resolve();
+  const counterPath = path.join(assetDirectory, ".serial-counter");
+  const defaultExams = ["JKSSB JA", "JKSSB Constable", "JKSSB FAA"];
+  const validId = /^JSON\/\d{4}\/(0[1-9]|1[0-2])\/\d{4,}$/;
+  const atomicWrite = async (target, value) => {
+    const temporary = target + "." + crypto.randomUUID() + ".tmp";
+    try {
+      await fs.writeFile(temporary, JSON.stringify(value, null, 2) + "\n", { flag: "wx" });
+      await fs.rename(temporary, target);
+    } finally { await fs.rm(temporary, { force: true }); }
+  };
+  const allocateId = async () => {
+    const month = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit" }).formatToParts(new Date());
+    const prefix = "JSON/" + month.find(p => p.type === "year").value + "/" + month.find(p => p.type === "month").value + "/";
+    let counters = {};
+    try { counters = JSON.parse(await fs.readFile(counterPath, "utf8")); }
+    catch (error) { if (error.code !== "ENOENT") throw error; }
+    let serial = counters[prefix] || 0;
+    for (const entry of await fs.readdir(assetDirectory, { withFileTypes: true })) {
+      if (!entry.isFile() || !entry.name.endsWith(".json")) continue;
+      const data = JSON.parse(await fs.readFile(path.join(assetDirectory, entry.name), "utf8"));
+      const id = data?.metadata?.id;
+      if (typeof id === "string" && validId.test(id) && id.startsWith(prefix)) serial = Math.max(serial, Number(id.split("/").pop()));
+    }
+    counters[prefix] = ++serial;
+    await atomicWrite(counterPath, counters);
+    return prefix + String(serial).padStart(4, "0");
+  };
 
   const readFile = async (filename) => {
     const location = path.join(assetDirectory, filename + ".json");
     const stat = await fs.lstat(location);
     if (!stat.isFile()) throw badRequest("Not a regular JSON file.");
-    const questions = JSON.parse(await fs.readFile(location, "utf8"));
+    const data = JSON.parse(await fs.readFile(location, "utf8"));
+    const questions = Array.isArray(data) ? data : data.questions;
+    const metadata = Array.isArray(data) ? null : data.metadata;
+    if (metadata && (!validId.test(metadata.id) || metadata.resources !== metadata.id.replaceAll("/", ""))) throw badRequest("Invalid bank ID or resource folder.");
     const errors = validateQuestions(questions);
     if (errors.length) throw badRequest(errors.slice(0, 8).join("; "));
-    return { filename, questions, updatedAt: stat.mtime.toISOString() };
+    return { filename, questions, metadata, updatedAt: stat.mtime.toISOString() };
   };
 
   const persistFiles = (files) => {
     const write = writeQueue.then(async () => {
       for (const file of files) {
         const target = path.join(assetDirectory, file.filename + ".json");
-        const temporary = target + "." + crypto.randomUUID() + ".tmp";
-        try {
-          await fs.writeFile(temporary, JSON.stringify(file.questions, null, 2) + "\n", { flag: "wx" });
-          await fs.rename(temporary, target);
-        } finally {
-          await fs.rm(temporary, { force: true });
+        let previous;
+        try { previous = await readFile(file.filename); }
+        catch (error) { if (error.code !== "ENOENT") throw error; }
+        const id = previous?.metadata?.id || await allocateId();
+        const input = file.metadata || {};
+        const old = previous?.metadata || {};
+        const metadata = {
+          id,
+          title: input.title ?? old.title ?? file.filename,
+          description: input.description ?? old.description ?? "",
+          index: input.index ?? old.index ?? [],
+          exams: input.exams ?? old.exams ?? defaultExams,
+          language: input.language ?? old.language ?? "English",
+          resources: id.replaceAll("/", ""),
+        };
+        if (!Array.isArray(metadata.index) || !metadata.index.every(x => typeof x === "string") || !Array.isArray(metadata.exams) || !metadata.exams.every(x => typeof x === "string") || !["title","description","language"].every(k => typeof metadata[k] === "string")) throw badRequest("Invalid metadata.");
+        if (previous && !previous.metadata) {
+          try { await fs.rename(path.join(resourceDirectory, file.filename), path.join(resourceDirectory, metadata.resources)); }
+          catch (error) { if (error.code !== "ENOENT") throw error; }
         }
+        await atomicWrite(target, { metadata, questions: file.questions });
       }
     });
     writeQueue = write.catch(() => {});
@@ -224,7 +268,8 @@ export function createQuestionBankService({ assetDirectory, resourceDirectory = 
         filename: file.filename,
         questionCount: file.questions.length,
         levelCounts: getLevelCounts(file.questions),
-        imageCount: await getImageCount(resourceDirectory, file.filename),
+        metadata: file.metadata,
+        imageCount: await getImageCount(resourceDirectory, file.metadata?.resources || file.filename),
         updatedAt: file.updatedAt,
       })),
     );
@@ -250,7 +295,8 @@ export function createQuestionBankService({ assetDirectory, resourceDirectory = 
           path.join(assetDirectory, entry.name),
           "utf8",
         );
-        const questions = JSON.parse(content);
+        const data = JSON.parse(content);
+        const questions = Array.isArray(data) ? data : data.questions;
         const validationErrors = validateQuestions(questions);
 
         if (validationErrors.length > 0) {
@@ -290,7 +336,9 @@ export function createQuestionBankService({ assetDirectory, resourceDirectory = 
     for (const file of files) {
       try {
         const filename = normalizeFilename(file?.filename);
-        const validationErrors = validateQuestions(file?.questions);
+        const payload = file?.questions;
+        const questions = Array.isArray(payload) ? payload : payload?.questions;
+        const validationErrors = validateQuestions(questions);
 
         if (validationErrors.length > 0) {
           errors.push({
@@ -300,7 +348,7 @@ export function createQuestionBankService({ assetDirectory, resourceDirectory = 
           continue;
         }
 
-        imported.push({ filename, questions: file.questions });
+        imported.push({ filename, questions, metadata: file.metadata || payload?.metadata });
       } catch (error) {
         errors.push({
           filename: file?.filename || "Unknown file",
@@ -396,7 +444,7 @@ export function createQuestionBankService({ assetDirectory, resourceDirectory = 
 
       const images = await getImagesForQuestions(
         resourceDirectory,
-        filename,
+        bankFile.metadata?.resources || filename,
         sectionQuestions,
       );
       if (images.length > 0) fileImageMap[`${filename}.json`] = images;

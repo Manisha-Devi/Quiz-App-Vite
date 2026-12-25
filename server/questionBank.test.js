@@ -131,6 +131,20 @@ test("uploaded files persist directly and survive service recreation", async () 
     assert.equal(result.imported, 1);
     const fresh = createQuestionBankService({ assetDirectory });
     assert.equal((await fresh.listFiles()).find(file => file.filename === "New").questionCount, 1);
-    assert.equal(JSON.parse(await fs.readFile(path.join(assetDirectory, "New.json"), "utf8"))[0].id, 1);
+    assert.equal(JSON.parse(await fs.readFile(path.join(assetDirectory, "New.json"), "utf8")).questions[0].id, 1);
   } finally { await fs.rm(root, { recursive: true, force: true }); }
+});
+
+test("new bank metadata has permanent ID and default exams", async () => {
+  const {root, service} = await createFixture();
+  try {
+    const first = await service.importUploadedFiles([{filename:"New",questions:[makeQuestion(1,0)]}]);
+    const meta = first.files.find(f=>f.filename==="New").metadata;
+    assert.match(meta.id, /^JSON\/\d{4}\/\d{2}\/\d{4,}$/);
+    assert.equal(meta.resources,meta.id.replaceAll("/",""));
+    assert.deepEqual(meta.exams,["JKSSB JA","JKSSB Constable","JKSSB FAA"]);
+    const next = await service.importUploadedFiles([{filename:"New",questions:[makeQuestion(2,0)]},{filename:"Other",questions:[makeQuestion(3,0)]}]);
+    assert.equal(next.files.find(f=>f.filename==="New").metadata.id,meta.id);
+    assert.notEqual(next.files.find(f=>f.filename==="Other").metadata.id,meta.id);
+  } finally { await fs.rm(root,{recursive:true,force:true}); }
 });
