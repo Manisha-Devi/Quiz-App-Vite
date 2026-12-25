@@ -24,7 +24,7 @@ function ServerDataPage() {
   const [files, setFiles] = useState([]);
   const [selectedNames, setSelectedNames] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [exam, setExam] = useState("all");
+  const [exam, setExam] = useState("JKSSB JA");
   const [opened, setOpened] = useState(new Set());
   const [loading, setLoading] = useState(true);
   const [isDarkMode, setIsDarkMode] = useState(false);
