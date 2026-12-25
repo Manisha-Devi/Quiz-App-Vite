@@ -786,3 +786,12 @@
   background: #a78bfa;
   color: white;
 }
+/* Exam header: keep title left and group controls tightly at the right. */
+.exam-ui .exam-header{box-sizing:border-box;min-width:0;gap:8px;justify-content:space-between}
+.exam-ui .exam-header .page-title{flex:0 0 auto;min-width:0}
+.exam-ui .exam-header .title-text{max-width:none}
+.exam-ui .exam-header .header-controls{display:flex;flex:0 0 auto;align-items:center;justify-content:flex-end;gap:6px;margin-left:auto}
+.exam-ui .exam-header .header-controls>button{flex:0 0 auto;margin:0;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0}
+.exam-ui .exam-header .timer-box{margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:768px){.exam-ui .exam-header{padding-inline:12px}.exam-ui .exam-header .header-controls{gap:5px}.exam-ui .exam-header .header-controls>button{width:40px;height:40px}.exam-ui .exam-header .page-title{gap:6px;font-size:18px}.exam-ui .exam-header .title-icon{font-size:22px}}
+@media(max-width:360px){.exam-ui .exam-header{padding-inline:8px;gap:4px}.exam-ui .exam-header .header-controls{gap:4px}.exam-ui .exam-header .header-controls>button{width:36px;height:38px}.exam-ui .exam-header .timer-box{padding:5px 8px}.exam-ui .exam-header .page-title{font-size:16px;gap:4px}.exam-ui .exam-header .title-icon{font-size:19px}}
