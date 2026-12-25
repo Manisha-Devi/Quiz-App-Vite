@@ -1314,7 +1314,7 @@
 /* Premium Compact setup header — scoped to this page. */
 .section-page .section-header {
   display:flex; justify-content:space-between; align-items:center;
-  height:8vh; min-height:60px; max-height:80px; padding:0 24px;
+  height:52px; min-height:52px; max-height:52px; padding:0 24px;
   gap:12px; box-sizing:border-box;
   box-shadow:0 3px 12px rgba(0,0,0,.09);
 }
@@ -1339,16 +1339,16 @@
 .section-page .section-header .theme-toggle-btn:focus-visible { outline:2px solid white; outline-offset:1px; }
 .section-page.dark-mode .section-header .title-icon { color:#b6aaff; }
 .section-page.dark-mode .section-header .theme-toggle-btn { background:transparent !important; color:#ffd166 !important; border:0 !important; }
-.section-page .section-content { padding-top:calc(clamp(60px,8vh,80px) + 14px); }
+.section-page .section-content { padding-top:66px; }
 @media(max-width:768px){
-  .section-page .section-header { min-height:54px; max-height:80px; padding:0 12px; gap:8px; }
+  .section-page .section-header { height:48px; min-height:48px; max-height:48px; padding:0 12px; gap:8px; }
   .section-page .section-header > .page-title { font-size:18px; gap:7px; }
   .section-page .section-header .title-icon svg { width:23px; height:23px; }
   .section-page .section-header > .header-controls { gap:8px; }
   .section-page .section-header .summary-text { font-size:16px; }
   .section-page .section-header .theme-toggle-btn { width:42px; }
   .section-page .section-header .theme-toggle-btn svg { width:21px; height:21px; }
-  .section-page .section-content { padding-top:calc(clamp(54px,8vh,80px) + 12px); }
+  .section-page .section-content { padding-top:60px; }
 }
 @media(max-width:360px){
   .section-page .section-header { padding-inline:9px; gap:5px; }
