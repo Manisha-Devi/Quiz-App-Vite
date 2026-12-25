@@ -133,9 +133,13 @@ function ServerDataPage() {
           <DashboardIcon name={expanded ? "folderOpen" : "folder"} className="vn-folder-icon" />
           <span className="vn-folder-text"><strong>{name}</strong></span>
           <span className="vn-folder-count" title="Total MCQs" aria-label={`${folderCount(child)} MCQs`}>{folderCount(child).toLocaleString("en-IN")}</span>
-          <DashboardIcon name={expanded ? "down" : "right"} className="vn-chevron" />
+          <DashboardIcon name="right" className="vn-chevron" />
         </button>
-        {expanded && <div className="vn-topic-children">{renderTree(child, parts)}</div>}
+        <div className={`vn-topic-branch${expanded ? " vn-branch-open" : ""}`} inert={!expanded} aria-hidden={!expanded}>
+          <div className="vn-topic-clip">
+            <div className="vn-topic-children">{renderTree(child, parts)}</div>
+          </div>
+        </div>
       </div>;
     })}
     {[...node.files].sort((a,b) => titleOf(a).localeCompare(titleOf(b))).map(file => (

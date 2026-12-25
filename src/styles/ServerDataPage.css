@@ -623,3 +623,48 @@
 .vn-exam-panel .vn-topic-tree .vn-topic-file.vn-file-selected:hover {
   background:var(--vn-tree-selected); border-color:var(--vn-accent);
 }
+
+
+/* Smooth accordion: retain content during collapse, with no fixed height cap. */
+.vn-exam-panel .vn-topic-tree .vn-topic-branch {
+  display:grid;
+  grid-template-rows:0fr;
+  min-width:0;
+  opacity:0;
+  visibility:hidden;
+  transition:grid-template-rows 350ms cubic-bezier(.22,1,.36,1),
+             opacity 280ms ease,
+             visibility 0s linear 350ms;
+}
+.vn-exam-panel .vn-topic-tree .vn-topic-branch.vn-branch-open {
+  grid-template-rows:1fr;
+  opacity:1;
+  visibility:visible;
+  transition:grid-template-rows 350ms cubic-bezier(.22,1,.36,1),
+             opacity 280ms ease,
+             visibility 0s linear 0s;
+}
+.vn-exam-panel .vn-topic-tree .vn-topic-clip {
+  min-height:0;
+  min-width:0;
+  overflow:hidden;
+}
+.vn-exam-panel .vn-topic-tree .vn-chevron {
+  transform:rotate(0deg);
+  transform-origin:center;
+  transition:transform 350ms cubic-bezier(.22,1,.36,1);
+}
+.vn-exam-panel .vn-topic-tree .vn-folder-button[aria-expanded="true"] .vn-chevron {
+  transform:rotate(90deg);
+}
+/* Keep keyboard focus visible inside the clipped animated branch. */
+.vn-exam-panel .vn-topic-clip .vn-folder-button:focus-visible {
+  outline-offset:-2px;
+}
+@media(prefers-reduced-motion:reduce) {
+  .vn-exam-panel .vn-topic-tree .vn-topic-branch,
+  .vn-exam-panel .vn-topic-tree .vn-topic-branch.vn-branch-open,
+  .vn-exam-panel .vn-topic-tree .vn-chevron {
+    transition:none;
+  }
+}
