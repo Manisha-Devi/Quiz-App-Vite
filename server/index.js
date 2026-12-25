@@ -25,6 +25,20 @@ const questionBank = createQuestionBankService({
   assetDirectory: bundledJsonDirectory,
 });
 
+// Seed a fresh LowDB database from the bundled question banks.
+// Never overwrite an existing database on startup.
+if (Object.keys(db.data.files).length === 0) {
+  try {
+    const result = await questionBank.importBundledFiles();
+    console.log(`Automatic question-bank import: ${result.imported} file(s).`);
+    if (result.errors.length > 0) {
+      console.warn("Bundled question-bank validation errors:", result.errors);
+    }
+  } catch (error) {
+    console.error("Automatic question-bank import failed:", error);
+  }
+}
+
 const app = express();
 app.disable("x-powered-by");
 const allowedOrigins = new Set((process.env.CORS_ORIGINS || "")
