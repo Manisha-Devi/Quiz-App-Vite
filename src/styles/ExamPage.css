@@ -845,3 +845,80 @@
   .exam-ui .exam-header .timer-box { padding:0 5px; gap:3px; }
   .exam-ui .exam-header .exam-timer-icon { width:14px; height:14px; flex-basis:14px; }
 }
+
+
+/* Approved Option 2: single mobile panel with attached circular close control.
+   The transparent row is outside the panel's 50% height. */
+.exam-ui .exam-navigator-close-row { display:none; }
+@media(max-width:768px) {
+  .exam-ui .exam-right,
+  .exam-ui.dark-mode .exam-right {
+    box-sizing:border-box;
+    width:100%;
+    height:50%;
+    padding:0;
+    border-radius:16px 16px 0 0;
+    overflow:visible !important;
+    flex-direction:column;
+    transform:translateY(0);
+    opacity:1;
+    transition:transform 350ms cubic-bezier(.22,1,.36,1), visibility 0s linear;
+  }
+  .exam-ui.dark-mode .exam-right {
+    background:#25252c !important;
+    border-color:#484851 !important;
+  }
+  .exam-ui .exam-right.open {
+    display:flex;
+    visibility:visible;
+    pointer-events:auto;
+    transform:translateY(0);
+  }
+  .exam-ui .exam-right.closed {
+    display:flex;
+    opacity:1;
+    transform:translateY(calc(100% + 40px));
+    visibility:hidden;
+    pointer-events:none;
+    transition:transform 350ms cubic-bezier(.22,1,.36,1), visibility 0s linear 350ms;
+  }
+  .exam-ui .exam-navigator-close-row {
+    position:absolute;
+    bottom:100%;
+    left:0;
+    right:0;
+    height:36px;
+    display:flex;
+    align-items:flex-end;
+    justify-content:flex-end;
+    padding:0 12px;
+    background:transparent;
+    pointer-events:none;
+  }
+  .exam-ui .exam-navigator-close-circle {
+    box-sizing:border-box;
+    display:grid;
+    place-items:center;
+    width:36px;
+    height:36px;
+    flex:0 0 36px;
+    padding:0;
+    margin:0 0 -1px;
+    background:#fff;
+    color:#434650;
+    border:1px solid #d5d5dc;
+    border-radius:50%;
+    box-shadow:0 2px 6px #00000018;
+    cursor:pointer;
+    pointer-events:auto;
+  }
+  .exam-ui .exam-right.closed .exam-navigator-close-circle { pointer-events:none; }
+  .exam-ui .exam-navigator-close-circle svg { display:block; width:19px; height:19px; }
+  .exam-ui .exam-navigator-close-circle:hover { background:#f0edfa; color:#7060cb; }
+  .exam-ui .exam-navigator-close-circle:focus-visible { outline:2px solid #7060cb; outline-offset:2px; }
+  @media(prefers-reduced-motion:reduce) {
+    .exam-ui .exam-right,
+    .exam-ui .exam-right.closed,
+    .exam-ui.dark-mode .exam-right { transition:none; }
+  }
+}

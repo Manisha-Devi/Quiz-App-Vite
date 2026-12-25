@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MathJaxContext } from 'better-react-mathjax';
 import { useSwipeable } from 'react-swipeable';
@@ -85,6 +85,7 @@ function ExamPage() {
   const [fiftyFiftyUsed, setFiftyFiftyUsed] = useState({});
   const [timeLeft, setTimeLeft] = useState(Infinity);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const navigatorToggleRef = useRef(null);
   const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 768);
   const [showTimeWarning, setShowTimeWarning] = useState(false);
   const [timeWarningDismissed, setTimeWarningDismissed] = useState(false);
@@ -852,7 +853,7 @@ function ExamPage() {
                 <button type="button" className={`bold-toggle-btn ${isBoldMode ? 'active' : ''}`} onClick={toggleBoldMode} title="Toggle Bold Mode" aria-label="Toggle bold mode" aria-pressed={isBoldMode}>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 12h8a4 4 0 0 1 0 8H6V4h7a4 4 0 0 1 0 8"/></svg>
                 </button>
-                <button type="button" className="toggle-btn" onClick={() => setIsSidebarOpen(o => !o)} title={isSidebarOpen ? 'Close question navigator' : 'Open question navigator'} aria-label={isSidebarOpen ? 'Close question navigator' : 'Open question navigator'} aria-expanded={isSidebarOpen}>
+                <button type="button" className="toggle-btn" ref={navigatorToggleRef} onClick={() => setIsSidebarOpen(o => !o)} title={isSidebarOpen ? 'Close question navigator' : 'Open question navigator'} aria-label={isSidebarOpen ? 'Close question navigator' : 'Open question navigator'} aria-expanded={isSidebarOpen}>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <rect x="3" y="3" width="18" height="18" rx="2"/>
                     {isMobile ? <><path d="M3 15h18"/><path d={isSidebarOpen ? 'm9 7 3 3 3-3' : 'm9 10 3-3 3 3'}/></> : <><path d="M15 3v18"/><path d={isSidebarOpen ? 'm7 9 3 3-3 3' : 'm10 9-3 3 3 3'}/></>}
@@ -911,7 +912,15 @@ function ExamPage() {
                 />
               </div>
 
-              <div className={`exam-right ${isSidebarOpen ? 'open' : 'closed'}`}>
+              <div className={`exam-right ${isSidebarOpen ? 'open' : 'closed'}`} inert={!isSidebarOpen} aria-hidden={!isSidebarOpen}>
+                <div className="exam-navigator-close-row">
+                  <button type="button" className="exam-navigator-close-circle" aria-label="Close question navigator" title="Close question navigator" onClick={() => {
+                    setIsSidebarOpen(false);
+                    navigatorToggleRef.current?.focus({ preventScroll: true });
+                  }}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+                  </button>
+                </div>
                 <QuestionNavigator
                   totalQuestions={questions.length}
                   current={current}
