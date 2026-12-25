@@ -55,7 +55,7 @@ export function createBackupHandler({ dataDirectory, assetDirectory, resourceDir
     response.set("X-Content-Type-Options", "nosniff");
     response.set("X-Robots-Tag", "noindex, nofollow");
     const password = process.env.BACKUP_PASSWORD;
-    if (!password || password.length < 16) return response.status(503).json({ error: "Backup is disabled until a strong admin password is configured." });
+    if (!password || password.length < 8) return response.status(503).json({ error: "Backup is disabled until an admin password of at least 8 characters is configured." });
     const username = process.env.BACKUP_USERNAME || "admin";
     const header = request.get("Authorization") || "";
     let credentials = "";
