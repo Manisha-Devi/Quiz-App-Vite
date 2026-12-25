@@ -269,9 +269,9 @@ function ServerDataPage() {
         isOnline={isOnline}
         isDarkMode={isDarkMode}
         onToggleDarkMode={toggleDarkMode}
-        onLibraryAction={() => navigate("/?mode=upload")}
-        libraryIcon="📤"
-        libraryTitle="Open Upload Files"
+        onLibraryAction={() => navigate("/?mode=local")}
+        libraryIcon="📁"
+        libraryTitle="Open Local File List"
       />
       <header className="server-data-header">
         <div>
