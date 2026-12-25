@@ -18,6 +18,9 @@ function UploadPage() {
   const [showLocalJSON, setShowLocalJSON] = useState(
     () => new URLSearchParams(location.search).get("mode") !== "upload",
   );
+  useEffect(() => {
+    setShowLocalJSON(new URLSearchParams(location.search).get("mode") !== "upload");
+  }, [location.search]);
   const [files, setFiles] = useState([]);
   const [fileImageMap, setFileImageMap] = useState({});
   const [quizTime, setQuizTime] = useState(0);
@@ -438,6 +441,7 @@ function UploadPage() {
   useEffect(() => {
     const handleKeyPress = (e) => {
       if (e.key.toLowerCase() === 'u') {
+        navigate(showLocalJSON ? "/?mode=upload" : "/?mode=local");
         setShowLocalJSON(prev => !prev);
       }
       if (e.key.toLowerCase() === 'm') {
@@ -450,7 +454,7 @@ function UploadPage() {
 
     window.addEventListener('keydown', handleKeyPress);
     return () => window.removeEventListener('keydown', handleKeyPress);
-  }, [toggleDarkMode]);
+  }, [toggleDarkMode, navigate, showLocalJSON]);
 
 
   return (
@@ -462,15 +466,15 @@ function UploadPage() {
         onToggleDarkMode={toggleDarkMode}
         onLibraryAction={() => {
           if (showLocalJSON) {
-            navigate("/server-data");
+            setShowLocalJSON(false);
+            navigate("/?mode=upload");
           } else {
-            setShowLocalJSON(true);
-            navigate("/", { replace: true });
+            navigate("/server-data");
           }
         }}
-        libraryIcon={showLocalJSON ? "🗄️" : "📁"}
+        libraryIcon={showLocalJSON ? "📤" : "🗄️"}
         libraryTitle={
-          showLocalJSON ? "Open Server Data" : "Open Local File List"
+          showLocalJSON ? "Open Upload Files" : "Open Server Data"
         }
         libraryActive={false}
       />
