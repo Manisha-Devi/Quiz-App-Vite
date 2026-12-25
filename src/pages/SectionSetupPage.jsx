@@ -4,6 +4,8 @@ import { getAllImagesForJSONFile } from '../utils/indexedDB';
 import dataManager from '../utils/dataManager';
 import '../styles/SectionSetupPage.css';
 
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "https://vidyaneer.onvoroa.com").replace(/\/+$/, "");
+
 const getFileQuestionCount = (file) =>
   Number.isInteger(file?.questionCount)
     ? file.questionCount
@@ -289,7 +291,7 @@ function SectionSetupPage() {
           };
         });
 
-        const response = await fetch('/api/question-bank/select', {
+        const response = await fetch(`${API_BASE_URL}/api/question-bank/select`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ files })
