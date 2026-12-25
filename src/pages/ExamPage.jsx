@@ -79,6 +79,7 @@ function ExamPage() {
   const [answers, setAnswers] = useState({});
   const [reviewMarks, setReviewMarks] = useState({});
   const [examMeta, setExamMeta] = useState({});
+  const [examReady, setExamReady] = useState(false);
   const [questions, setQuestions] = useState([]);
   const [current, setCurrent] = useState(0);
   const [review, setReview] = useState({});
@@ -142,9 +143,13 @@ function ExamPage() {
         setReviewMarks(savedState.reviewMarks || {});
         // Restore other state variables from savedState as necessary
       }
-      if (savedMeta) {
-        // Restore meta variables from savedMeta as necessary
-      }
+      const startedAt = Number(savedMeta?.startedAt);
+      const restoredMeta = Number.isFinite(startedAt) && startedAt > 0
+        ? { ...savedMeta, startedAt }
+        : { ...savedMeta, startedAt: Date.now() };
+      await dataManager.setExamData('examMeta', restoredMeta);
+      setExamMeta(restoredMeta);
+      setExamReady(true);
 
       // Load images after questions are loaded
       await loadMissingImages();
@@ -339,12 +344,6 @@ function ExamPage() {
   }, [current]);
 
   useEffect(() => {
-    if (!examMeta.startedAt) {
-      const newMeta = { startedAt: Date.now() };
-      setExamMeta(newMeta);
-      dataManager.setExamData('examMeta', newMeta);
-    }
-
     window.currentQuestionIndex = current;
     const event = new CustomEvent('questionChanged', { 
       detail: { questionIndex: current } 
@@ -390,21 +389,20 @@ function ExamPage() {
   }, []);
 
   useEffect(() => {
-    if (practiceMode) return;
-
+    if (!examReady || practiceMode || !examMeta.startedAt) return;
+    const deadline = examMeta.startedAt + EXAM_DURATION * 1000;
+    const tick = () => {
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      setTimeLeft(remaining);
+      if (remaining === 0) setShowSubmitModal(true);
+      return remaining;
+    };
+    if (tick() === 0) return;
     const id = setInterval(() => {
-      setTimeLeft(prev => {
-        if (prev <= 1) {
-          clearInterval(id);
-          // Show submit modal instead of auto-submitting
-          setShowSubmitModal(true);
-          return 0;
-        }
-        return prev - 1;
-      });
+      if (tick() === 0) clearInterval(id);
     }, 1000);
     return () => clearInterval(id);
-  }, [practiceMode]);
+  }, [examReady, practiceMode, examMeta.startedAt, EXAM_DURATION]);
 
   useEffect(() => {
     const saveExamState = async () => {
