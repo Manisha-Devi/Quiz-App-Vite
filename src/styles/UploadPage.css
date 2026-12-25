@@ -2352,3 +2352,6 @@
   background: rgba(26, 26, 46, 0.95);
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
+/* Match the compact shared header clearance. */
+.upload-page .upload-content { padding-top:66px; }
+@media(max-width:768px){ .upload-page .upload-content { padding-top:60px; } }

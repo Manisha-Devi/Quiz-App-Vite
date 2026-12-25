@@ -431,6 +431,6 @@
 @media(min-width:900px){.server-data-page .vn-exam-panel{max-width:960px;margin-left:auto;margin-right:auto;padding:28px}.vn-exam-panel .vn-stat-grid{gap:14px}.vn-exam-panel .vn-topic-tree{gap:12px}}
 
 /* Keep the fixed header clearance equal to its actual responsive height. */
-.server-data-page{padding-top:calc(clamp(60px, 8vh, 80px) + 14px)}
+.server-data-page{padding-top:66px}
 .server-data-page .vn-exam-panel{margin-top:0}
-@media(max-width:768px){.server-data-page{padding-top:calc(clamp(54px, 8vh, 80px) + 12px)}}
+@media(max-width:768px){.server-data-page{padding-top:60px}}
