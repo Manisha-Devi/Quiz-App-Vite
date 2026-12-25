@@ -495,16 +495,15 @@ function ExamPage() {
   }, [timeLeft, practiceMode, timeWarningDismissed, halfTimeWarningDismissed, quarterTimeWarningDismissed, EXAM_DURATION]);
 
   const handleOption = useCallback(idx => {
-    if (idx === undefined) {
-      // Clear the answer for current question
-      setAnswers(a => {
+    setAnswers(a => {
+      // Clicking the selected option again clears only this answer.
+      if (idx === undefined || a[current] === idx) {
         const newAnswers = { ...a };
         delete newAnswers[current];
         return newAnswers;
-      });
-    } else {
-      setAnswers(a => ({ ...a, [current]: idx }));
-    }
+      }
+      return { ...a, [current]: idx };
+    });
   }, [current]);
 
   const toggleReview = useCallback(() => setReview(r => ({ ...r, [current]: !r[current] })), [current]);
