@@ -993,3 +993,45 @@
   .exam-ui .exam-footer button { transition:none; }
   .exam-ui .exam-footer button:active { transform:none; }
 }
+
+
+/* Approved 4F — Floating Icon Curve. The decorative wing joins the panel
+   without intercepting clicks outside the existing close control. */
+@media(max-width:768px) {
+  .exam-ui .exam-navigator-close-row {
+    padding:0;
+    right:-2px;
+    height:38px;
+  }
+  .exam-ui .exam-navigator-close-row::before {
+    content:"";
+    position:absolute;
+    right:0;
+    bottom:-16px;
+    width:78px;
+    height:54px;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 78 54'%3E%3Cpath d='M0 38 Q14 38 22 18 Q29 1 46 1 H62 Q77 1 77 19 V54 H0 Z' fill='%23ffffff'/%3E%3Cpath d='M0 38 Q14 38 22 18 Q29 1 46 1 H62 Q77 1 77 19 V54' fill='none' stroke='%23e0e0e0' stroke-width='2'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+    pointer-events:none;
+  }
+  .exam-ui.dark-mode .exam-navigator-close-row::before {
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 78 54'%3E%3Cpath d='M0 38 Q14 38 22 18 Q29 1 46 1 H62 Q77 1 77 19 V54 H0 Z' fill='%2325252c'/%3E%3Cpath d='M0 38 Q14 38 22 18 Q29 1 46 1 H62 Q77 1 77 19 V54' fill='none' stroke='%23484851' stroke-width='2'/%3E%3C/svg%3E");
+  }
+  .exam-ui .exam-navigator-close-circle,
+  .exam-ui.dark-mode .exam-navigator-close-circle {
+    width:36px; height:36px; flex:0 0 36px;
+    margin:0 8px -1px 0;
+    border:0; border-radius:50%;
+    background:transparent;
+    box-shadow:none;
+  }
+  .exam-ui .exam-navigator-close-circle svg {
+    box-sizing:content-box;
+    width:17px; height:17px; padding:5px;
+    border-radius:50%; background:#ede9fe;
+  }
+  .exam-ui.dark-mode .exam-navigator-close-circle svg { background:#44335e; }
+  .exam-ui .exam-navigator-close-circle:hover,
+  .exam-ui.dark-mode .exam-navigator-close-circle:hover { background:transparent; }
+  .exam-ui .exam-navigator-close-circle:hover svg { background:#ddd6fe; }
+  .exam-ui.dark-mode .exam-navigator-close-circle:hover svg { background:#51406e; }
+}
