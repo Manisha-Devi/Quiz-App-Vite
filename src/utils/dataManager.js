@@ -160,17 +160,6 @@ class DataManager {
     }
   }
 
-  // Load JSON images from folders
-  async loadJSONImages() {
-    try {
-      const { loadJSONImagesFromFolders } = await import('./jsonLoader');
-      await loadJSONImagesFromFolders();
-      console.log('JSON images loaded successfully');
-    } catch (error) {
-      console.error('Error loading JSON images:', error);
-    }
-  }
-
   // Get image from jsonImages store
   async getImageFromJSONImagesStore(jsonFileName, imageName) {
     try {

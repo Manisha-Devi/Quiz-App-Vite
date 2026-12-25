@@ -13,7 +13,7 @@ import './App.css';
 function HomePage() {
   const { search } = useLocation();
   const mode = new URLSearchParams(search).get("mode");
-  return mode === "local" || mode === "upload" ? <UploadPage /> : <ServerDataPage />;
+  return mode === "upload" ? <UploadPage /> : <ServerDataPage />;
 }
 
 function App() {

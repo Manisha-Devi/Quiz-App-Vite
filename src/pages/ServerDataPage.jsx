@@ -156,9 +156,9 @@ function ServerDataPage() {
         isOnline={isOnline}
         isDarkMode={isDarkMode}
         onToggleDarkMode={toggleDarkMode}
-        onLibraryAction={() => navigate("/?mode=local")}
+        onLibraryAction={() => navigate("/?mode=upload")}
         libraryIcon="🗄️"
-        libraryTitle="Open Local File List"
+        libraryTitle="Open Upload Files"
       />
       <section className="server-data-panel vn-exam-panel">
         <h1>🎓 Vidya Neer</h1>

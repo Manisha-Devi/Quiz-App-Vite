@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { storeImage } from "../utils/indexedDB";
 import useOfflineStorage from "../hooks/useOfflineStorage";
-import LocalJSONLibrary from "../components/LocalJSONLibrary";
 import CacheCleaner from "../components/CacheCleaner";
 import AppHeader from "../components/AppHeader";
 import dataManager from "../utils/dataManager";
@@ -14,13 +13,6 @@ import {
 } from "../utils/indexedDB";
 
 function UploadPage() {
-  const location = useLocation();
-  const [showLocalJSON, setShowLocalJSON] = useState(
-    () => new URLSearchParams(location.search).get("mode") !== "upload",
-  );
-  useEffect(() => {
-    setShowLocalJSON(new URLSearchParams(location.search).get("mode") !== "upload");
-  }, [location.search]);
   const [files, setFiles] = useState([]);
   const [fileImageMap, setFileImageMap] = useState({});
   const [quizTime, setQuizTime] = useState(0);
@@ -102,7 +94,7 @@ function UploadPage() {
       console.log('Dark mode loaded:', darkModeValue);
 
       console.log('UploadPage initialization completed - exam data cleared, ready for fresh start');
-      console.log('📌 Images will only be fetched when user clicks Fetch button - no automatic loading');
+
     };
 
     initializeData();
@@ -357,16 +349,6 @@ function UploadPage() {
     }
   };
 
-  const handleLocalJSONSelect = async (jsonData, selectedTime) => {
-    await dataManager.setExamData('quizData', jsonData);
-    await dataManager.setUserSetting('quizTime', selectedTime || quizTime);
-    
-    // Don't clear fileImageMap here - it's already set by LocalJSONLibrary
-    // await dataManager.setFileImageMap({});
-    
-    navigate("/sections");
-  };
-
   const handleDataChange = () => {
     setRefreshTrigger(prev => prev + 1); // Increment to trigger refresh
   };
@@ -441,8 +423,7 @@ function UploadPage() {
   useEffect(() => {
     const handleKeyPress = (e) => {
       if (e.key.toLowerCase() === 'u') {
-        navigate(showLocalJSON ? "/?mode=upload" : "/?mode=local");
-        setShowLocalJSON(prev => !prev);
+        navigate("/");
       }
       if (e.key.toLowerCase() === 'm') {
         toggleDarkMode();
@@ -454,7 +435,7 @@ function UploadPage() {
 
     window.addEventListener('keydown', handleKeyPress);
     return () => window.removeEventListener('keydown', handleKeyPress);
-  }, [toggleDarkMode, navigate, showLocalJSON]);
+  }, [toggleDarkMode, navigate]);
 
 
   return (
@@ -464,28 +445,14 @@ function UploadPage() {
         isOnline={isOnline}
         isDarkMode={isDarkMode}
         onToggleDarkMode={toggleDarkMode}
-        onLibraryAction={() => {
-          if (showLocalJSON) {
-            setShowLocalJSON(false);
-            navigate("/?mode=upload");
-          } else {
-            navigate("/server-data");
-          }
-        }}
-        libraryIcon={showLocalJSON ? "📁" : "💾"}
-        libraryTitle={
-          showLocalJSON ? "Open Upload Files" : "Open Server Data"
-        }
+        onLibraryAction={() => navigate("/")}
+        libraryIcon="💾"
+        libraryTitle="Open Server Data"
         libraryActive={false}
       />
 
       <div className="upload-content">
-        {showLocalJSON ? (
-          <div className="library-section">
-            <LocalJSONLibrary onFileSelect={handleLocalJSONSelect} refreshTrigger={refreshTrigger}/>
-          </div>
-        ) : (
-          <div className="upload-section">
+        <div className="upload-section">
             {/* <div className="section-header">
               <h2>📁 Upload Quiz Files</h2>
               <p>Upload JSON files and configure your quiz settings</p>
@@ -639,7 +606,6 @@ function UploadPage() {
               </button>
             </div>
           </div>
-        )}
       </div>
 
       {/* Fixed Footer with Developer Tools */}

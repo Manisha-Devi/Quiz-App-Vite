@@ -20,5 +20,5 @@ export default defineConfig({
   },
   preview: { proxy: apiProxy },
   publicDir: "public",
-  assetsInclude: ["**/*.json", "json/**/*", "**/*.png", "**/*.jpg", "**/*.jpeg", "**/*.gif", "**/*.webp", "**/*.svg"],
+  assetsInclude: ["**/*.json", "**/*.png", "**/*.jpg", "**/*.jpeg", "**/*.gif", "**/*.webp", "**/*.svg"],
 });
