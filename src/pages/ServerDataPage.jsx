@@ -157,7 +157,7 @@ function ServerDataPage() {
         isDarkMode={isDarkMode}
         onToggleDarkMode={toggleDarkMode}
         onLibraryAction={() => navigate("/?mode=upload")}
-        libraryIcon="🗄️"
+        libraryIcon="upload"
         libraryTitle="Open Upload Files"
       />
       <section className="server-data-panel vn-exam-panel">

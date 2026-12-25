@@ -446,9 +446,8 @@ function UploadPage() {
         isDarkMode={isDarkMode}
         onToggleDarkMode={toggleDarkMode}
         onLibraryAction={() => navigate("/")}
-        libraryIcon="💾"
+        libraryIcon="database"
         libraryTitle="Open Server Data"
-        libraryActive={false}
       />
 
       <div className="upload-content">
