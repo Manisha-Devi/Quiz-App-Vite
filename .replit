@@ -35,16 +35,12 @@ runButton = "Project"
 
 [[workflows.workflow]]
 name = "Project"
-mode = "parallel"
+mode = "sequential"
 author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
 args = "Start application"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "Backend API"
 
 [[workflows.workflow]]
 name = "Start application"
@@ -57,15 +53,3 @@ waitForPort = 5000
 
 [workflows.workflow.metadata]
 outputType = "webview"
-
-[[workflows.workflow]]
-name = "Backend API"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "cd .server-worktree && PORT=8000 npm run dev"
-waitForPort = 8000
-
-[workflows.workflow.metadata]
-outputType = "console"
