@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSwipeable } from 'react-swipeable';
 import QuestionCard from '../components/QuestionCard';
 import dataManager from '../utils/dataManager';
+import { shuffleAnswerOptions } from '../utils/shuffleAnswerOptions';
 import '../styles/ResultPage.css';
 
 function ResultPage() {
@@ -605,6 +606,10 @@ function ResultPage() {
                   'retryQuestions', 'currentRetryIndex', 'retryStats'].map(key => dataManager.deleteExamResults(key))
               ]);
               if (cleared.some(result => !result)) throw new Error('Could not reset quiz attempt.');
+              if (await dataManager.getUserSetting('shuffleAnswerOptions', false)) {
+                const saved = await dataManager.setExamData('finalQuiz', shuffleAnswerOptions(quiz));
+                if (!saved) throw new Error('Could not save shuffled quiz.');
+              }
               navigate('/exam', { replace: true });
             } catch (error) {
               console.error('Retake quiz failed:', error);
