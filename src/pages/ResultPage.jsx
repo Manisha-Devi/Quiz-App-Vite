@@ -465,19 +465,23 @@ function ResultPage() {
       {/* Top Header Bar similar to ExamPage */}
       <header className="result-header">
         <div className="page-title">
-          <span className="title-icon">📊</span>
+          <span className="title-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 20V12m7 8V4m7 16V8"/></svg>
+          </span>
           <span className="title-text">Result</span>
         </div>
         <div className="header-controls">
-          <div className="score-box">
+          <div className="score-box" title="Score" aria-label={`Score: ${stats.percentage}%`}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
             <span className="score-percentage">{stats.percentage}%</span>
-            <span className="score-text">Score</span>
           </div>
-          <button className="theme-toggle-btn" onClick={toggleDarkMode} title="Toggle Dark Mode">
-            {isDarkMode ? '☀️' : '🌙'}
+          <button type="button" className="theme-toggle-btn" onClick={toggleDarkMode} title="Toggle Dark Mode" aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              {isDarkMode ? <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></> : <path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/>}
+            </svg>
           </button>
-          <button className={`bold-toggle-btn ${isBoldMode ? 'active' : ''}`} onClick={toggleBoldMode} title="Toggle Bold Mode">
-            <strong>B</strong>
+          <button type="button" className={`bold-toggle-btn ${isBoldMode ? 'active' : ''}`} onClick={toggleBoldMode} title="Toggle Bold Mode" aria-label="Toggle bold mode" aria-pressed={isBoldMode}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 12h8a4 4 0 0 1 0 8H6V4h7a4 4 0 0 1 0 8"/></svg>
           </button>
         </div>
       </header>
