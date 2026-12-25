@@ -461,7 +461,14 @@ export function createQuestionBankService({ assetDirectory, resourceDirectory = 
     };
   };
 
+  const withSnapshot = (operation) => {
+    const pending = writeQueue.then(operation);
+    writeQueue = pending.catch(() => {});
+    return pending;
+  };
+
   return {
+    withSnapshot,
     importBundledFiles,
     importUploadedFiles,
     listFiles,

@@ -4,17 +4,20 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import { createQuestionBankService } from "./questionBank.js";
+import { createBackupHandler } from "./backup.js";
 
 const projectRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "..",
 );
-const bundledJsonDirectory = process.env.QUESTION_BANK_DIR || path.join(projectRoot, "server", "data", "json");
+const dataDirectory = path.join(projectRoot, "server", "data");
+const bundledJsonDirectory = process.env.QUESTION_BANK_DIR || path.join(dataDirectory, "json");
+const resourceDirectory = process.env.QUESTION_RESOURCE_DIR || path.join(dataDirectory, "resources");
 await fs.mkdir(bundledJsonDirectory, { recursive: true });
 
 const questionBank = createQuestionBankService({
   assetDirectory: bundledJsonDirectory,
-  resourceDirectory: process.env.QUESTION_RESOURCE_DIR || path.join(projectRoot, "server", "data", "resources"),
+  resourceDirectory,
 });
 
 const app = express();
@@ -40,6 +43,8 @@ app.get("/api/health", (_request, response) => {
   response.set("Cache-Control", "no-store");
   response.json({ ok: true, questionBankSchema: 2 });
 });
+
+app.get("/api/backup/download", createBackupHandler({ dataDirectory, assetDirectory: bundledJsonDirectory, resourceDirectory, withSnapshot: questionBank.withSnapshot }));
 
 app.get("/api/question-bank", async (_request, response) => {
   response.set("Cache-Control", "no-store");
