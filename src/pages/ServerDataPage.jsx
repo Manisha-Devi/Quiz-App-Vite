@@ -28,8 +28,6 @@ function ServerDataPage() {
   const [viewMode, setViewMode] = useState("grid");
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
-  const [syncing, setSyncing] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -77,108 +75,6 @@ function ServerDataPage() {
     const nextDarkMode = !isDarkMode;
     setIsDarkMode(nextDarkMode);
     await dataManager.setUserSetting("darkMode", nextDarkMode);
-  };
-
-  const importBundledFiles = async () => {
-    setSyncing(true);
-    setMessage("");
-    setError("");
-    try {
-      const response = await fetch(`${API_BASE_URL}/api/question-bank/import-bundled`, {
-        method: "POST",
-      });
-      const body = await response.json();
-      setFiles(body.files || []);
-      if (!response.ok) {
-        const details = (body.errors || [])
-          .map((item) => `${item.filename}: ${item.errors.join(", ")}`)
-          .join("\n");
-        throw new Error(details || body.error || "Server import failed.");
-      }
-
-      const rejected = (body.errors || []).length;
-      setMessage(
-        `${body.imported} JSON file(s) saved on the server.${
-          rejected ? ` ${rejected} file(s) need attention.` : ""
-        }`,
-      );
-      if (rejected) {
-        setError(
-          body.errors
-            .map((item) => `${item.filename}: ${item.errors.join(", ")}`)
-            .join("\n"),
-        );
-      }
-    } catch (importError) {
-      setError(importError.message || "Server import failed.");
-    } finally {
-      setSyncing(false);
-    }
-  };
-
-  const uploadJsonFiles = async (event) => {
-    const input = event.currentTarget;
-    const chosenFiles = Array.from(input.files || []);
-    input.value = "";
-    if (chosenFiles.length === 0) return;
-
-    setUploading(true);
-    setMessage("");
-    setError("");
-
-    try {
-      const validFiles = [];
-      const clientErrors = [];
-
-      for (const file of chosenFiles) {
-        if (!file.name.toLowerCase().endsWith(".json")) {
-          clientErrors.push(`${file.name}: choose a JSON file.`);
-          continue;
-        }
-        if (file.size > 2 * 1024 * 1024) {
-          clientErrors.push(`${file.name}: maximum file size is 2 MB.`);
-          continue;
-        }
-
-        try {
-          validFiles.push({
-            filename: file.name,
-            questions: JSON.parse(await file.text()),
-          });
-        } catch {
-          clientErrors.push(`${file.name}: invalid JSON.`);
-        }
-      }
-
-      if (validFiles.length === 0) {
-        throw new Error(clientErrors.join("\n") || "No valid JSON files found.");
-      }
-
-      const response = await fetch(`${API_BASE_URL}/api/question-bank/import`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ files: validFiles }),
-      });
-      const body = await response.json();
-      setFiles(body.files || []);
-      if (!response.ok) {
-        const serverErrors = (body.errors || [])
-          .map((item) => `${item.filename}: ${item.errors.join(", ")}`)
-          .join("\n");
-        throw new Error(serverErrors || body.error || "JSON upload failed.");
-      }
-
-      const importErrors = (body.errors || []).map(
-        (item) => `${item.filename}: ${item.errors.join(", ")}`,
-      );
-      setMessage(`${body.imported} JSON file(s) saved on the server.`);
-      const allErrors = [...clientErrors, ...importErrors];
-      if (allErrors.length > 0) setError(allErrors.join("\n"));
-    } catch (uploadError) {
-      setError(uploadError.message || "JSON upload failed.");
-    } finally {
-      setUploading(false);
-    }
   };
 
   const toggleFile = (filename) => {
@@ -285,42 +181,6 @@ function ServerDataPage() {
       </header>
 
       <section className="server-data-panel">
-        <div className="server-data-actions">
-          <div>
-            <h2>Store question files on the server</h2>
-            <p>
-              Add JSON files under <code>public/json</code>, then sync them
-              here. Or choose JSON files from this device. Files with the same
-              name replace their server copy. Image files used by questions
-              should be under <code>public/json/&lt;file name&gt;/</code>.
-            </p>
-          </div>
-          <div className="server-data-buttons">
-            <button
-              type="button"
-              className="server-primary-button"
-              onClick={importBundledFiles}
-              disabled={syncing || uploading}
-            >
-              {syncing ? "Syncing…" : "Sync public/json to server"}
-            </button>
-            <label
-              className={`server-secondary-button ${
-                uploading ? "disabled" : ""
-              }`}
-            >
-              {uploading ? "Uploading…" : "Upload JSON from device"}
-              <input
-                type="file"
-                accept=".json,application/json"
-                multiple
-                disabled={syncing || uploading}
-                onChange={uploadJsonFiles}
-              />
-            </label>
-          </div>
-        </div>
-
         {message && <p className="server-message success">{message}</p>}
         {error && (
           <pre className="server-message error" role="alert">
@@ -394,7 +254,7 @@ function ServerDataPage() {
                 type="button"
                 className="refresh-btn"
                 onClick={loadFiles}
-                disabled={loading || syncing || uploading}
+                disabled={loading}
               >
                 ↻ Refresh
               </button>
@@ -441,7 +301,7 @@ function ServerDataPage() {
             <div className="empty-state">
               <div className="empty-icon">📂</div>
               <h3>No Server Files Found</h3>
-              <p>Sync public/json or upload JSON files to see them here</p>
+              <p>No question banks are currently available on the server.</p>
             </div>
           ) : (
             <>
