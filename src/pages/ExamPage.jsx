@@ -940,11 +940,11 @@ function ExamPage() {
 
             <footer className="exam-footer">
               <div className="footer-left">
-                <button onClick={handleClear}>Clear Response</button>
-                <button onClick={handleNext} className="primary">Save & Next</button>
+                <button type="button" className="clear-response" onClick={handleClear}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 21-4.3-4.3a2 2 0 0 1 0-2.8L13.9 2.7a2 2 0 0 1 2.8 0l4.6 4.6a2 2 0 0 1 0 2.8L10.4 21H7Zm-1-10 8 8M10 21h12"/></svg><span>Clear Response</span></button>
+                <button type="button" onClick={handleNext} className="primary"><span>Save &amp; Next</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></button>
               </div>
               <div className="footer-right">
-                <button onClick={() => handleSubmit(false)} className="submit">Submit Exam</button>
+                <button type="button" onClick={() => handleSubmit(false)} className="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><span>Submit Exam</span></button>
               </div>
             </footer>
           </div>

@@ -933,3 +933,62 @@
   .exam-ui .exam-navigator-close-row { z-index:2; }
   .exam-ui .exam-navigator-close-circle { position:relative; z-index:1; }
 }
+
+
+/* Approved Option 1 — Soft Pastel exam footer. Preserve existing action handlers. */
+.exam-ui .exam-footer {
+  box-sizing:border-box;
+  background:#fff;
+  border-top:1px solid #e0e3eb;
+  height:auto;
+  min-height:64px;
+  padding:10px 24px;
+  gap:8px;
+  flex-shrink:0;
+}
+.exam-ui .exam-footer .footer-left,
+.exam-ui .exam-footer .footer-right { display:flex; align-items:center; gap:8px; margin:0; }
+.exam-ui .exam-footer button {
+  box-sizing:border-box;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:42px;
+  padding:10px 16px;
+  border:1px solid transparent;
+  border-radius:9px;
+  font-family:inherit;
+  font-size:13px;
+  font-weight:600;
+  line-height:1.3;
+  box-shadow:none;
+  cursor:pointer;
+  transition:filter .15s ease, transform .15s ease;
+}
+.exam-ui .exam-footer button svg {
+  width:17px; height:17px; flex:0 0 17px;
+  fill:none; stroke:currentColor; stroke-width:1.8;
+  stroke-linecap:round; stroke-linejoin:round;
+}
+.exam-ui .exam-footer .clear-response { background:#ffedd5; color:#9a3412; border-color:#fed7aa; }
+.exam-ui .exam-footer .primary { background:#ede9fe; color:#6d28d9; border-color:#c4b5fd; }
+.exam-ui .exam-footer .submit { background:#dcfce7; color:#166534; border-color:#bbf7d0; }
+.exam-ui.dark-mode .exam-footer { background:#25252c !important; border-top-color:#484851 !important; }
+.exam-ui.dark-mode .exam-footer .clear-response { background:#53392a !important; color:#fdba74 !important; border-color:#815637 !important; }
+.exam-ui.dark-mode .exam-footer .primary { background:#44335e !important; color:#c4b5fd !important; border-color:#655481 !important; }
+.exam-ui.dark-mode .exam-footer .submit { background:#1d4034 !important; color:#86efac !important; border-color:#376b50 !important; }
+.exam-ui .exam-footer button:hover { filter:brightness(.96); }
+.exam-ui .exam-footer button:active { transform:scale(.98); }
+.exam-ui .exam-footer button:focus-visible { outline:2px solid #8b5cf6; outline-offset:2px; }
+@media(max-width:768px) {
+  .exam-ui .exam-footer { min-height:0; padding:8px 10px; flex-direction:column; gap:8px; }
+  .exam-ui .exam-footer .footer-left,.exam-ui .exam-footer .footer-right { width:100%; }
+  .exam-ui .exam-footer .footer-left button { flex:1 1 0; min-width:0; width:auto; }
+  .exam-ui .exam-footer .footer-right button { width:100%; }
+  .exam-ui .exam-footer button { min-height:42px; padding:9px 5px; font-size:12px; gap:5px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .exam-ui .exam-footer button { transition:none; }
+  .exam-ui .exam-footer button:active { transform:none; }
+}
