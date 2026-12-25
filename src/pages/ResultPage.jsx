@@ -593,8 +593,23 @@ function ResultPage() {
             🏠 Home
           </button>
           <button className="btn-primary" onClick={async () => {
-            await dataManager.clearAllAppData();
-            navigate('/');
+            try {
+              const quiz = await dataManager.getExamData('finalQuiz');
+              if (!Array.isArray(quiz) || quiz.length === 0) {
+                alert('Original quiz is no longer available. Please create a new quiz.');
+                return;
+              }
+              const cleared = await Promise.all([
+                ...['examState', 'examMeta'].map(key => dataManager.deleteExamData(key)),
+                ...['examAnswers', 'reviewMarks', 'retryAnswers', 'retryCompleted',
+                  'retryQuestions', 'currentRetryIndex', 'retryStats'].map(key => dataManager.deleteExamResults(key))
+              ]);
+              if (cleared.some(result => !result)) throw new Error('Could not reset quiz attempt.');
+              navigate('/exam', { replace: true });
+            } catch (error) {
+              console.error('Retake quiz failed:', error);
+              alert('Could not restart quiz. Please try again.');
+            }
           }}>
             🔄 Retake Quiz
           </button>
