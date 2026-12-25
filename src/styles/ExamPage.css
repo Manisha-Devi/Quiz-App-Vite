@@ -1041,3 +1041,15 @@
 @media(max-width:768px) {
   .exam-ui .exam-footer .footer-left { display:none; }
 }
+
+
+/* Approved 4F polish — Lavender Ring; preserve curve and hit target. */
+@media(max-width:768px) {
+  .exam-ui .exam-navigator-close-circle svg {
+    outline:1.2px solid #ddd6fe;
+    outline-offset:2px;
+  }
+  .exam-ui.dark-mode .exam-navigator-close-circle svg {
+    outline-color:#655481;
+  }
+}
