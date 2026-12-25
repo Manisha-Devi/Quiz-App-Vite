@@ -555,3 +555,71 @@
   .vn-exam-panel .vn-topic-tree .vn-folder-button,
   .vn-exam-panel .vn-topic-tree .vn-topic-file { padding-inline:8px; column-gap:6px; }
 }
+
+/* Approved three-level palette and typography; preserve flat alignment and selection. */
+.server-data-page .vn-exam-panel {
+  --vn-root-bg:#e8e2fa;
+  --vn-root-text:#5144bb;
+  --vn-subfolder-bg:#f0edf7;
+  --vn-subfolder-text:#63558d;
+  --vn-file-bg:#f5f7fa;
+  --vn-file-text:#475569;
+  --vn-file-count-text:#64748b;
+  --vn-root-hover:#ded6f5;
+  --vn-subfolder-hover:#e8e3f3;
+  --vn-file-hover:#edf0f7;
+}
+.server-data-page.dark-mode .vn-exam-panel {
+  --vn-root-bg:#403653;
+  --vn-root-text:#c7baff;
+  --vn-subfolder-bg:#34303f;
+  --vn-subfolder-text:#ddd6f5;
+  --vn-file-bg:#2d2f36;
+  --vn-file-text:#c0c5d0;
+  --vn-file-count-text:#aab1bf;
+  --vn-root-hover:#4a405e;
+  --vn-subfolder-hover:#40394c;
+  --vn-file-hover:#363943;
+}
+.vn-exam-panel .vn-topic-tree > .vn-topic-folder > .vn-folder-button {
+  background:var(--vn-root-bg);
+  color:var(--vn-root-text);
+}
+.vn-exam-panel .vn-topic-tree > .vn-topic-folder > .vn-folder-button:hover {
+  background:var(--vn-root-hover);
+}
+.vn-exam-panel .vn-topic-tree > .vn-topic-folder > .vn-folder-button .vn-folder-text strong {
+  color:var(--vn-root-text); font-size:16px; font-weight:700;
+}
+.vn-exam-panel .vn-topic-tree > .vn-topic-folder > .vn-folder-button .vn-folder-count {
+  color:var(--vn-root-text); font-weight:600; opacity:1;
+}
+.vn-exam-panel .vn-topic-tree .vn-topic-children .vn-folder-button {
+  background:var(--vn-subfolder-bg); color:var(--vn-subfolder-text);
+}
+.vn-exam-panel .vn-topic-tree .vn-topic-children .vn-folder-button:hover {
+  background:var(--vn-subfolder-hover);
+}
+.vn-exam-panel .vn-topic-tree .vn-topic-children .vn-folder-text strong {
+  color:var(--vn-subfolder-text); font-size:14px; font-weight:600;
+}
+.vn-exam-panel .vn-topic-tree .vn-topic-children .vn-folder-count {
+  color:var(--vn-subfolder-text); font-weight:400; opacity:1;
+}
+.vn-exam-panel .vn-topic-tree .vn-topic-file {
+  background:var(--vn-file-bg); color:var(--vn-file-text);
+}
+.vn-exam-panel .vn-topic-tree .vn-topic-file:hover {
+  background:var(--vn-file-hover);
+}
+.vn-exam-panel .vn-topic-tree .vn-file-title strong {
+  color:var(--vn-file-text); font-size:13px; font-weight:400;
+}
+.vn-exam-panel .vn-topic-tree .vn-file-title small,
+.vn-exam-panel .vn-topic-tree .vn-file-count {
+  color:var(--vn-file-count-text); font-weight:400; opacity:1;
+}
+.vn-exam-panel .vn-topic-tree .vn-topic-file.vn-file-selected,
+.vn-exam-panel .vn-topic-tree .vn-topic-file.vn-file-selected:hover {
+  background:var(--vn-tree-selected); border-color:var(--vn-accent);
+}
