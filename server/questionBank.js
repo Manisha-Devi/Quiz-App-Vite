@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import crypto from "node:crypto";
 
 const supportedImageTypes = {
   ".gif": "image/gif",
@@ -180,28 +181,46 @@ async function getImagesForQuestions(assetDirectory, filename, questions) {
   return images;
 }
 
-export function createQuestionBankService({ db, assetDirectory }) {
+export function createQuestionBankService({ assetDirectory }) {
   let writeQueue = Promise.resolve();
+
+  const readFile = async (filename) => {
+    const location = path.join(assetDirectory, filename + ".json");
+    const stat = await fs.lstat(location);
+    if (!stat.isFile()) throw badRequest("Not a regular JSON file.");
+    const questions = JSON.parse(await fs.readFile(location, "utf8"));
+    const errors = validateQuestions(questions);
+    if (errors.length) throw badRequest(errors.slice(0, 8).join("; "));
+    return { filename, questions, updatedAt: stat.mtime.toISOString() };
+  };
 
   const persistFiles = (files) => {
     const write = writeQueue.then(async () => {
       for (const file of files) {
-        db.data.files[file.filename] = {
-          filename: file.filename,
-          questions: file.questions,
-          updatedAt: new Date().toISOString(),
-        };
+        const target = path.join(assetDirectory, file.filename + ".json");
+        const temporary = target + "." + crypto.randomUUID() + ".tmp";
+        try {
+          await fs.writeFile(temporary, JSON.stringify(file.questions, null, 2) + "\n", { flag: "wx" });
+          await fs.rename(temporary, target);
+        } finally {
+          await fs.rm(temporary, { force: true });
+        }
       }
-      await db.write();
     });
-
     writeQueue = write.catch(() => {});
     return write;
   };
 
   const listFiles = async () => {
+    const entries = await fs.readdir(assetDirectory, { withFileTypes: true });
+    const banks = [];
+    for (const entry of entries) {
+      if (!entry.isFile() || !entry.name.endsWith('.json')) continue;
+      try { banks.push(await readFile(normalizeFilename(entry.name))); }
+      catch (error) { console.warn('Skipping invalid question file:', entry.name, error.message); }
+    }
     const files = await Promise.all(
-      Object.values(db.data.files).map(async (file) => ({
+      banks.map(async (file) => ({
         filename: file.filename,
         questionCount: file.questions.length,
         levelCounts: getLevelCounts(file.questions),
@@ -248,7 +267,7 @@ export function createQuestionBankService({ db, assetDirectory }) {
       }
     }
 
-    if (imported.length > 0) await persistFiles(imported);
+    // Files are already in the live directory; sync only validates them.
 
     return {
       imported: imported.length,
@@ -318,7 +337,9 @@ export function createQuestionBankService({ db, assetDirectory }) {
       }
       seenFiles.add(filename);
 
-      const bankFile = db.data.files[filename];
+      let bankFile;
+      try { bankFile = await readFile(filename); }
+      catch (error) { if (error.code !== 'ENOENT') throw error; }
       if (!bankFile) {
         throw badRequest(
           `The server question file "${filename}" was not found. Refresh the server list and try again.`,
