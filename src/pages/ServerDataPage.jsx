@@ -7,6 +7,23 @@ import dashboardCss from "../styles/ServerDataPage.css?inline";
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "https://vidyaneer.onvoroa.com").replace(/\/+$/, "");
 
+const dashboardGlyphs = {
+  folder: <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>,
+  folderOpen: <><path d="M3 19V7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1"/><path d="M3 19l3-8h16l-3 8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></>,
+  book: <path d="M12 7C9 4 5 4 2 5v15c4-1 7-1 10 2 3-3 6-3 10-2V5c-3-1-7-1-10 2Zm0 0v15"/>,
+  clipboard: <><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6M9 15h6M9 19h4"/></>,
+  file: <><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 13h6M9 17h6"/></>,
+  tree: <><path d="M3 8v12h5M3 14h5"/><path d="M3 3h4l2 2h5v4H3zM8 12h3l2 2h7v4H8zM8 20h3l2 1h7v2H8z"/></>,
+  right: <path d="m9 6 6 6-6 6"/>,
+  down: <path d="m6 9 6 6 6-6"/>,
+  expand: <path d="m7 9 5-5 5 5M7 15l5 5 5-5"/>,
+  collapse: <path d="m7 4 5 5 5-5M7 20l5-5 5 5"/>,
+};
+
+function DashboardIcon({ name, className = "" }) {
+  return <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{dashboardGlyphs[name]}</svg>;
+}
+
 function ServerDataPage() {
   const [files, setFiles] = useState([]);
   const [selectedNames, setSelectedNames] = useState([]);
@@ -107,18 +124,20 @@ function ServerDataPage() {
       const expanded = opened.has(key) || Boolean(searchTerm.trim());
       return <div key={key} className="vn-topic-folder">
         <button type="button" className="vn-folder-button" aria-expanded={expanded} onClick={() => setOpened(old => { const next = new Set(old); if(next.has(key)) next.delete(key); else next.add(key); return next; })}>
-          <span aria-hidden="true" className="vn-chevron">{expanded ? "⌄" : "›"}</span>
-          <span aria-hidden="true" className="vn-folder-icon">📁</span>
-          <span className="vn-folder-text"><strong>{name}</strong><small>{folderCount(child).toLocaleString("en-IN")} MCQ'S</small></span>
+          <DashboardIcon name={expanded ? "folderOpen" : "folder"} className="vn-folder-icon" />
+          <span className="vn-folder-text"><strong>{name}</strong></span>
+          <span className="vn-folder-count" title="Total MCQs" aria-label={`${folderCount(child)} MCQs`}>{folderCount(child).toLocaleString("en-IN")}</span>
+          <DashboardIcon name={expanded ? "down" : "right"} className="vn-chevron" />
         </button>
         {expanded && <div className="vn-topic-children">{renderTree(child, parts)}</div>}
       </div>;
     })}
     {[...node.files].sort((a,b) => titleOf(a).localeCompare(titleOf(b))).map(file => (
       <label key={file.filename} className={`vn-topic-file${selectedNames.includes(file.filename) ? " vn-file-selected" : ""}`}>
-        <input type="checkbox" checked={selectedNames.includes(file.filename)} onChange={() => toggleFile(file.filename)} />
-        <span><strong>{titleOf(file)}</strong><small>{file.imageCount ? file.imageCount + " images" : ""}</small></span>
-        <span className="vn-file-count">{file.questionCount}</span>
+        <DashboardIcon name="file" className="vn-file-icon" />
+        <span className="vn-file-title"><strong>{titleOf(file)}</strong><small>{file.imageCount ? file.imageCount + " images" : ""}</small></span>
+        <span className="vn-file-count" title="Total MCQs">{file.questionCount}</span>
+        <input type="checkbox" aria-label={`Select ${titleOf(file)}`} checked={selectedNames.includes(file.filename)} onChange={() => toggleFile(file.filename)} />
       </label>
     ))}
   </>;
@@ -169,7 +188,7 @@ function ServerDataPage() {
           {examOptions.map(name => <option key={name} value={name}>{name}</option>)}
         </select>
         <div className="vn-stat-grid">
-          {[[subjects,"Subjects","📁"],[examFiles.length,"Topics","📖"],[count(examFiles),"MCQ'S","📝"]].map(([value,label,icon]) => <div key={label}><span aria-hidden="true" className="vn-stat-icon">{icon}</span><strong>{loading ? "—" : value.toLocaleString("en-IN")}</strong><span>{label}</span></div>)}
+          {[[subjects,"Subjects","folder"],[examFiles.length,"Topics","book"],[count(examFiles),"MCQ'S","clipboard"]].map(([value,label,icon]) => <div key={label} className="vn-stat-cell"><div className="vn-stat-value"><DashboardIcon name={icon} className="vn-stat-icon" /><strong>{loading ? "—" : value.toLocaleString("en-IN")}</strong></div><span className="vn-stat-label">{label}</span></div>)}
         </div>
         <div className="vn-search-row">
           <input aria-label="Search topics" placeholder="Search topics..." value={searchTerm} onChange={e=>setSearchTerm(e.target.value)} />
@@ -177,7 +196,7 @@ function ServerDataPage() {
         </div>
         {!loading && files.some(f => !f.metadata) && <p role="alert">Some server files are missing metadata. Check the deployed server branch and question-bank directory.</p>}
         {error && <pre className="server-message error" role="alert">{error}</pre>}
-        <div className="vn-browse"><strong>Browse Subjects</strong><button type="button" disabled={!keys.length || Boolean(searchTerm.trim())} onClick={()=>setOpened(allOpen ? new Set() : new Set(keys))}>{allOpen ? "Collapse All" : "Expand All"}</button></div>
+        <div className="vn-browse"><span className="vn-browse-title"><DashboardIcon name="tree" /><strong>Browse Subjects</strong></span><button type="button" className="vn-expand-toggle" aria-label={allOpen ? "Collapse All" : "Expand All"} title={allOpen ? "Collapse All" : "Expand All"} disabled={!keys.length || Boolean(searchTerm.trim())} onClick={()=>setOpened(allOpen ? new Set() : new Set(keys))}><DashboardIcon name={allOpen ? "collapse" : "expand"} /></button></div>
         {loading ? <div className="vn-loading" role="status">{[1,2,3].map(i=><div key={i}/>)}<span>Loading server topics…</span></div> : filteredFiles.length ? <div className="vn-topic-tree">{renderTree(tree)}</div> : <div className="vn-empty">{error ? "Unable to load topics. Try Refresh." : "No matching topics found."}</div>}
         <div className="vn-selected"><span>{selectedFiles.length} {selectedFiles.length === 1 ? "Topic" : "Topics"} Selected</span><strong>{count(selectedFiles)} MCQ'S</strong></div>
         {selectedFiles.length > 0 && <>
