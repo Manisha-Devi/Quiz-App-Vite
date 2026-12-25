@@ -25,6 +25,7 @@ function ServerDataPage() {
   const [selectedNames, setSelectedNames] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [exam, setExam] = useState("all");
+  const [opened, setOpened] = useState(new Set());
   const [loading, setLoading] = useState(true);
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [message, setMessage] = useState("");
@@ -104,17 +105,31 @@ function ServerDataPage() {
     node.files.push(file);
   }
   const folderCount = node => count(node.files) + [...node.children.values()].reduce((sum, child) => sum + folderCount(child), 0);
-  const renderTree = node => <>
-    {[...node.children].sort(([a],[b]) => a.localeCompare(b)).map(([name, child]) => (
-      <details key={name} className="vn-topic-folder" open={searchTerm.trim() ? true : undefined}>
-        <summary><span aria-hidden="true">📁</span> {name} <small>({folderCount(child).toLocaleString("en-IN")} MCQ\'S)</small></summary>
-        <div className="vn-topic-children">{renderTree(child)}</div>
-      </details>
-    ))}
-    {node.files.sort((a,b) => titleOf(a).localeCompare(titleOf(b))).map(file => (
+  const folderKeys = (node, prefix = []) => [...node.children].flatMap(([name, child]) => {
+    const parts = [...prefix, name];
+    return [JSON.stringify(parts), ...folderKeys(child, parts)];
+  });
+  const keys = folderKeys(tree);
+  const allOpen = keys.length > 0 && keys.every(key => opened.has(key));
+  const renderTree = (node, prefix = []) => <>
+    {[...node.children].sort(([a],[b]) => a === "Other Question Banks" ? 1 : b === "Other Question Banks" ? -1 : a.localeCompare(b)).map(([name, child]) => {
+      const parts = [...prefix, name];
+      const key = JSON.stringify(parts);
+      const expanded = opened.has(key) || Boolean(searchTerm.trim());
+      return <div key={key} className="vn-topic-folder">
+        <button type="button" className="vn-folder-button" aria-expanded={expanded} onClick={() => setOpened(old => { const next = new Set(old); if(next.has(key)) next.delete(key); else next.add(key); return next; })}>
+          <span aria-hidden="true" className="vn-chevron">{expanded ? "⌄" : "›"}</span>
+          <span aria-hidden="true" className="vn-folder-icon">📁</span>
+          <span className="vn-folder-text"><strong>{name}</strong><small>{folderCount(child).toLocaleString("en-IN")} MCQ'S</small></span>
+        </button>
+        {expanded && <div className="vn-topic-children">{renderTree(child, parts)}</div>}
+      </div>;
+    })}
+    {[...node.files].sort((a,b) => titleOf(a).localeCompare(titleOf(b))).map(file => (
       <label key={file.filename} className="vn-topic-file">
         <input type="checkbox" checked={selectedNames.includes(file.filename)} onChange={() => toggleFile(file.filename)} />
-        <span><strong>{titleOf(file)}</strong><small>{file.questionCount} MCQ'S{file.imageCount ? " · " + file.imageCount + " images" : ""}</small></span>
+        <span><strong>{titleOf(file)}</strong><small>{file.imageCount ? file.imageCount + " images" : ""}</small></span>
+        <span className="vn-file-count">{file.questionCount}</span>
       </label>
     ))}
   </>;
@@ -188,12 +203,13 @@ function ServerDataPage() {
       <section className="server-data-panel vn-exam-panel">
         <h1>🎓 Vidya Neer</h1>
         <p className="vn-eyebrow">EXAM PREPARATION</p>
-        <select aria-label="Select exam" className="vn-exam-select" value={exam} onChange={e => { setExam(e.target.value); setSelectedNames([]); }}>
+        <label className="vn-exam-label" htmlFor="vn-exam">Select Exam</label>
+        <select id="vn-exam" aria-label="Select exam" className="vn-exam-select" value={exam} onChange={e => { setExam(e.target.value); setSelectedNames([]); setOpened(new Set()); }}>
           <option value="all">All Exams</option>
           {examOptions.map(name => <option key={name} value={name}>{name}</option>)}
         </select>
         <div className="vn-stat-grid">
-          {[[subjects,"Subjects"],[examFiles.length,"Topics"],[count(examFiles),"MCQ'S"]].map(([value,label]) => <div key={label}><strong>{loading ? "—" : value.toLocaleString("en-IN")}</strong><span>{label}</span></div>)}
+          {[[subjects,"Subjects","📁"],[examFiles.length,"Topics","📖"],[count(examFiles),"MCQ'S","📝"]].map(([value,label,icon]) => <div key={label}><span aria-hidden="true" className="vn-stat-icon">{icon}</span><strong>{loading ? "—" : value.toLocaleString("en-IN")}</strong><span>{label}</span></div>)}
         </div>
         <div className="vn-search-row">
           <input aria-label="Search topics" placeholder="Search topics..." value={searchTerm} onChange={e=>setSearchTerm(e.target.value)} />
@@ -202,10 +218,11 @@ function ServerDataPage() {
         {!loading && files.some(f => !f.metadata) && <p role="alert">Some server files are missing metadata. Check the deployed server branch and question-bank directory.</p>}
         {message && <p className="server-message success">{message}</p>}
         {error && <pre className="server-message error" role="alert">{error}</pre>}
+        <div className="vn-browse"><strong>Browse Subjects</strong><button type="button" disabled={!keys.length || Boolean(searchTerm.trim())} onClick={()=>setOpened(allOpen ? new Set() : new Set(keys))}>{allOpen ? "Collapse All" : "Expand All"}</button></div>
         {loading ? <p>Loading server topics...</p> : filteredFiles.length ? <div className="vn-topic-tree">{renderTree(tree)}</div> : <p>No matching topics found.</p>}
-        {selectedFiles.length > 0 && <div className="vn-selected"><strong>{selectedFiles.length} selected · {count(selectedFiles)} MCQ'S</strong><button type="button" onClick={()=>setSelectedNames([])}>Clear All</button></div>}
+        <div className="vn-selected"><span>{selectedFiles.length} Topics Selected</span><strong>{count(selectedFiles)} MCQ\'S</strong>{selectedFiles.length > 0 && <button type="button" onClick={()=>setSelectedNames([])}>Clear All</button>}</div>
         <div className="action-section">
-          <button type="button" className="continue-btn" onClick={continueToSetup} disabled={!selectedFiles.length || loading}>Continue with {selectedFiles.length} {selectedFiles.length === 1 ? "topic" : "topics"} →</button>
+          <button type="button" className="vn-continue-btn" onClick={continueToSetup} disabled={!selectedFiles.length || loading}>Continue with {selectedFiles.length} {selectedFiles.length === 1 ? "topic" : "topics"} →</button>
         </div>
         <p className="server-selection-note">Only the selected quiz and required images are saved in this browser.</p>
         <div className="browser-cache-card">
