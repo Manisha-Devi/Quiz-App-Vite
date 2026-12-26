@@ -1540,7 +1540,7 @@
 }
 .section-page .quiz-config-bar .config-card input:checked + .checkbox-custom::after {
   content:''; position:absolute; width:5px; height:9px; left:5px; top:1px;
-  border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg);
+  color:var(--card-ink); border:solid var(--card-ink); border-width:0 2px 2px 0; transform:rotate(45deg);
 }
 @media(hover:hover) { .section-page .quiz-config-bar .config-card:hover { filter:brightness(.97); } }
 @media(max-width:360px) {
