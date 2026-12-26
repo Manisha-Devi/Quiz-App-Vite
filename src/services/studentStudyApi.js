@@ -14,8 +14,8 @@ export const discardPractice=attemptId=>studyRequest("discard-practice",{attempt
 export function createProgressSync(attemptId,questionIds,initialVersion=0,optionOrders){
  const owner=studentToken();
  let version=initialVersion,queue=Promise.resolve(),conflicted=false;
- return {save(answers,currentIndex){
-  const snapshot={attemptId,questionIds:[...questionIds],answers:[...answers],currentIndex,...(optionOrders?{optionOrders:optionOrders.map(order=>[...order])}:{})};
+ return {save(answers,currentIndex,reviewFlags,fiftyFiftyFlags){
+  const snapshot={attemptId,questionIds:[...questionIds],answers:[...answers],currentIndex,...(reviewFlags?{reviewFlags:[...reviewFlags]}:{}),...(fiftyFiftyFlags?{fiftyFiftyFlags:[...fiftyFiftyFlags]}:{}),...(optionOrders?{optionOrders:optionOrders.map(order=>[...order])}:{})};
   const job=queue.then(async()=>{
    if(conflicted)throw new Error("Reload saved progress before syncing");
    try{
