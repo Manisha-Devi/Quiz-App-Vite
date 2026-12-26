@@ -82,7 +82,7 @@ function SectionSetupPage() {
         console.log('Loaded settings:', settings);
 
         setIsDarkMode(settings.darkMode || false);
-        setQuizTime(settings.quizTime || 0);
+        setQuizTime(0); // Start each new setup at zero, not the previous exam duration.
         setPracticeMode(false); // Always start unchecked
         setEnableDrawing(false); // Always start unchecked
         setRetryMode(false); // Always start unchecked
