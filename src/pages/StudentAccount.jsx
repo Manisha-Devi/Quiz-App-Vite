@@ -25,7 +25,7 @@ export default function StudentAccount(){
  if(verify){await api("verify-email",{token:linkToken});setMessage("Email verified. You can now log in.");}
  else if(reset){await api("reset-password",{token:linkToken,password});setMessage("Password updated. Please log in.");}
  else if(forgot){await api("forgot-password",{email});setMessage("If eligible, a reset email will be sent.");}
- else {const d=await api(signup?"register":"login",{name,email,password,remember});localStorage.removeItem(key);sessionStorage.removeItem(key);(remember?localStorage:sessionStorage).setItem(key,d.token);navigate("/dashboard");}
+ else {const d=await api(signup?"register":"login",{name,email,password,remember});localStorage.removeItem(key);sessionStorage.removeItem(key);(remember?localStorage:sessionStorage).setItem(key,d.token);navigate("/");}
  }catch(e){setMessage(e.message);}finally{setBusy(false);}}
  async function logout(){setBusy(true);try{await api("logout",{},token());localStorage.removeItem(key);sessionStorage.removeItem(key);navigate("/login");}catch(e){setMessage(e.message);}finally{setBusy(false);}}
  const history=study?.history||[],scored=history.filter(r=>r.scoreVerified),correct=scored.reduce((n,r)=>n+(r.correct||0),0),attempted=scored.reduce((n,r)=>n+(r.correct||0)+(r.wrong||0),0);
@@ -42,6 +42,6 @@ export default function StudentAccount(){
  {!forgot&&!verify&&<label>Password<div className="vn-password"><input required type={show?"text":"password"} minLength={signup||reset?12:undefined} maxLength={256} value={password} onChange={e=>setPassword(e.target.value)}/><button type="button" onClick={()=>setShow(!show)}><StudentIcon name="eye" size={20}/><span className="vn-sr-only">{show?"Hide password":"Show password"}</span></button></div></label>}
  {!forgot&&!verify&&!reset&&<div className="vn-options"><label><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)}/> Remember me</label><Link to="/forgot-password">Forgot password?</Link></div>}
  <button className="vn-primary" disabled={busy}>{busy?"Please wait…":verify?"Verify Email":reset?"Reset Password":forgot?"Send Reset Link":signup?"Create Account":"Login"}</button></form>
- <div className="vn-or"><span>OR</span></div><Link className="vn-quick vn-quick-practice" to="/"><StudentIcon name="zap" size={25}/><span>Quick Practice<small>Start without login</small></span><StudentIcon name="arrow" size={18}/></Link><div className="vn-benefits">{[["shield","Secure Account"],["cloud","Cloud Sync"],["phone","All Devices"]].map(([i,l])=><div key={i}><StudentIcon name={i}/><small>{l}</small></div>)}</div>
+ <div className="vn-or"><span>OR</span></div><Link className="vn-quick vn-quick-practice" to="/?mode=quick"><StudentIcon name="zap" size={25}/><span>Quick Practice<small>Start without login</small></span><StudentIcon name="arrow" size={18}/></Link><div className="vn-benefits">{[["shield","Secure Account"],["cloud","Cloud Sync"],["phone","All Devices"]].map(([i,l])=><div key={i}><StudentIcon name={i}/><small>{l}</small></div>)}</div>
  </>}{message&&<p role="status">{message}</p>}</section>{!profile&&<footer>© 2026 Vidya Neer</footer>}</main>;
 }
