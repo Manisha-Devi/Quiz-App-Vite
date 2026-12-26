@@ -18,6 +18,7 @@ import QuizHistoryPage from './pages/QuizHistoryPage';
 import MockTestSetup from './pages/MockTestSetup';
 import PerformanceAnalysis from './pages/PerformanceAnalysis';
 import SmartRevision from './pages/SmartRevision';
+import { StudentNavigationFrame } from './components/StudentNavigation';
 import ResumeQuizPage from './pages/ResumeQuizPage';
 
 function HomePage() {
@@ -59,7 +60,7 @@ function App() {
 
   return (
     <Router>
-      <div className="App">
+      <StudentNavigationFrame>
         <SubmissionRecovery />
         <Routes>
           <Route path="/" element={<HomePage />} />
@@ -78,7 +79,7 @@ function App() {
           <Route path="/extract" element={<QuestionExtractorPage />} />
           <Route path="/server-data" element={<ServerDataPage />} />
         </Routes>
-      </div>
+      </StudentNavigationFrame>
     </Router>
   );
 }
