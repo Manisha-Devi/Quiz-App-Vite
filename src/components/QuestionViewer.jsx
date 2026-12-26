@@ -17,6 +17,8 @@ const QuestionViewer = React.memo(function QuestionViewer({
   isBoldMode,
   swipeHandlers,
   practiceMode = false,
+  mockMode = false,
+  allowReview = true,
   onClear,
   fiftyFiftyUsed,
   onFiftyFiftyUse
@@ -113,7 +115,7 @@ const QuestionViewer = React.memo(function QuestionViewer({
 
   // Make 50/50 function available globally for keyboard shortcut
   React.useEffect(() => {
-    if (!practiceMode) {
+    if (!practiceMode && !mockMode) {
       window.triggerFiftyFifty = handleFiftyFifty;
     }
     return () => {
@@ -121,7 +123,7 @@ const QuestionViewer = React.memo(function QuestionViewer({
         delete window.triggerFiftyFifty;
       }
     };
-  }, [handleFiftyFifty, practiceMode]);
+  }, [handleFiftyFifty, practiceMode, mockMode]);
 
   // Function to render text with both KaTeX math and HTML - memoized for performance
   const renderMathAndHTML = useCallback((text) => {
@@ -243,7 +245,7 @@ const QuestionViewer = React.memo(function QuestionViewer({
                 {showAnswer ? 'Hide Answer' : 'Show Answer'}
               </button>
             )}
-            {!practiceMode && (
+            {!practiceMode && !mockMode && (
               <button
                 type="button"
                 className={`fifty-fifty ${isFiftyFiftyUsed ? 'used' : ''}`}
@@ -254,7 +256,7 @@ const QuestionViewer = React.memo(function QuestionViewer({
                 {isFiftyFiftyUsed ? '50/50 Used' : '50/50'}
               </button>
             )}
-            <button type="button" className={`mark-review ${reviewMarked ? 'marked' : ''}`} onClick={onToggleReview} aria-pressed={!!reviewMarked}>
+            <button type="button" disabled={!allowReview} className={`mark-review ${reviewMarked ? 'marked' : ''}`} onClick={onToggleReview} aria-pressed={!!reviewMarked}>
               <svg viewBox="0 0 24 24" fill={reviewMarked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z"/></svg>
               {reviewMarked ? 'Marked' : 'Mark for Review'}
             </button>
