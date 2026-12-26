@@ -16,6 +16,7 @@ import SubmissionRecovery from './components/SubmissionRecovery';
 import StudentDashboard from './pages/StudentDashboard';
 import QuizHistoryPage from './pages/QuizHistoryPage';
 import MockTestSetup from './pages/MockTestSetup';
+import PerformanceAnalysis from './pages/PerformanceAnalysis';
 import SmartRevision from './pages/SmartRevision';
 import ResumeQuizPage from './pages/ResumeQuizPage';
 
@@ -67,6 +68,7 @@ function App() {
           <Route path="/dashboard" element={<StudentDashboard />} />
           <Route path="/history" element={<QuizHistoryPage />} />
           <Route path="/mock-test" element={<MockTestSetup />} />
+          <Route path="/analytics" element={<PerformanceAnalysis />} />
           <Route path="/revision" element={<SmartRevision />} />
           <Route path="/resume" element={<ResumeQuizPage />} />
           {["/login","/signup","/forgot-password","/reset-password","/verify-email","/profile"].map(path => <Route key={path} path={path} element={<StudentAccount />} />)}
