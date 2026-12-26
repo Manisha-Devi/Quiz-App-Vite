@@ -1,5 +1,5 @@
 import StudentIcon from "../components/StudentIcon";
-import {StudentHeader,StudentBottomNav} from "../components/StudentNavigation";
+import {StudentHeader} from "../components/StudentNavigation";
 import React,{useEffect,useState} from "react";
 import {Link,useNavigate} from "react-router-dom";
 import {studentToken,studyRequest,sessionFingerprint} from "../services/studentStudyApi";
@@ -39,5 +39,5 @@ export default function SmartRevision(){
  {!!eligible.length&&<label><input type="checkbox" checked={all} onChange={()=>setSelected(old=>all?old.filter(id=>!eligible.some(r=>r.questionId===id)):[...new Set([...old,...eligible.map(r=>r.questionId)])])}/> Select all available</label>}
  {visible.map(r=><article className="sr-card" key={r.questionId}><div className="sr-head"><StudentIcon name="book" size={24}/><b>{r.question?.topic||r.question?.subject||"Revision question"}</b><input aria-label="Select revision question" type="checkbox" disabled={r.status!=="due"||!r.question||busy} checked={selected.includes(r.questionId)} onChange={()=>setSelected(old=>old.includes(r.questionId)?old.filter(id=>id!==r.questionId):[...old,r.questionId])}/></div><small>{r.question?.subject||"Question unavailable"} · {r.completed?"Completed":r.calendarStatus}</small><details><summary>View Details</summary><p>{r.question?.question||"Original question unavailable"}</p></details><p>{r.completed?"All stages complete":"Stage "+(r.stage+1)+" · "+new Date(r.dueAt).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})}</p><div className="sr-progress">{stages.map((_,i)=><span key={i} style={{background:i<r.stage?"#22c55e":i===r.stage?"#7664cf":"#cbd5e1"}}/>)}</div></article>)}
  <button className="sd-primary" disabled={busy||!chosen.length||chosen.length>500} onClick={start}>{busy?"Starting…":"Start Revision ("+chosen.length+") →"}</button>
- </section><StudentBottomNav/></main>;
+ </section></main>;
 }
