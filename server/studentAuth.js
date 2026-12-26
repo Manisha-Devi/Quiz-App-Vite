@@ -110,7 +110,7 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
   const validId = id => typeof id==="string" && /^[a-zA-Z0-9_-]{1,128}$/.test(id) && !["__proto__","constructor","prototype"].includes(id);
   router.get("/study",async(req,res)=>{
     const data=await db.read(), id=req.student.id;
-    res.json({history:Object.values(data.quizHistory[id]||{}),bookmarks:Object.values(data.bookmarks[id]||{}),activeExams:Object.values(data.activeExams[id]||{}),wrongQuestions:Object.values(data.wrongQuestions[id]||{})});
+    res.json({history:Object.values(data.quizHistory[id]||{}),bookmarks:Object.values(data.bookmarks[id]||{}),activeExams:Object.values(data.activeExams[id]||{}).map(({answerKey,...p})=>p),wrongQuestions:Object.values(data.wrongQuestions[id]||{})});
   });
   router.get("/revision",async(req,res)=>{
     const data=await db.read(),now=Date.now();
@@ -159,6 +159,56 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
     });
     res.sendStatus(204);
   });
+  const finishMock=(data,id,p,now)=>{
+    const correct=p.answers.filter((a,i)=>a!==null&&a===p.answerKey[i]).length,answered=p.answers.filter(a=>a!==null).length,wrong=answered-correct,total=p.questionIds.length;
+    const marks=Number((correct*p.mock.marks-wrong*p.mock.penalty).toFixed(2)),maxMarks=total*p.mock.marks;
+    const record={attemptId:p.attemptId,mode:"mock",questionIds:p.questionIds,optionOrders:p.optionOrders,answers:p.answers,canonicalAnswers:p.answers.map((a,i)=>a===null?null:p.optionOrders[i][a]),total,answered,correct,wrong,skipped:total-answered,marks,maxMarks,accuracy:answered?Math.round(correct/answered*10000)/100:0,scorePercent:Math.round(marks/maxMarks*10000)/100,scoreVerified:true,mock:p.mock,startedAt:p.startedAt,completedAt:Math.min(now,p.deadline),durationSeconds:Math.max(0,Math.round((Math.min(now,p.deadline)-p.startedAt)/1000))};
+    (data.quizHistory[id]??={})[p.attemptId]=record;delete data.activeExams[id][p.attemptId];return record;
+  };
+  const publicMock=p=>{const {answerKey,...rest}=p;return rest;};
+  router.post("/mock-start",async(req,res)=>{
+    const {questionIds,optionOrders,duration,marks,penalty,pattern,review,sections}=req.body||{};
+    if(!Array.isArray(questionIds)||!questionIds.length||questionIds.length>500||new Set(questionIds).size!==questionIds.length||!questionIds.every(validId)||!Array.isArray(optionOrders)||optionOrders.length!==questionIds.length||!Number.isInteger(duration)||duration<1||duration>300||![.5,1,2,4].includes(marks)||![0,.25,.5,1].includes(penalty)||typeof pattern!=="string"||pattern.length>100||typeof review!=="boolean")return fail(res,400,"Invalid mock configuration.");
+    if(!lookupQuestions)return fail(res,503,"Question bank unavailable.");
+    const questions=await lookupQuestions(questionIds);
+    if(!questions.every((q,i)=>q&&Array.isArray(q.options)&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.options.length&&Array.isArray(optionOrders[i])&&optionOrders[i].length===q.options.length&&new Set(optionOrders[i]).size===q.options.length&&optionOrders[i].every(n=>Number.isInteger(n)&&n>=0&&n<q.options.length)))return fail(res,409,"Question bank changed.");
+    let windows=null;
+    if(sections!==undefined&&sections!==null){
+      if(!Array.isArray(sections)||!sections.length||sections.length>questionIds.length||!sections.every(s=>s&&Number.isInteger(s.count)&&s.count>0&&Number.isInteger(s.minutes)&&s.minutes>0)||sections.reduce((n,s)=>n+s.count,0)!==questionIds.length||sections.reduce((n,s)=>n+s.minutes,0)!==duration)return fail(res,400,"Invalid section allocation.");
+      let index=0,minute=0;
+      windows=sections.map(s=>{const w={start:index,end:index+s.count,from:minute,to:minute+s.minutes};index=w.end;minute=w.to;return w;});
+    }
+    const progress=await db.transact(data=>{
+      const id=req.student.id,records=data.activeExams[id]??={},now=Date.now();
+      for(const p of Object.values(records))if(p.mode==="mock"&&p.deadline<=now)finishMock(data,id,p,now);
+      if(Object.keys(records).length>=50)return null;
+      const attemptId=randomUUID(),mock={pattern,duration,marks,penalty,review,windows};
+      return records[attemptId]={attemptId,mode:"mock",questionIds,optionOrders,answerKey:questions.map((q,i)=>optionOrders[i].indexOf(q.answer)),answers:questionIds.map(()=>null),reviewFlags:questionIds.map(()=>false),currentIndex:0,version:0,startedAt:now,deadline:now+duration*60000,updatedAt:now,mock};
+    });
+    if(!progress)return fail(res,409,"Attempt limit reached.");
+    res.json({progress:publicMock(progress),serverNow:Date.now()});
+  });
+  router.post("/mock-progress",async(req,res)=>{
+    const {attemptId,version,answers,currentIndex,reviewFlags,submit}=req.body||{};
+    if(!validId(attemptId)||!Number.isSafeInteger(version)||version<0||!Array.isArray(answers)||!Array.isArray(reviewFlags)||!Number.isInteger(currentIndex)||typeof submit!=="boolean")return fail(res,400,"Invalid mock progress.");
+    const result=await db.transact(data=>{
+      const id=req.student.id,now=Date.now(),existing=data.quizHistory[id]?.[attemptId];
+      if(existing?.mode==="mock")return {record:existing};
+      const p=data.activeExams[id]?.[attemptId];
+      if(!p||p.mode!=="mock")return null;
+      if(now>=p.deadline)return {record:finishMock(data,id,p,now)};
+      if(p.version!==version||answers.length!==p.questionIds.length||reviewFlags.length!==answers.length||currentIndex<0||currentIndex>=answers.length||!reviewFlags.every(v=>typeof v==="boolean")||!answers.every((a,i)=>a===null||(Number.isInteger(a)&&a>=0&&a<p.optionOrders[i].length)))return null;
+      const elapsed=(now-p.startedAt)/60000;
+      const allowed=i=>!p.mock.windows||p.mock.windows.some(w=>elapsed>=w.from&&elapsed<w.to&&i>=w.start&&i<w.end);
+      p.answers=p.answers.map((a,i)=>allowed(i)?answers[i]:a);
+      p.reviewFlags=p.reviewFlags.map((a,i)=>allowed(i)&&p.mock.review?reviewFlags[i]:a);
+      p.currentIndex=allowed(currentIndex)?currentIndex:(p.mock.windows?.find(w=>elapsed>=w.from&&elapsed<w.to)?.start??p.currentIndex);
+      p.version++;p.updatedAt=now;
+      return submit?{record:finishMock(data,id,p,now)}:{progress:publicMock(p)};
+    });
+    if(!result)return fail(res,409,"Mock conflict or invalid progress.");
+    res.json({...result,serverNow:Date.now()});
+  });
   router.post("/practice-progress",async(req,res)=>{
     const {attemptId,questionIds,answers,currentIndex,version,optionOrders,reviewFlags,fiftyFiftyFlags,hiddenOptions}=req.body||{};
     if(!validId(attemptId)||!Array.isArray(questionIds)||questionIds.length<1||questionIds.length>500||!questionIds.every(validId)||new Set(questionIds).size!==questionIds.length||!Array.isArray(answers)||answers.length!==questionIds.length||!answers.every(a=>a===null||(Number.isInteger(a)&&a>=0&&a<20))||!Number.isInteger(currentIndex)||currentIndex<0||currentIndex>=questionIds.length||!Number.isSafeInteger(version)||version<0) return fail(res,400,"Invalid practice progress.");
@@ -169,6 +219,7 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
       const id=req.student.id, records=data.activeExams[id]??={};
       if(data.quizHistory[id]?.[attemptId]) return null;
       const previous=records[attemptId];
+      if(previous?.mode==="mock")return null;
       if((previous?.version??0)!==version || (previous&&JSON.stringify(previous.questionIds)!==JSON.stringify(questionIds))) return null;
       if(previous&&JSON.stringify(previous.optionOrders??null)!==JSON.stringify(optionOrders??null))return null;
       if(!previous&&Object.keys(records).length>=50) return null;
@@ -184,7 +235,7 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
       const id=req.student.id, history=data.quizHistory[id]??={};
       if(history[attemptId]) return history[attemptId];
       const progress=data.activeExams[id]?.[attemptId];
-      if(!progress||progress.version!==version) return null;
+      if(!progress||progress.mode==="mock"||progress.version!==version) return null;
       const record={attemptId,mode:"practice",questionIds:progress.questionIds,answers:progress.answers,optionOrders:progress.optionOrders??null,canonicalAnswers:progress.canonicalAnswers??null,total:progress.questionIds.length,answered:progress.answers.filter(a=>a!==null).length,completedAt:Date.now(),scoreVerified:false};
       if(lookupQuestions && progress.optionOrders && progress.canonicalAnswers){
         const questions=await lookupQuestions(progress.questionIds);
@@ -244,7 +295,7 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
     if(!validId(attemptId))return fail(res,400,"Invalid attempt.");
     const data=await db.read();
     const progress=data.activeExams[req.student.id]?.[attemptId];
-    if(!progress)return fail(res,404,"Practice attempt not found.");
+    if(!progress||progress.mode==="mock")return fail(res,404,"Practice attempt not found.");
     if(!lookupQuestions||!progress.optionOrders)return fail(res,409,"Original option order unavailable.");
     const {questions,fileImageMap}=await lookupQuestions(progress.questionIds,true);
     if(!questions.every((q,i)=>q&&Array.isArray(q.options)&&q.options.length===progress.optionOrders[i].length))return fail(res,409,"Original questions unavailable or changed.");
