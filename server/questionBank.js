@@ -493,19 +493,22 @@ export function createQuestionBankService({ assetDirectory, resourceDirectory = 
     return pending;
   };
 
-  const lookupQuestions = ids => withSnapshot(async()=>{
-    const wanted=new Set(ids), found=new Map(), ambiguous=new Set();
+  const lookupQuestions = (ids,includeImages=false) => withSnapshot(async()=>{
+    const wanted=new Set(ids), found=new Map(), ambiguous=new Set(), fileImageMap={};
     for(const entry of await fs.readdir(assetDirectory,{withFileTypes:true})){
       if(!entry.isFile()||!entry.name.endsWith(".json"))continue;
       let bank;
       try{bank=await readFile(normalizeFilename(entry.name));}catch{continue;}
+      const filename=normalizeFilename(entry.name);
+      if(includeImages){const images=await getImagesForQuestions(resourceDirectory,bank.metadata?.resources||filename,bank.questions.filter(q=>wanted.has(q.questionId)));if(images.length)fileImageMap[filename+'.json']=images;}
       for(const q of bank.questions){
         if(!wanted.has(q.questionId))continue;
         if(found.has(q.questionId))ambiguous.add(q.questionId);
-        found.set(q.questionId,q);
+        found.set(q.questionId,{...q,section:filename});
       }
     }
-    return ids.map(id=>ambiguous.has(id)?null:found.get(id)||null);
+    const questions=ids.map(id=>ambiguous.has(id)?null:found.get(id)||null);
+    return includeImages?{questions,fileImageMap}:questions;
   });
 
   return {
