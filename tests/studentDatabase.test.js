@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { openStudentDatabase } from "../server/studentDatabase.js";
+import { openStudentDatabase, privateStudentDirectory } from "../server/studentDatabase.js";
 import { hashPassword, verifyPassword, newSessionToken, digestSessionToken } from "../server/studentSecurity.js";
 test("serialized writes, rollback, persistence and backup", async () => {
  const dir = await fs.mkdtemp(path.join(os.tmpdir(),"vidyaneer-"));
@@ -27,4 +27,28 @@ test("password and session primitives",async()=>{
  const token=newSessionToken();
  assert.equal(token.length,64);
  assert.notEqual(digestSessionToken(token),token);
+});
+
+test("private student storage rejects overlapping roots and unsafe file links",async()=>{
+ const dir=await fs.mkdtemp(path.join(os.tmpdir(),"vn-private-"));
+ try{
+  const bank=path.join(dir,"bank"),student=path.join(dir,"student"),alias=path.join(dir,"alias");
+  await fs.mkdir(bank);await fs.symlink(bank,alias,"dir");
+  await assert.rejects(privateStudentDirectory(path.join(alias,"students"),[bank]),/must be separate/);
+  await assert.rejects(privateStudentDirectory(dir,[bank]),/must be separate/);
+  assert.equal(await privateStudentDirectory(student,[bank]),path.join(await fs.realpath(dir),"student"));
+  await fs.mkdir(student);
+  const external=path.join(bank,"data.json");await fs.writeFile(external,"{}");
+  const file=path.join(student,"students.json");
+  await fs.symlink(external,file);
+  await assert.rejects(openStudentDatabase(student),/Invalid private database entry/);
+  await fs.unlink(file);
+  await fs.link(external,file);
+  await assert.rejects(openStudentDatabase(student),/Invalid private database entry/);
+  await fs.unlink(file);
+  const db=await openStudentDatabase(student);
+  await fs.symlink(bank,path.join(student,"backups"),"dir");
+  await assert.rejects(db.backup(),/Invalid private database entry/);
+  assert.equal(await fs.readFile(external,"utf8"),"{}");
+ }finally{await fs.rm(dir,{recursive:true,force:true});}
 });
