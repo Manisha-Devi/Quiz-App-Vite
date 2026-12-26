@@ -19,14 +19,16 @@ try{
    const url=new URL(route.request().url()),path=url.pathname;
    if(route.request().method()==="OPTIONS")return route.fulfill({status:204,headers});
    if(path==="/api/auth/practice-progress"){const p=route.request().postDataJSON();progressRequests.push(p);return route.fulfill({status:200,headers,contentType:"application/json",body:JSON.stringify({progress:{...p,version:p.version+1}})});}
+   if(path==="/api/auth/practice-progress"){practiceSaves++;const body=route.request().postDataJSON();return route.fulfill({status:200,headers,contentType:"application/json",body:JSON.stringify({progress:{...body,version:body.version+1}})});}
    const responses={
+    "/api/auth/login":{token:"visual-smoke-token",user},"/api/question-bank/select":{questions:[question],fileImageMap:{}},
     "/api/auth/login":{user,token:"visual-smoke-token"},
     "/api/question-bank/select":{questions:[question],fileImageMap:{}},
     "/api/auth/login":{user,token:"visual-smoke-token"},"/api/auth/me":{user},"/api/auth/settings":{settings:settings(dark)},"/api/auth/devices":{devices:[]},
     "/api/auth/study":study,"/api/auth/revision":{items:[{questionId:qid,stage:1,status:"due",calendarStatus:"today",dueAt:now-1000,question}],counts:{today:1,overdue:0,upcoming:0,completed:0}},
     "/api/auth/bookmarks":{total:1,items:[{questionId:qid,question,savedAt:now}]},
     "/api/auth/wrong-questions":{total:1,items:[{questionId:qid,question,wrongCount:2,mastered:false,lastWrongAnswer:0}]},
-    "/api/question-bank":{files:[{filename:"Math",questionCount:50,levelCounts:{0:50,1:0,2:0},metadata:{title:"Mathematics",exams:["JKSSB JA"]}}]}
+    "/api/question-bank":{files:[{filename:"Math",questionCount:50,levelCounts:{0:50,1:0,2:0},metadata:{title:"Mathematics",index:["Mathematics"],exams:["JKSSB JA"]}}]}
    };
    return route.fulfill({status:responses[path]?200:404,headers,contentType:"application/json",body:JSON.stringify(responses[path]||{error:"Not mocked"})});
   });
@@ -34,7 +36,7 @@ try{
   const errors=[];page.on("pageerror",err=>errors.push(err.message));
   // Quick Practice must not reserve space or render account navigation.
   await page.goto("http://127.0.0.1:4173/login");
-  await page.evaluate(()=>{localStorage.removeItem("vidyaneer.student.session");sessionStorage.removeItem("vidyaneer.student.session");});
+
   await page.getByRole("link",{name:/Quick Practice/}).click();
   await page.locator(".vn-exam-panel").waitFor({state:"visible"});
   assert.equal(await page.getByRole("navigation",{name:"Student navigation"}).count(),0,"Guest Quick Practice must have no student bar");
@@ -77,6 +79,39 @@ try{
   await page.waitForURL("**/exam");
   await sync;
   assert.ok(progressRequests.length>0,"Account quiz must send progress to the study API");
+  assert.equal(await page.locator(".vn-student-home").count(),0,"Guest must retain original Home");
+  await page.locator(".vn-folder-button").first().click();
+  await page.locator(".vn-topic-file input").first().check();
+  await page.locator(".vn-continue-btn").click();
+  await page.locator(".difficulty-level-0 input").first().waitFor({state:"visible"});
+  assert.equal(await page.locator(".config-practice input").isChecked(),false,"Guest retains original defaults");
+  assert.equal(await page.locator(".vn-account-setup-note").count(),0);
+  await page.locator(".config-practice input").check({force:true});
+  await page.locator(".difficulty-level-0 input").first().fill("1");
+  await page.getByRole("button",{name:"Start Quiz",exact:true}).click();
+  await page.waitForURL("**/exam");
+  await page.getByText(question.question,{exact:true}).first().waitFor({state:"visible"});
+  assert.equal(practiceSaves,0,"Guest practice must not save to student account");
+  await page.goto("http://127.0.0.1:4173/login");
+  await page.locator('input[type="email"]').fill("student@example.test");
+  await page.locator('input[type="password"]').fill("test-password-123");
+  await page.getByRole("button",{name:"Login",exact:true}).click();
+  await page.waitForURL("**/dashboard");
+  await page.getByRole("navigation",{name:"Student navigation"}).getByRole("link",{name:"Home",exact:true}).click();
+  await page.locator(".vn-student-home").waitFor({state:"visible"});
+  await page.locator(".vn-home-subject summary").first().click();
+  await page.locator(".vn-home-topic input").first().check();
+  await page.getByRole("button",{name:/Continue to Quiz Setup/}).click();
+  await page.waitForURL("**/sections?mode=student");
+  await page.locator(".difficulty-level-0 input").first().waitFor({state:"visible"});
+  assert.equal(await page.locator(".config-practice input").isChecked(),true,"Account practice defaults on");
+  await page.locator(".vn-account-setup-note").waitFor({state:"visible"});
+  await page.locator(".difficulty-level-0 input").first().fill("1");
+  await page.getByRole("button",{name:"Start Quiz",exact:true}).click();
+  await page.waitForURL("**/exam");
+  await page.getByText(question.question,{exact:true}).first().waitFor({state:"visible"});
+  await page.waitForFunction(()=>document.body.innerText.includes("Saved"),{},{timeout:15000});
+  assert.ok(practiceSaves>0,"Account practice must save to server");
   for(const [path,selector,expected] of [
    ["/",".vn-student-home","Start a New Practice Quiz"],["/dashboard",".sd-tools","Detailed Analysis"],["/login",".vn-benefits","Secure Account"],["/signup",".vn-panel","Create Account"],["/profile",".vn-profile-identity","Sample Student"],["/history",".sd-history-card","Practice Quiz"],["/wrong-questions",".vn-wrong-card","Which number"],["/bookmarks",".vn-wrong-card","Which number"],["/revision",".sr-card","Numbers"],["/mock-test",".vn-patterns","JKSSB JA"],["/analytics",".pa-answer","Correct"],["/resume",".vn-resume-card","Mock Test"]
   ]){
