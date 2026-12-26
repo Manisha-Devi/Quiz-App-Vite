@@ -138,7 +138,11 @@ function ExamPage() {
       setIsBoldMode(boldMode);
 
       if (savedState) {
-        setCurrentQuestionIndex(savedState.currentQuestionIndex || 0);
+        const restoredIndex = savedState.current ?? savedState.currentQuestionIndex ?? 0;
+        setCurrent(Math.max(0, Math.min(quizData.length - 1, Number.isInteger(restoredIndex) ? restoredIndex : 0)));
+        setCurrentQuestionIndex(restoredIndex);
+        setReview(savedState.review || savedState.reviewMarks || {});
+        setFiftyFiftyUsed(savedState.fiftyFiftyUsed || {});
         setAnswers(savedState.answers || {});
         setReviewMarks(savedState.reviewMarks || {});
         // Restore other state variables from savedState as necessary
@@ -413,10 +417,10 @@ function ExamPage() {
       }
     };
 
-    if (Object.keys(answers).length > 0 || Object.keys(review).length > 0 || current > 0) {
+    if (examReady) {
       saveExamState();
     }
-  }, [answers, review, current, fiftyFiftyUsed]);
+  }, [answers, review, current, fiftyFiftyUsed, examReady]);
 
   // Tab visibility detection for warnings (only in exam mode)
   useEffect(() => {
