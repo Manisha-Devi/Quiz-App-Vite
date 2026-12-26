@@ -9,6 +9,7 @@ import { shuffleAnswerOptions } from '../utils/shuffleAnswerOptions';
 import '../styles/ResultPage.css';
 
 function ResultPage() {
+  const [mock,setMock]=useState(null);
   const [questions, setQuestions] = useState([]);
   const [answers, setAnswers] = useState({});
   const [reviewMarks, setReviewMarks] = useState({});
@@ -160,6 +161,7 @@ function ResultPage() {
         // Process questions and replace image references with actual image data
         const processedQuestions = await processQuestionsWithImages(questions || [], fileImageMap || {});
 
+        setMock((await dataManager.getExamData('examMeta'))?.mock||null);
         setQuestions(processedQuestions);
         setAnswers(answers || {});
         setReviewMarks(reviewMarks || {});
@@ -386,6 +388,7 @@ function ResultPage() {
             </div>
           </div>
 
+          {mock&&<div style={{padding:14,textAlign:"center"}}><strong>Mock Test Marks: {Number((stats.correct*mock.marks-stats.incorrect*mock.penalty).toFixed(2))} / {stats.total*mock.marks}</strong><p>Correct +{mock.marks} · Incorrect −{mock.penalty} · Skipped 0</p><small>Local result · cloud history not yet supported</small></div>}
           {/* Performance Statistics */}
           <div className="performance-stats">
             <div className="stat-item correct-stat">
@@ -601,6 +604,7 @@ function ResultPage() {
           </button>
           <button type="button" className="btn-primary" onClick={async () => {
             try {
+              if(mock){navigate('/mock-test');return;}
               const quiz = await dataManager.getExamData('finalQuiz');
               if (!Array.isArray(quiz) || quiz.length === 0) {
                 alert('Original quiz is no longer available. Please create a new quiz.');
