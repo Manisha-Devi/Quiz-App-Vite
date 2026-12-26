@@ -1,5 +1,11 @@
 import React from "react";
 const paths={
+ folder:<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>,
+ folderOpen:<><path d="M3 19V7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1"/><path d="M3 19l3-8h16l-3 8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></>,
+ file:<><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 13h6M9 17h6"/></>,
+ close:<path d="m6 6 12 12M18 6 6 18"/>,
+ expand:<path d="m7 9 5-5 5 5M7 15l5 5 5-5"/>,
+ collapse:<path d="m7 4 5 5 5-5M7 20l5-5 5 5"/>,
  cap:<><path d="m2 10 10-5 10 5-10 5-10-5Zm4 2v5c4 3 8 3 12 0v-5M22 10v6"/></>,
  user:<><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></>,
  moon:<path d="M20.9 13.3A9 9 0 0 1 10.7 3.1a9 9 0 1 0 10.2 10.2Z"/>,
