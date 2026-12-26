@@ -9,6 +9,7 @@ import QuestionExtractorPage from './pages/QuestionExtractorPage';
 import ServerDataPage from './pages/ServerDataPage';
 import dataManager from './utils/dataManager';
 import './App.css';
+import StudentAccount from './pages/StudentAccount';
 
 function HomePage() {
   const { search } = useLocation();
@@ -52,6 +53,7 @@ function App() {
       <div className="App">
         <Routes>
           <Route path="/" element={<HomePage />} />
+          {["/login","/signup","/forgot-password","/reset-password","/verify-email","/profile"].map(path => <Route key={path} path={path} element={<StudentAccount />} />)}
           <Route path="/sections" element={<SectionSetupPage />} />
           <Route path="/exam" element={<ExamPage />} />
           <Route path="/result" element={<ResultPage />} />
