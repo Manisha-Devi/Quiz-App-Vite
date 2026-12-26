@@ -39,7 +39,6 @@ function SectionSetupPage() {
   const [modalImages, setModalImages] = useState([]);
   const [modalIndex, setModalIndex] = useState(0);
   const [isDarkMode, setIsDarkMode] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
   const [quizTime, setQuizTime] = useState(0);
   const [practiceMode, setPracticeMode] = useState(false);
   const [enableDrawing, setEnableDrawing] = useState(false);
@@ -191,14 +190,6 @@ function SectionSetupPage() {
     await dataManager.setUserSetting('darkMode', newDarkMode);
   };
 
-  const toggleFullscreen = () => {
-    if (isFullscreen) {
-      document.exitFullscreen();
-    } else {
-      document.documentElement.requestFullscreen();
-    }
-    setIsFullscreen(!isFullscreen);
-  };
 
   const handleInputChange = (fileIndex, level, value) => {
     const updated = { ...questionCounts };
@@ -417,9 +408,6 @@ function SectionSetupPage() {
       }
       if (e.key.toLowerCase() === 'm') {
         toggleDarkMode();
-      }
-      if (e.key.toLowerCase() === 'f') {
-        toggleFullscreen();
       }
     };
 
@@ -786,12 +774,6 @@ function SectionSetupPage() {
         </div>
       )}
 
-      {/* Fullscreen Button Container */}
-      <div className="fullscreen-btn-container">
-        <button className="fullscreen-btn" onClick={toggleFullscreen} title={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}>
-          <span className="fullscreen-icon">{isFullscreen ? "⤲" : "⛶"}</span>
-        </button>
-      </div>
     </div>
   );
 }

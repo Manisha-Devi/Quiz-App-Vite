@@ -22,6 +22,7 @@ import PerformanceAnalysis from './pages/PerformanceAnalysis';
 import SmartRevision from './pages/SmartRevision';
 import { StudentNavigationFrame } from './components/StudentNavigation';
 import ResumeQuizPage from './pages/ResumeQuizPage';
+import FullscreenControl from './components/FullscreenControl';
 
 function HomePage() {
   const { search } = useLocation();
@@ -81,6 +82,7 @@ function App() {
           <Route path="/extract" element={<QuestionExtractorPage />} />
           <Route path="/server-data" element={<HomePage />} />
         </Routes>
+        <FullscreenControl />
       </StudentNavigationFrame>
     </Router>
   );

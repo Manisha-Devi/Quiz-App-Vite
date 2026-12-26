@@ -19,7 +19,6 @@ function UploadPage() {
   const [errors, setErrors] = useState([]);
   const [loading, setLoading] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const navigate = useNavigate();
   const { isOnline } = useOfflineStorage();
@@ -126,14 +125,6 @@ function UploadPage() {
     }
   }, [isDarkMode]);
 
-  const toggleFullscreen = () => {
-    if (isFullscreen) {
-      document.exitFullscreen();
-    } else {
-      document.documentElement.requestFullscreen();
-    }
-    setIsFullscreen(!isFullscreen);
-  };
 
   const handleFileChange = async (e) => {
     const selected = Array.from(e.target.files);
@@ -428,9 +419,6 @@ function UploadPage() {
       if (e.key.toLowerCase() === 'm') {
         toggleDarkMode();
       }
-      if (e.key.toLowerCase() === 'f') {
-        toggleFullscreen();
-      }
     };
 
     window.addEventListener('keydown', handleKeyPress);
@@ -671,12 +659,6 @@ function UploadPage() {
         </div>
       )}
 
-      {/* Fullscreen Button Container */}
-      <div className="fullscreen-btn-container">
-        <button className="fullscreen-btn" onClick={toggleFullscreen} title={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}>
-          <span className="fullscreen-icon">{isFullscreen ? "⤲" : "⛶"}</span>
-        </button>
-      </div>
     </div>
   );
 }

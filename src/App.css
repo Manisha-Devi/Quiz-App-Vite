@@ -36,3 +36,30 @@
     transform: rotate(360deg);
   }
 }
+
+/* Universal fullscreen control: same approved Result Page styling on every route. */
+.App > .vn-fullscreen-control {
+ position:fixed; top:50%; right:max(10px,env(safe-area-inset-right,0px)); transform:translateY(-50%);
+ z-index:90; display:flex; align-items:center; justify-content:center;
+ --vn-fs-bg:#ede9fe; --vn-fs-ink:#5144bb; --vn-fs-edge:#d8cdf5;
+}
+.App:has(> :is(.dark-mode,.sd-dark,.vn-dark)) > .vn-fullscreen-control {
+ --vn-fs-bg:#34303f; --vn-fs-ink:#c4b5fd; --vn-fs-edge:#655481;
+}
+.vn-fullscreen-control > .vn-fullscreen-button {
+ display:grid; place-items:center; box-sizing:border-box;
+ width:34px; height:38px; padding:7px; margin:0;
+ background:var(--vn-fs-bg); color:var(--vn-fs-ink); border:1px solid var(--vn-fs-edge);
+ border-radius:8px; box-shadow:none; cursor:pointer; touch-action:manipulation;
+}
+.vn-fullscreen-button svg { display:block; width:18px; height:18px; }
+.vn-fullscreen-button:hover:not(:disabled) { filter:brightness(.95); }
+.vn-fullscreen-button:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+.vn-fullscreen-button:disabled { opacity:.7; cursor:wait; }
+.vn-fullscreen-message {
+ position:absolute; right:calc(100% + 6px); width:180px; padding:8px; border-radius:8px;
+ background:var(--vn-fs-bg); color:var(--vn-fs-ink); border:1px solid var(--vn-fs-edge);
+ font-size:12px; line-height:1.4; text-align:left; cursor:pointer;
+}
+/* Never cover the exam navigator or modal controls. */
+.App:has(.exam-right.open) > .vn-fullscreen-control { z-index:19; }

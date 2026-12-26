@@ -18,7 +18,6 @@ function ResultPage() {
   const [currentFilter, setCurrentFilter] = useState('all');
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [isBoldMode, setIsBoldMode] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
   const [showPerformanceChart, setShowPerformanceChart] = useState(false);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [retryMode, setRetryMode] = useState(false);
@@ -235,14 +234,6 @@ function ResultPage() {
     }
   }, [isBoldMode]);
 
-  const toggleFullscreen = useCallback(() => {
-    if (isFullscreen) {
-      document.exitFullscreen();
-    } else {
-      document.documentElement.requestFullscreen();
-    }
-    setIsFullscreen(!isFullscreen);
-  }, [isFullscreen]);
 
   useEffect(() => {
     const handleKeyPress = (e) => {
@@ -252,14 +243,11 @@ function ResultPage() {
       if (e.key.toLowerCase() === 'b') {
         toggleBoldMode();
       }
-      if (e.key.toLowerCase() === 'f') {
-        toggleFullscreen();
-      }
     };
 
     window.addEventListener('keydown', handleKeyPress);
     return () => window.removeEventListener('keydown', handleKeyPress);
-  }, [toggleDarkMode, toggleBoldMode, toggleFullscreen]);
+  }, [toggleDarkMode, toggleBoldMode]);
 
   const handlePerformanceToggle = useCallback(() => {
     setShowPerformanceChart(prev => !prev);
@@ -644,14 +632,6 @@ function ResultPage() {
         </div>
       </div>
 
-      {/* Fullscreen Button Container */}
-      <div className="fullscreen-btn-container">
-        <button type="button" className="fullscreen-btn" onClick={toggleFullscreen} title={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"} aria-label={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}>
-          <svg className="fullscreen-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d={isFullscreen ? "M9 3v6H3m12-6v6h6M9 21v-6H3m12 6v-6h6" : "M9 3H3v6m12-6h6v6M9 21H3v-6m12 6h6v-6"}/>
-          </svg>
-        </button>
-      </div>
     </div>
   );
 }
