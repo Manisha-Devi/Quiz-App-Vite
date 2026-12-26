@@ -2412,3 +2412,9 @@
   .result-page .filter-tabs .filter-tab { transition:none; }
   .result-page .filter-tabs .filter-tab:active { transform:none; }
 }
+
+
+/* Match the Index/Home page canvas in both themes. */
+.result-page { background:#f3f6fb; background-attachment:scroll; }
+.result-page.dark-mode { background:#1a1a1a !important; }
+.result-page::before,.result-page.dark-mode::before { content:none; animation:none; }
