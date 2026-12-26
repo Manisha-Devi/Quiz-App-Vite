@@ -704,14 +704,19 @@ function SectionSetupPage() {
         {/* Start Quiz Button at Bottom */}
         <div className="action-section">
           <button
+            type="button"
             className="start-exam-btn"
             onClick={handleStartExam}
             disabled={getTotalSelected() === 0 || isStartingExam}
+            aria-busy={isStartingExam}
           >
+            <span className="start-exam-symbol">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            </span>
             <span className="btn-text">
               {isStartingExam ? 'Loading selected questions…' : 'Start Quiz'}
             </span>
-            <span className="btn-icon">🚀</span>
+            <svg className="start-exam-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
           </button>
         </div>
       </div>
