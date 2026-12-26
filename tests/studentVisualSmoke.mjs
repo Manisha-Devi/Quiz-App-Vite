@@ -30,13 +30,26 @@ try{
   const page=await context.newPage();
   const errors=[];page.on("pageerror",err=>errors.push(err.message));
   for(const [path,selector,expected] of [
-   ["/dashboard",".sd-tools","Detailed Analysis"],["/login",".vn-benefits","Secure Account"],["/signup",".vn-panel","Create Account"],["/profile",".vn-profile-identity","Sample Student"],["/history",".sd-history-card","Practice Quiz"],["/wrong-questions",".vn-wrong-card","Which number"],["/bookmarks",".vn-wrong-card","Which number"],["/revision",".sr-card","Numbers"],["/mock-test",".vn-patterns","JKSSB JA"],["/analytics",".pa-answer","Correct"],["/resume",".vn-resume-card","Mock Test"]
+   ["/",".vn-exam-panel","Browse Subjects"],["/dashboard",".sd-tools","Detailed Analysis"],["/login",".vn-benefits","Secure Account"],["/signup",".vn-panel","Create Account"],["/profile",".vn-profile-identity","Sample Student"],["/history",".sd-history-card","Practice Quiz"],["/wrong-questions",".vn-wrong-card","Which number"],["/bookmarks",".vn-wrong-card","Which number"],["/revision",".sr-card","Numbers"],["/mock-test",".vn-patterns","JKSSB JA"],["/analytics",".pa-answer","Correct"],["/resume",".vn-resume-card","Mock Test"]
   ]){
    await page.goto("http://127.0.0.1:4173"+path);
    await page.locator(selector).first().waitFor({state:"visible",timeout:15000});
    assert.ok((await page.locator(selector).first().innerText()).includes(expected),path+" missing "+expected);
    if(dark&&["/login","/signup"].includes(path))await page.getByRole("button",{name:"Toggle theme"}).click();
    if(path==="/mock-test"){await page.getByRole("button",{name:"Next"}).click();await page.locator(".vn-toggle-list").waitFor();await page.getByRole("button",{name:"Next"}).click();await page.locator(".vn-mock-section").waitFor();}
+   const nav=page.getByRole("navigation",{name:"Student navigation"});
+   if(!["/login","/signup"].includes(path)){
+    assert.equal(await nav.count(),1,path+" must have exactly one bottom bar");
+    assert.deepEqual(await nav.getByRole("link").allTextContents(),["Home","Dashboard","Revision","Profile"]);
+    const tab=path==="/"?"/":path==="/revision"?"/revision":path==="/profile"?"/profile":"/dashboard";
+    assert.equal(await nav.locator("[aria-current]").getAttribute("href"),tab);
+    const checkBottom=()=>page.evaluate(()=>{const r=document.querySelector(".vn-global-bottom-nav").getBoundingClientRect();return Math.abs(r.bottom-window.innerHeight)<=1&&r.left>=-1&&r.right<=window.innerWidth+1;});
+    assert.ok(await checkBottom(),path+" bar not anchored");
+    await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+    assert.ok(await checkBottom(),path+" bar moved on scroll");
+    assert.ok(await page.evaluate(()=>{const bar=document.querySelector(".vn-global-bottom-nav").getBoundingClientRect();const main=document.querySelector(".App > main");return !main||main.getBoundingClientRect().bottom<=bar.top+1;}),path+" last content overlaps bar");
+    await page.evaluate(()=>window.scrollTo(0,0));
+   }else assert.equal(await nav.count(),0,"Auth pages should not show hub navigation");
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),path+" horizontal overflow at "+device);
    await page.screenshot({path:"visual-smoke/"+device+"-"+(dark?"dark":"light")+"-"+path.slice(1)+".png",fullPage:true});
   }
