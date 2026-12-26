@@ -2,11 +2,13 @@ import React,{useLayoutEffect} from "react";
 import "./StudentNavigation.css";
 import {Link,useLocation} from "react-router-dom";
 import StudentIcon from "./StudentIcon";
+import {studentToken} from "../services/studentStudyApi";
 export function StudentHeader({title,icon="book",dark,onTheme,cloud=false}){
  return <header className="vn-student-header"><Link className="vn-header-button" to="/dashboard" aria-label="Back to Dashboard"><StudentIcon name="back"/></Link><span className="vn-header-title"><StudentIcon name={icon}/><strong>{title}</strong></span><div className="vn-header-actions">{cloud&&<span className="vn-header-button" title="Cloud account"><StudentIcon name="cloud" size={19}/></span>}{onTheme&&<button type="button" className="vn-header-button" onClick={onTheme} aria-label="Toggle theme"><StudentIcon name={dark?"sun":"moon"} size={20}/></button>}</div></header>;
 }
 const dashboardPages=new Set(["/dashboard","/history","/wrong-questions","/bookmarks","/mock-test","/analytics","/resume"]);
 export function studentNavTab(pathname,search=""){
+ if(!studentToken())return null;
  const path=pathname.replace(/\/+$/,"")||"/";
  if(path==="/"&&new URLSearchParams(search).get("mode")==="upload")return null;
  if(path==="/"||path==="/server-data")return "/";
