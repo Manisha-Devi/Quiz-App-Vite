@@ -3,44 +3,34 @@
 // Open the IndexedDB database
 export const openDb = () => {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open("quizDatabase", 3);
+    const request = indexedDB.open("quizDatabase", 4);
 
     request.onerror = (event) => {
       reject("Error opening IndexedDB");
     };
 
     request.onsuccess = (event) => {
-      resolve(event.target.result);
+      const db = event.target.result;
+      db.onversionchange = () => db.close();
+      resolve(db);
     };
 
     request.onupgradeneeded = (event) => {
       const db = event.target.result;
 
-      // Clear all existing stores
-      const storeNames = ['jsonFiles', 'jsonImages', 'examData', 'userSettings', 'examResults'];
-      storeNames.forEach(storeName => {
-        if (db.objectStoreNames.contains(storeName)) {
-          db.deleteObjectStore(storeName);
-        }
-      });
-
-      // JSON files store - dedicated store for JSON files from json folder
-      const jsonFilesStore = db.createObjectStore("jsonFiles", { keyPath: "filename" });
-      jsonFilesStore.createIndex("by_filename", "filename", { unique: true });
-
-      // JSON Images store - structure with jsonFileName and imageName keys
-      const jsonImagesStore = db.createObjectStore("jsonImages", { keyPath: ["jsonFileName", "imageName"] });
-      jsonImagesStore.createIndex("by_json_file", "jsonFileName", { unique: false });
-      jsonImagesStore.createIndex("by_image_name", "imageName", { unique: false });
-
-      // Exam data store - for exam state, questions, meta data
-      db.createObjectStore("examData", { keyPath: "id" });
-
-      // User settings store - for dark mode, bold mode, etc.
-      db.createObjectStore("userSettings", { keyPath: "id" });
-
-      // Exam results store - for answers and review marks
-      db.createObjectStore("examResults", { keyPath: "id" });
+      // Preserve existing stores and records on upgrade.
+      const tx = event.target.transaction;
+      const ensure = (name, keyPath) => db.objectStoreNames.contains(name)
+        ? tx.objectStore(name) : db.createObjectStore(name, { keyPath });
+      const index = (store, name, key, unique) => {
+        if (!store.indexNames.contains(name)) store.createIndex(name, key, { unique });
+      };
+      const files = ensure("jsonFiles", "filename");
+      index(files, "by_filename", "filename", true);
+      const images = ensure("jsonImages", ["jsonFileName", "imageName"]);
+      index(images, "by_json_file", "jsonFileName", false);
+      index(images, "by_image_name", "imageName", false);
+      for (const name of ["examData", "userSettings", "examResults"]) ensure(name, "id");
     };
   });
 };
@@ -58,7 +48,12 @@ export const storeData = async (storeName, data) => {
   const db = await openDb();
   const transaction = db.transaction(storeName, "readwrite");
   const store = transaction.objectStore(storeName);
-  return store.put(data);
+  return new Promise((resolve, reject) => {
+    const request = store.put(data);
+    transaction.oncomplete = () => resolve(request);
+    transaction.onabort = () => reject(transaction.error || new Error("Write aborted"));
+    transaction.onerror = () => reject(transaction.error);
+  });
 };
 
 // Get data from IndexedDB - Fixed to return the actual object
