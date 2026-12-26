@@ -210,6 +210,17 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
     if(!result)return fail(res,409,"Save latest progress before submitting.");
     res.json({record:result});
   });
+  router.get("/history/:attemptId",async(req,res)=>{
+    const attemptId=req.params.attemptId;
+    if(!validId(attemptId))return fail(res,400,"Invalid attempt.");
+    const data=await db.read(),record=data.quizHistory[req.student.id]?.[attemptId];
+    if(!record)return fail(res,404,"Quiz history not found.");
+    if(!lookupQuestions||!record.optionOrders)return fail(res,409,"Original option order unavailable.");
+    const {questions,fileImageMap}=await lookupQuestions(record.questionIds,true);
+    if(!questions.every((q,i)=>q&&Array.isArray(q.options)&&q.options.length===record.optionOrders[i].length))return fail(res,409,"Original questions unavailable or changed.");
+    const snapshot=questions.map((q,i)=>({...q,questionId:record.questionIds[i],originalOptionIndices:record.optionOrders[i],options:record.optionOrders[i].map(j=>q.options[j]),answer:record.optionOrders[i].indexOf(q.answer)}));
+    res.json({record,questions:snapshot,fileImageMap});
+  });
   router.get("/practice-resume/:attemptId",async(req,res)=>{
     const attemptId=req.params.attemptId;
     if(!validId(attemptId))return fail(res,400,"Invalid attempt.");
