@@ -1,0 +1,46 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+const browser=await chromium.launch({headless:true});
+const now=Date.now(),qid="visual-test-q1";
+const question={questionId:qid,question:"Which number is even?",options:["1","2","3","5"],answer:1,subject:"Mathematics",section:"Math",topic:"Numbers",level:0,explanation:"2 is divisible by 2."};
+const result={attemptId:"visual-attempt",mode:"practice",completedAt:now,total:10,answered:9,correct:6,wrong:3,skipped:1,accuracy:66.67,scorePercent:60,scoreVerified:true,breakdown:[{subject:"Mathematics",topic:"Numbers",total:10,correct:6,wrong:3,skipped:1}],difficulty:[{level:"Easy",total:10,correct:6,wrong:3,skipped:1}]};
+const mock={attemptId:"visual-mock",mode:"mock",questionIds:[qid],answers:[null],reviewFlags:[false],updatedAt:now,deadline:now+1200000};
+const user={id:"visual-user",name:"Sample Student",email:"student@example.test",verified:true};
+const settings=dark=>({practice:true,drawing:false,shuffle:true,retry:false,dark,bold:false});
+const study={history:[result],activeExams:[mock],bookmarks:[],wrongQuestions:[]};
+const headers={"access-control-allow-origin":"*","access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"authorization,content-type"};
+await fs.mkdir("visual-smoke",{recursive:true});
+try{
+ for(const [device,width,height] of [["mobile",360,800],["desktop",1280,900]])for(const dark of [false,true]){
+  const context=await browser.newContext({viewport:{width,height},colorScheme:dark?"dark":"light"});
+  await context.addInitScript(()=>localStorage.setItem("vidyaneer.student.session","visual-smoke-token"));
+  await context.route("**/api/**",async route=>{
+   const url=new URL(route.request().url()),path=url.pathname;
+   if(route.request().method()==="OPTIONS")return route.fulfill({status:204,headers});
+   const responses={
+    "/api/auth/me":{user},"/api/auth/settings":{settings:settings(dark)},"/api/auth/devices":{devices:[]},
+    "/api/auth/study":study,"/api/auth/revision":{items:[{questionId:qid,stage:1,status:"due",calendarStatus:"today",dueAt:now-1000,question}],counts:{today:1,overdue:0,upcoming:0,completed:0}},
+    "/api/auth/bookmarks":{total:1,items:[{questionId:qid,question,savedAt:now}]},
+    "/api/auth/wrong-questions":{total:1,items:[{questionId:qid,question,wrongCount:2,mastered:false,lastWrongAnswer:0}]},
+    "/api/question-bank":{files:[{filename:"Math",questionCount:50,levelCounts:{0:50,1:0,2:0},metadata:{title:"Mathematics",exams:["JKSSB JA"]}}]}
+   };
+   return route.fulfill({status:responses[path]?200:404,headers,contentType:"application/json",body:JSON.stringify(responses[path]||{error:"Not mocked"})});
+  });
+  const page=await context.newPage();
+  const errors=[];page.on("pageerror",err=>errors.push(err.message));
+  for(const [path,selector,expected] of [
+   ["/dashboard",".sd-tools","Detailed Analysis"],["/login",".vn-benefits","Secure Account"],["/signup",".vn-panel","Create Account"],["/profile",".vn-profile-identity","Sample Student"],["/history",".sd-history-card","Practice Quiz"],["/wrong-questions",".vn-wrong-card","Which number"],["/bookmarks",".vn-wrong-card","Which number"],["/revision",".sr-card","Numbers"],["/mock-test",".vn-patterns","JKSSB JA"],["/analytics",".pa-answer","Correct"],["/resume",".vn-resume-card","Mock Test"]
+  ]){
+   await page.goto("http://127.0.0.1:4173"+path);
+   await page.locator(selector).first().waitFor({state:"visible",timeout:15000});
+   assert.ok((await page.locator(selector).first().innerText()).includes(expected),path+" missing "+expected);
+   if(dark&&["/login","/signup"].includes(path))await page.getByRole("button",{name:"Toggle theme"}).click();
+   if(path==="/mock-test"){await page.getByRole("button",{name:"Next"}).click();await page.locator(".vn-toggle-list").waitFor();await page.getByRole("button",{name:"Next"}).click();await page.locator(".vn-mock-section").waitFor();}
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),path+" horizontal overflow at "+device);
+   await page.screenshot({path:"visual-smoke/"+device+"-"+(dark?"dark":"light")+"-"+path.slice(1)+".png",fullPage:true});
+  }
+  assert.deepEqual(errors,[],device+" page errors");
+  await context.close();
+ }
+}finally{await browser.close();}
