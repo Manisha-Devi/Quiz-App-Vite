@@ -6,6 +6,7 @@ import {studentToken,studyRequest} from "../services/studentStudyApi";
 import dataManager from "../utils/dataManager";
 import {sessionFingerprint} from "../services/studentStudyApi";
 import "./StudentAccount.css";
+import "./StudentDashboard.css";
 import "./WrongQuestionsPage.css";
 import "./BookmarksPage.css";
 
@@ -18,6 +19,7 @@ export default function BookmarksPage(){
   let active=true;
   setItems([]);setSelected([]);setError("");setBusy(true);
   if(!token)return;
+  studyRequest("settings",undefined,token).then(s=>{if(active)setDark(!!s.settings.dark);}).catch(()=>{});
   (async()=>{try{
    const all=[];let offset=0;
    while(true){
