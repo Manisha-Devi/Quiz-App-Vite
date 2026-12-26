@@ -1636,3 +1636,5 @@
   .section-page .action-section .start-exam-btn { transition:none; }
   .section-page .action-section .start-exam-btn:active:not(:disabled) { transform:none; }
 }
+
+.vn-account-setup-note{display:flex;flex-direction:column;gap:3px;max-width:850px;margin:12px auto;padding:12px 16px;border-radius:10px;border:1px solid #d8cdf5;background:#ede9fe;color:#5144bb;text-align:left;box-sizing:border-box;width:calc(100% - 24px);font-size:13px}.vn-account-setup-note strong{font-size:15px}.dark-mode .vn-account-setup-note{background:#44335e;border-color:#6355ca;color:#c4b5fd}
