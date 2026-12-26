@@ -12,6 +12,18 @@ export default function ResumeQuizPage(){
  try{
  const token=studentToken();
  const fingerprint=await sessionFingerprint(token);
+ if(record.mode==="mock"){
+   if(!window.confirm("Resume server-saved mock answers? The timer continues from the original start. Unsynced local answers may be replaced."))return;
+   const recovered=await studyRequest("mock-resume/"+encodeURIComponent(record.attemptId),undefined,token);
+   if(studentToken()!==token||!fingerprint)throw new Error("Student session changed");
+   if(recovered.record){navigate("/history");return;}
+   const p=recovered.progress,questions=recovered.questions;
+   const answers=Object.fromEntries(p.answers.flatMap((a,i)=>a===null?[]:[[i,a]]));
+   const review=Object.fromEntries((p.reviewFlags||[]).flatMap((v,i)=>v?[[i,true]]:[]));
+   for(const [k,v] of [["practiceMode",false],["retryMode",false],["enableDrawing",false],["quizTime",p.mock.duration]])if(!await dataManager.setUserSetting(k,v))throw new Error("Could not save mock settings");
+   if(!await dataManager.setExamData("finalQuiz",questions)||!await dataManager.setFileImageMap(recovered.fileImageMap||{})||!await dataManager.setExamData("examState",{answers,review,current:p.currentIndex,fiftyFiftyUsed:{}})||!await dataManager.setExamData("examMeta",{startedAt:Date.now()-(recovered.serverNow-p.startedAt),mock:{...p.mock,attemptId:p.attemptId,session:fingerprint,serverVersion:p.version,deadline:p.deadline,serverOffset:recovered.serverNow-Date.now()}}))throw new Error("Could not recover mock test locally");
+   navigate("/exam");return;
+ }
  const quiz=await dataManager.getExamData("finalQuiz"),meta=await dataManager.getExamData("examMeta");
  const local=await dataManager.getExamData("examState");
  const same=Array.isArray(quiz)&&meta?.studentAttemptId===record.attemptId&&meta.studentSession===fingerprint&&JSON.stringify(quiz.map(q=>q.questionId))===JSON.stringify(record.questionIds);
@@ -48,6 +60,6 @@ export default function ResumeQuizPage(){
  navigate("/exam");
  }catch(e){setMessage(e.message);}finally{setBusy(false);}
  }
- async function discard(id){if(!window.confirm("Discard saved practice progress?"))return;setBusy(true);try{await discardPractice(id);setRecords(old=>old.filter(r=>r.attemptId!==id));}catch(e){setMessage(e.message);}finally{setBusy(false);}}
- return <main className="vn-account"><header><Link to="/profile">‹ Profile</Link><strong>Resume Quiz</strong></header><section className="vn-panel"><h2>Incomplete Quizzes</h2>{busy&&<p role="status">Loading…</p>}{message&&<p role="alert">{message}</p>}{!busy&&!records.length&&<p>No saved practice attempts.</p>}{records.map(r=>{const answered=r.answers.filter(a=>a!==null).length;return <article key={r.attemptId}><h3>{r.mode==="mock"?"Mock Test":"Practice Quiz"}</h3><p>{answered} / {r.questionIds.length} answered</p><progress max={r.questionIds.length} value={answered}/><p>Saved: {new Date(r.updatedAt).toLocaleString()}</p><button disabled={busy} onClick={()=>discard(r.attemptId)}>Discard</button><button disabled={busy||r.mode==="mock"} className="vn-primary" onClick={()=>resume(r)}>Resume</button>{r.mode==="mock"&&<p>Cloud mock resume is not available yet. Continue the original local exam if it is still saved.</p>}</article>;})}<Link className="vn-quick" to="/">New Practice →</Link></section></main>;
+ async function discard(id){if(!window.confirm("Discard this saved quiz?"))return;setBusy(true);try{await discardPractice(id);setRecords(old=>old.filter(r=>r.attemptId!==id));}catch(e){setMessage(e.message);}finally{setBusy(false);}}
+ return <main className="vn-account"><header><Link to="/profile">‹ Profile</Link><strong>Resume Quiz</strong></header><section className="vn-panel"><h2>Incomplete Quizzes</h2>{busy&&<p role="status">Loading…</p>}{message&&<p role="alert">{message}</p>}{!busy&&!records.length&&<p>No saved incomplete quizzes.</p>}{records.map(r=>{const answered=r.answers.filter(a=>a!==null).length;return <article key={r.attemptId}><h3>{r.mode==="mock"?"Mock Test":"Practice Quiz"}</h3><p>{answered} / {r.questionIds.length} answered</p><progress max={r.questionIds.length} value={answered}/><p>Saved: {new Date(r.updatedAt).toLocaleString()}</p><button disabled={busy} onClick={()=>discard(r.attemptId)}>Discard</button><button disabled={busy} className="vn-primary" onClick={()=>resume(r)}>Resume</button>{r.mode==="mock"&&<p>Deadline: {new Date(r.deadline).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST · Timer continues while closed.</p>}</article>;})}<Link className="vn-quick" to="/">New Practice →</Link></section></main>;
 }
