@@ -192,6 +192,36 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
     if(!progress)return fail(res,409,"Attempt limit reached.");
     res.json({progress:publicMock(progress),serverNow:Date.now()});
   });
+  router.get("/mock-resume/:attemptId",async(req,res)=>{
+    const attemptId=req.params.attemptId,id=req.student.id;
+    if(!validId(attemptId))return fail(res,400,"Invalid attempt.");
+    const readAttempt=async()=>{
+      const data=await db.read(),record=data.quizHistory[id]?.[attemptId],p=data.activeExams[id]?.[attemptId];
+      if(record?.mode==="mock")return {record};
+      if(p?.mode!=="mock")return null;
+      if(p.deadline<=Date.now())return db.transact(d=>{
+        const old=d.quizHistory[id]?.[attemptId],current=d.activeExams[id]?.[attemptId];
+        if(old?.mode==="mock")return {record:old};
+        if(current?.mode!=="mock")return null;
+        return {record:finishMock(d,id,current,Date.now())};
+      });
+      return {progress:p};
+    };
+    const initial=await readAttempt();
+    if(!initial)return fail(res,404,"Mock attempt not found.");
+    if(initial.record)return res.json({...initial,serverNow:Date.now()});
+    if(!lookupQuestions)return fail(res,503,"Question bank unavailable.");
+    const {questions,fileImageMap}=await lookupQuestions(initial.progress.questionIds,true);
+    const latest=await readAttempt();
+    if(!latest)return fail(res,404,"Mock attempt not found.");
+    if(latest.record)return res.json({...latest,serverNow:Date.now()});
+    const p=latest.progress,now=Date.now();
+    if(!questions.every((q,i)=>q&&Array.isArray(q.options)&&q.options.length===p.optionOrders[i].length&&p.optionOrders[i].indexOf(q.answer)===p.answerKey[i]))return fail(res,409,"Original questions unavailable or changed.");
+    const snapshot=questions.map((q,i)=>({...q,questionId:p.questionIds[i],originalOptionIndices:p.optionOrders[i],options:p.optionOrders[i].map(j=>q.options[j]),answer:p.answerKey[i]}));
+    const elapsed=(now-p.startedAt)/60000,w=p.mock.windows?.find(w=>elapsed>=w.from&&elapsed<w.to);
+    const currentIndex=w&&(p.currentIndex<w.start||p.currentIndex>=w.end)?w.start:p.currentIndex;
+    res.json({progress:{...publicMock(p),currentIndex},questions:snapshot,fileImageMap,serverNow:now});
+  });
   router.post("/mock-progress",async(req,res)=>{
     const {attemptId,version,answers,currentIndex,reviewFlags,submit}=req.body||{};
     if(!validId(attemptId)||!Number.isSafeInteger(version)||version<0||!Array.isArray(answers)||!Array.isArray(reviewFlags)||!Number.isInteger(currentIndex)||typeof submit!=="boolean")return fail(res,400,"Invalid mock progress.");
