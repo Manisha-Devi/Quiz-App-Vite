@@ -2477,3 +2477,12 @@
 @media(prefers-reduced-motion:reduce) {
   .result-page .question-navigation-header .nav-arrow { transition:none; }
 }
+
+
+/* Compact gap between the result filter strip and connected navigation. */
+.result-page .main-content { padding-top:8px; }
+.result-page .single-question-container { padding-top:0; }
+.result-page .question-navigation-header { margin-top:0; }
+@media(max-width:768px) {
+  .result-page .main-content { padding-top:6px; }
+}
