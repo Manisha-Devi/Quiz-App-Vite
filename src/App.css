@@ -63,3 +63,12 @@
 }
 /* Never cover the exam navigator or modal controls. */
 .App:has(.exam-right.open) > .vn-fullscreen-control { z-index:19; }
+
+/* Auto-hide the floating fullscreen control without blocking underlying quiz content. */
+.App > .vn-fullscreen-control { opacity:1; transition:opacity 180ms ease; }
+.App > .vn-fullscreen-control.vn-fullscreen-hidden { opacity:0; pointer-events:none; }
+/* Keyboard users can still tab to the button and reveal its focus indicator. */
+.App > .vn-fullscreen-control.vn-fullscreen-hidden:has(.vn-fullscreen-button:focus-visible) { opacity:1; pointer-events:auto; }
+@media(prefers-reduced-motion:reduce) {
+ .App > .vn-fullscreen-control { transition:none; }
+}
