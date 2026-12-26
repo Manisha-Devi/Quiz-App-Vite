@@ -2,7 +2,7 @@ import React,{useState,useEffect} from "react";
 import {Link,useNavigate,useLocation} from "react-router-dom";
 import "./StudentAccount.css";
 import StudentIcon from "../components/StudentIcon";
-import {StudentHeader,StudentBottomNav} from "../components/StudentNavigation";
+import {StudentHeader} from "../components/StudentNavigation";
 import "./StudentDashboard.css";
 const base=(import.meta.env.VITE_API_BASE_URL||"https://vidyaneer.onvoroa.com").replace(/\/$/,"");
 async function api(path,body,token){
@@ -43,5 +43,5 @@ export default function StudentAccount(){
  {!forgot&&!verify&&!reset&&<div className="vn-options"><label><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)}/> Remember me</label><Link to="/forgot-password">Forgot password?</Link></div>}
  <button className="vn-primary" disabled={busy}>{busy?"Please wait…":verify?"Verify Email":reset?"Reset Password":forgot?"Send Reset Link":signup?"Create Account":"Login"}</button></form>
  <div className="vn-or"><span>OR</span></div><Link className="vn-quick vn-quick-practice" to="/"><StudentIcon name="zap" size={25}/><span>Quick Practice<small>Start without login</small></span><StudentIcon name="arrow" size={18}/></Link><div className="vn-benefits">{[["shield","Secure Account"],["cloud","Cloud Sync"],["phone","All Devices"]].map(([i,l])=><div key={i}><StudentIcon name={i}/><small>{l}</small></div>)}</div>
- </>}{message&&<p role="status">{message}</p>}</section>{profile?<StudentBottomNav/>:<footer>© 2026 Vidya Neer</footer>}</main>;
+ </>}{message&&<p role="status">{message}</p>}</section>{!profile&&<footer>© 2026 Vidya Neer</footer>}</main>;
 }
