@@ -477,7 +477,7 @@ function SectionSetupPage() {
               <div key={fileIndex} className="section-card">
                 <div className="section-card-header">
                   <div className="section-name-row">
-                    <h3 className="section-name">{file.name}</h3>
+                    <h3 className="section-name"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 13h6M9 17h6"/></svg><span>{file.name}</span></h3>
                     {imageCount > 0 && (isServerQuiz ? (
                       <span className="preview-images-btn">🖼️ {imageCount}</span>
                     ) : (
@@ -504,7 +504,7 @@ function SectionSetupPage() {
                           onChange={(e) => handleSectionShuffleToggle(fileIndex, e.target.checked)}
                         />
                         <span className="checkbox-custom"></span>
-                        <span className="shuffle-label">📐 No Shuffle</span>
+                        <span className="shuffle-label">No Shuffle</span>
                       </label>
                     </div>
                   </div>
@@ -515,12 +515,12 @@ function SectionSetupPage() {
                     // Original difficulty-based selection
                     [0, 1, 2].map(level => {
                       const labels = ['Easy', 'Medium', 'Hard'];
-                      const icons = ['🟢', '🟠', '🔴'];
+                      const icons = [<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>, <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg>, <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3c1 5 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 4-7 0 3 1 4 2 4 2-3 1-6 0-9Z"/></svg>];
                       const maxAvailable = levelCounts[level];
                       const currentValue = questionCounts[fileIndex]?.[level] || 0;
 
                       return (
-                        <div className="difficulty-group" key={level}>
+                        <div className={`difficulty-group difficulty-level-${level}`} key={level}>
                           <div className="difficulty-header">
                             <span className="difficulty-icon">{icons[level]}</span>
                             <div className="difficulty-info">
@@ -562,7 +562,7 @@ function SectionSetupPage() {
                     // Range-based selection for this section's no-shuffle mode
                     <div className="range-selection">
                       <div className="range-header">
-                        <span className="range-icon">📋</span>
+                        <span className="range-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M3 5h2v3M3 11h2l-2 3h2M3 17h2v3H3"/></svg></span>
                         <div className="range-info">
                           <span className="range-name">Question Range</span>
                           <span className="range-counter">
