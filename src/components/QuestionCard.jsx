@@ -2,7 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { InlineMath, BlockMath } from 'react-katex';
 import 'katex/dist/katex.min.css';
 
-function QuestionCard({ question, index, userAnswer, reviewMarked, retryMode, retryAnswer, retryCompleted, onRetryAnswer }) {
+function QuestionCard({ question, index, userAnswer, reviewMarked, retryMode, retryAnswer, retryCompleted, onRetryAnswer, bookmarkControl = null }) {
   const [fiftyFiftyUsed, setFiftyFiftyUsed] = useState(false);
   const [hiddenOptions, setHiddenOptions] = useState([]);
 
@@ -190,7 +190,8 @@ function QuestionCard({ question, index, userAnswer, reviewMarked, retryMode, re
       <div className="question-header">
         <div className="question-number">Q{index + 1}</div>
         <div className="status-badges">
-          {/* 50/50 Button - leftmost */}
+          {bookmarkControl}
+          {/* 50/50 Button */}
           {retryMode && retryStatus && !fiftyFiftyUsed && retryAnswer === undefined && (
             <button type="button" className="fifty-fifty-btn" onClick={handleFiftyFifty} title="50/50 Lifeline">
               50/50
