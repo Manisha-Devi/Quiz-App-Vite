@@ -362,9 +362,8 @@ function SectionSetupPage() {
       await dataManager.setUserSetting('shuffleAnswerOptions', shuffleOptions);
       const saved = await dataManager.setExamData('finalQuiz', shuffleOptions ? shuffleAnswerOptions(selectedQuestions) : selectedQuestions);
       if (!saved) throw new Error('Could not save the selected quiz in this browser.');
-      const session = sessionStorage.getItem("vidyaneer.student.session") || localStorage.getItem("vidyaneer.student.session");
-      const ids = selectedQuestions.map(q => q.questionId);
-      const eligible = studentSetup && session && practiceMode && isServerQuiz && ids.length <= 500 && ids.every(id => typeof id === "string" && /^[a-zA-Z0-9_-]{1,128}$/.test(id)) && new Set(ids).size === ids.length;
+      const session = studentSetup?setupOwner:null;
+      const eligible = studentSetup && session && studentToken()===session && practiceMode && isServerQuiz && ids.length <= 500 && ids.every(id => typeof id === "string" && /^[a-zA-Z0-9_-]{1,128}$/.test(id)) && new Set(ids).size === ids.length;
       if(studentSetup&&practiceMode&&isServerQuiz&&!eligible)throw new Error("Account practice supports 1–500 uniquely identified server questions. Reduce your selection or refresh the question bank.");
       if(!await dataManager.setExamData('examState', {answers:{},review:{},current:0,fiftyFiftyUsed:{}}))throw new Error("Could not initialize quiz state");
       if(!await dataManager.setExamData('examMeta', {startedAt:Date.now(), ...(eligible ? {studentAttemptId:crypto.randomUUID(),studentVersion:0,studentSession:await crypto.subtle.digest("SHA-256",new TextEncoder().encode(session)).then(b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join(""))} : {})}))throw new Error("Could not initialize quiz metadata");
