@@ -50,7 +50,7 @@ if (process.env.STUDENT_DB_DIR) {
     if (!relative || (!relative.startsWith(".." + path.sep) && relative !== ".." && !path.isAbsolute(relative))) throw new Error("Student database must be outside question-bank backup directories");
   }
   const studentDb = await openStudentDatabase(privateDir);
-  app.use("/api/auth", createStudentAuthRouter(studentDb, { sendMail: createStudentMailer() }));
+  app.use("/api/auth", createStudentAuthRouter(studentDb, { sendMail: createStudentMailer(), lookupQuestions: questionBank.lookupQuestions }));
   if (process.env.STUDENT_AUTO_BACKUP === "true") {
     const backup = () => studentDb.backup().catch(() => console.error("Student backup failed"));
     await backup();
