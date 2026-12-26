@@ -163,10 +163,23 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
     });
     res.sendStatus(204);
   });
+  const summarizeQuestions=(questions,answers,key)=>{
+    const topics=new Map(),difficulty=new Map();
+    questions.forEach((q,i)=>{
+      const subject=String(q.subject||q.section||"Uncategorized"),topic=String(q.topic||"General");
+      const level=[0,1,2].includes(q.level)?["Easy","Medium","Hard"][q.level]:"Unknown";
+      const outcome=answers[i]===null?"skipped":answers[i]===key[i]?"correct":"wrong";
+      const k=JSON.stringify([subject,topic]),row=topics.get(k)||{subject,topic,total:0,correct:0,wrong:0,skipped:0};
+      row.total++;row[outcome]++;topics.set(k,row);
+      const d=difficulty.get(level)||{level,total:0,correct:0,wrong:0,skipped:0};d.total++;d[outcome]++;difficulty.set(level,d);
+    });
+    return {breakdown:[...topics.values()],difficulty:[...difficulty.values()]};
+  };
   const finishMock=(data,id,p,now)=>{
     const correct=p.answers.filter((a,i)=>a!==null&&a===p.answerKey[i]).length,answered=p.answers.filter(a=>a!==null).length,wrong=answered-correct,total=p.questionIds.length;
     const marks=Number((correct*p.mock.marks-wrong*p.mock.penalty).toFixed(2)),maxMarks=total*p.mock.marks;
     const record={attemptId:p.attemptId,mode:"mock",questionIds:p.questionIds,optionOrders:p.optionOrders,answers:p.answers,canonicalAnswers:p.answers.map((a,i)=>a===null?null:p.optionOrders[i][a]),total,answered,correct,wrong,skipped:total-answered,marks,maxMarks,accuracy:answered?Math.round(correct/answered*10000)/100:0,scorePercent:Math.round(marks/maxMarks*10000)/100,scoreVerified:true,mock:p.mock,startedAt:p.startedAt,completedAt:Math.min(now,p.deadline),durationSeconds:Math.max(0,Math.round((Math.min(now,p.deadline)-p.startedAt)/1000))};
+    if(Array.isArray(p.questionMeta)&&p.questionMeta.length===p.answers.length)Object.assign(record,summarizeQuestions(p.questionMeta,p.answers,p.answerKey));
     (data.quizHistory[id]??={})[p.attemptId]=record;delete data.activeExams[id][p.attemptId];return record;
   };
   const publicMock=p=>{const {answerKey,...rest}=p;return rest;};
@@ -187,7 +200,7 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
       for(const p of Object.values(records))if(p.mode==="mock"&&p.deadline<=now)finishMock(data,id,p,now);
       if(Object.keys(records).length>=50)return null;
       const attemptId=randomUUID(),mock={pattern,duration,marks,penalty,review,windows};
-      return records[attemptId]={attemptId,mode:"mock",questionIds,optionOrders,answerKey:questions.map((q,i)=>optionOrders[i].indexOf(q.answer)),answers:questionIds.map(()=>null),reviewFlags:questionIds.map(()=>false),currentIndex:0,version:0,startedAt:now,deadline:now+duration*60000,updatedAt:now,mock};
+      return records[attemptId]={attemptId,mode:"mock",questionIds,optionOrders,questionMeta:questions.map(q=>({subject:q.subject||q.section,topic:q.topic,level:q.level})),answerKey:questions.map((q,i)=>optionOrders[i].indexOf(q.answer)),answers:questionIds.map(()=>null),reviewFlags:questionIds.map(()=>false),currentIndex:0,version:0,startedAt:now,deadline:now+duration*60000,updatedAt:now,mock};
     });
     if(!progress)return fail(res,409,"Attempt limit reached.");
     res.json({progress:publicMock(progress),serverNow:Date.now()});
@@ -303,7 +316,7 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
               bank[questionId]={...previous,questionId,wrongCount:(previous?.wrongCount||0)+1,correctCount:previous?.correctCount||0,consecutiveCorrect:0,lastWrongAnswer:a,lastWrongAt:record.completedAt,lastPracticedAt:record.completedAt,mastered:false};
             }
           });
-          Object.assign(record,{breakdown:[...breakdown.values()],correct,wrong,skipped,accuracy:correct+wrong?Math.round(correct/(correct+wrong)*10000)/100:0,scorePercent:Math.round(correct/questions.length*10000)/100,scoreVerified:true});
+          Object.assign(record,{...summarizeQuestions(questions,progress.canonicalAnswers,questions.map(q=>q.answer)),correct,wrong,skipped,accuracy:correct+wrong?Math.round(correct/(correct+wrong)*10000)/100:0,scorePercent:Math.round(correct/questions.length*10000)/100,scoreVerified:true});
         }
       }
       history[attemptId]=record;
