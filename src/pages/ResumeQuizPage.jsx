@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from "react";
 import {Link,useNavigate} from "react-router-dom";
-import {loadStudy,discardPractice,studentToken,sessionFingerprint} from "../services/studentStudyApi";
+import {loadStudy,discardPractice,studentToken,sessionFingerprint,studyRequest} from "../services/studentStudyApi";
 import dataManager from "../utils/dataManager";
 import "./StudentAccount.css";
 export default function ResumeQuizPage(){
@@ -10,12 +10,27 @@ export default function ResumeQuizPage(){
  async function resume(record){
  setBusy(true);setMessage("");
  try{
+ const token=studentToken();
+ const fingerprint=await sessionFingerprint(token);
  const quiz=await dataManager.getExamData("finalQuiz"),meta=await dataManager.getExamData("examMeta");
- if(!Array.isArray(quiz)||meta?.studentAttemptId!==record.attemptId||JSON.stringify(quiz.map(q=>q.questionId))!==JSON.stringify(record.questionIds))throw new Error("Original quiz snapshot is not available on this device. Cross-device resume is not yet supported.");
- if(meta.studentSession!==await sessionFingerprint())throw new Error("Original student session is not available.");
- const answers=Object.fromEntries(record.answers.flatMap((a,i)=>a===null?[]:[[i,a]]));
- await dataManager.setExamData("examState",{answers,current:record.currentIndex,review:{},fiftyFiftyUsed:{}});
- await dataManager.setExamData("examMeta",{...meta,studentVersion:record.version});
+ const local=await dataManager.getExamData("examState");
+ const same=Array.isArray(quiz)&&meta?.studentAttemptId===record.attemptId&&meta.studentSession===fingerprint&&JSON.stringify(quiz.map(q=>q.questionId))===JSON.stringify(record.questionIds);
+ if(!window.confirm(same?"Resume saved cloud progress? Unsynced local answers may be replaced.":"Recover this quiz from your account? Current local quiz may be replaced."))return;
+ const recovered=await studyRequest("practice-resume/"+encodeURIComponent(record.attemptId),undefined,token);
+ const progress=recovered.progress,questions=recovered.questions;
+ if(studentToken()!==token)throw new Error("Student session changed");
+ const matchingOrder=same&&JSON.stringify(quiz.map(q=>q.originalOptionIndices??q.options.map((_,i)=>i)))===JSON.stringify(progress.optionOrders);
+ const answers=Object.fromEntries(progress.answers.flatMap((a,i)=>a===null?[]:[[i,a]]));
+ await dataManager.setUserSetting("practiceMode",true);
+ await dataManager.setUserSetting("quizTime",questions.length);
+ await dataManager.setUserSetting("retryMode",false);
+ await dataManager.setUserSetting("enableDrawing",false);
+ if(!matchingOrder){
+   if(!await dataManager.setExamData("finalQuiz",questions))throw new Error("Could not recover quiz");
+   await dataManager.setFileImageMap({});
+ }
+ await dataManager.setExamData("examState",{answers,current:progress.currentIndex,review:matchingOrder?local?.review||{}:{},fiftyFiftyUsed:matchingOrder?local?.fiftyFiftyUsed||{}:{}});
+ await dataManager.setExamData("examMeta",{startedAt:matchingOrder?meta.startedAt||Date.now():Date.now(),studentAttemptId:progress.attemptId,studentVersion:progress.version,studentSession:fingerprint});
  navigate("/exam");
  }catch(e){setMessage(e.message);}finally{setBusy(false);}
  }
