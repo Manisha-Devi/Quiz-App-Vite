@@ -1,5 +1,5 @@
 import StudentIcon from "../components/StudentIcon";
-import {StudentHeader,StudentBottomNav} from "../components/StudentNavigation";
+import {StudentHeader} from "../components/StudentNavigation";
 import React,{useEffect,useState} from "react";
 import {Link,useNavigate} from "react-router-dom";
 import {loadStudy,studentToken,studyRequest,sessionFingerprint} from "../services/studentStudyApi";
@@ -49,5 +49,5 @@ export default function PerformanceAnalysis(){
  <h3>Speed Analysis</h3><p>{avg===null?"No measured test durations available.":avg+" seconds average elapsed time per answered question, across "+timed.length+" timed tests."}</p><small>Elapsed exam time includes navigation and idle time; individual question speed is not measured.</small>
  <h3>Strong & Weak Topics</h3><div className="sd-grid">{topicCard(strong,"Strong Topics","green")}{topicCard(weak,"Weak Topics","red")}</div><p><small>Strong ≥80%, weak below 60%, minimum 3 answered questions per topic. Older records may lack analytics.</small></p>
  <button className="sd-primary" disabled={!weak.length||busy} onClick={practice}>{busy?"Starting…":"Practice Weak Topics →"}</button><p>Cloud history loaded · {history.length-scored.length} unscored attempts excluded from accuracy.</p></>}
- </section><StudentBottomNav/></main>;
+ </section></main>;
 }
