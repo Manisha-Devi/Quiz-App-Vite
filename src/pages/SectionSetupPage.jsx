@@ -49,7 +49,8 @@ function SectionSetupPage() {
   const [sectionShuffleSettings, setSectionShuffleSettings] = useState({});
   const navigate = useNavigate();
   const {search}=useLocation();
-  const studentSetup=new URLSearchParams(search).get("mode")==="student"&&!!studentToken();
+  const requestedStudentSetup=new URLSearchParams(search).get("mode")==="student";
+  const studentSetup=requestedStudentSetup&&!!studentToken();
   const setupOwner=studentSetup?studentToken():null;
 
   useEffect(() => {
@@ -77,6 +78,7 @@ function SectionSetupPage() {
 
     const loadData = async () => {
       try {
+        if(requestedStudentSetup&&!studentToken()){navigate("/login",{replace:true});return;}
         await clearFutureData();
         console.log('Loading data in SectionSetupPage...');
 
@@ -350,6 +352,7 @@ function SectionSetupPage() {
       const ids=selectedQuestions.map(q=>q.questionId);
       if(studentSetup&&studentToken()!==setupOwner)throw new Error('Student session changed.');
       if(studentSetup&&practiceMode&&isServerQuiz&&(ids.length>500||!ids.every(id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{1,128}$/.test(id))||new Set(ids).size!==ids.length))throw new Error('Account practice needs 1–500 unique server questions. Adjust your selection.');
+      if(requestedStudentSetup&&!studentToken())throw new Error("Please sign in again before starting an account quiz.");
       const validQuizTime = Math.max(1, parseInt(quizTime) || 60);
       await dataManager.setUserSetting('quizTime', validQuizTime);
       await dataManager.setUserSetting('practiceMode', practiceMode);
@@ -362,8 +365,9 @@ function SectionSetupPage() {
       const session = sessionStorage.getItem("vidyaneer.student.session") || localStorage.getItem("vidyaneer.student.session");
       const ids = selectedQuestions.map(q => q.questionId);
       const eligible = studentSetup && session && practiceMode && isServerQuiz && ids.length <= 500 && ids.every(id => typeof id === "string" && /^[a-zA-Z0-9_-]{1,128}$/.test(id)) && new Set(ids).size === ids.length;
-      await dataManager.setExamData('examState', {answers:{},review:{},current:0,fiftyFiftyUsed:{}});
-      await dataManager.setExamData('examMeta', {startedAt:Date.now(), ...(eligible ? {studentAttemptId:crypto.randomUUID(),studentVersion:0,studentSession:await crypto.subtle.digest("SHA-256",new TextEncoder().encode(session)).then(b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join(""))} : {})});
+      if(studentSetup&&practiceMode&&isServerQuiz&&!eligible)throw new Error("Account practice supports 1–500 uniquely identified server questions. Reduce your selection or refresh the question bank.");
+      if(!await dataManager.setExamData('examState', {answers:{},review:{},current:0,fiftyFiftyUsed:{}}))throw new Error("Could not initialize quiz state");
+      if(!await dataManager.setExamData('examMeta', {startedAt:Date.now(), ...(eligible ? {studentAttemptId:crypto.randomUUID(),studentVersion:0,studentSession:await crypto.subtle.digest("SHA-256",new TextEncoder().encode(session)).then(b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join(""))} : {})}))throw new Error("Could not initialize quiz metadata");
       navigate('/exam');
     } catch (error) {
       console.error('Could not start quiz:', error);
