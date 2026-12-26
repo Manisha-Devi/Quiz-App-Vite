@@ -1,3 +1,4 @@
+import dataManager from "../utils/dataManager";
 const base=(import.meta.env.VITE_API_BASE_URL||"").replace(/\/$/,"");
 const key="vidyaneer.student.session";
 export function studentToken(){return sessionStorage.getItem(key)||localStorage.getItem(key);}
@@ -17,10 +18,13 @@ export function createProgressSync(attemptId,questionIds,initialVersion=0,option
  return {save(answers,currentIndex,reviewFlags,fiftyFiftyFlags,hiddenOptions){
   const snapshot={attemptId,questionIds:[...questionIds],answers:[...answers],currentIndex,...(reviewFlags?{reviewFlags:[...reviewFlags]}:{}),...(hiddenOptions?{hiddenOptions:hiddenOptions.map(v=>Array.isArray(v)?[...v]:null)}:{}),...(fiftyFiftyFlags?{fiftyFiftyFlags:[...fiftyFiftyFlags]}:{}),...(optionOrders?{optionOrders:optionOrders.map(order=>[...order])}:{})};
   const job=queue.then(async()=>{
+   const fingerprint=await sessionFingerprint(owner);
+   const pendingKey='studentPending:'+fingerprint+':'+attemptId;
+   if(!await dataManager.setExamData(pendingKey,{...snapshot,version,updatedAt:Date.now()}))throw new Error('Could not persist pending progress');
    if(conflicted)throw new Error("Reload saved progress before syncing");
    try{
     const result=await studyRequest("practice-progress",{...snapshot,version},owner);
-    version=result.progress.version;return result.progress;
+    version=result.progress.version;await dataManager.deleteExamData(pendingKey);return result.progress;
    }catch(error){if(error.status===409)conflicted=true;throw error;}
   });
   queue=job.catch(()=>{});return job;
@@ -28,3 +32,5 @@ export function createProgressSync(attemptId,questionIds,initialVersion=0,option
 }
 
 export async function sessionFingerprint(value=studentToken()){if(!value)return null;return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value))),x=>x.toString(16).padStart(2,"0")).join("");}
+
+export async function readPendingPractice(attemptId){const fingerprint=await sessionFingerprint();if(!fingerprint)return null;return dataManager.getExamData('studentPending:'+fingerprint+':'+attemptId);}
