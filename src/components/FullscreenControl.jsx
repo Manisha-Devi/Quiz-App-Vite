@@ -1,6 +1,7 @@
-import React,{useCallback,useEffect,useState} from "react";
+import React,{useCallback,useEffect,useRef,useState} from "react";
 import {useLocation} from "react-router-dom";
 
+const AUTO_HIDE_MS=3000;
 const fullscreenElement=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
 
 export default function FullscreenControl(){
@@ -8,9 +9,27 @@ export default function FullscreenControl(){
  const [active,setActive]=useState(()=>!!fullscreenElement());
  const [error,setError]=useState("");
  const [busy,setBusy]=useState(false);
+ const [visible,setVisible]=useState(true);
+ const hideTimer=useRef(null);
+ const reveal=useCallback(()=>{
+  setVisible(true);
+  clearTimeout(hideTimer.current);
+  hideTimer.current=setTimeout(()=>setVisible(false),AUTO_HIDE_MS);
+ },[]);
+ useEffect(()=>{
+  const movement=e=>{if(e.pointerType==="mouse"||e.pointerType==="pen")reveal();};
+  window.addEventListener("pointerdown",reveal,{passive:true,capture:true});
+  window.addEventListener("pointermove",movement,{passive:true});
+  reveal();
+  return()=>{
+   clearTimeout(hideTimer.current);
+   window.removeEventListener("pointerdown",reveal,true);
+   window.removeEventListener("pointermove",movement);
+  };
+ },[reveal,pathname,search,active]);
  const toggle=useCallback(async()=>{
   if(busy)return;
-  setError("");setBusy(true);
+  reveal();setError("");setBusy(true);
   try{
    if(fullscreenElement()){
     const exit=document.exitFullscreen||document.webkitExitFullscreen;
@@ -24,7 +43,7 @@ export default function FullscreenControl(){
    }
   }catch(e){setError(e?.message==="Fullscreen is not supported by this browser."?e.message:"Could not change fullscreen. Your browser may restrict this feature.");}
   finally{setActive(!!fullscreenElement());setBusy(false);}
- },[busy]);
+ },[busy,reveal]);
  useEffect(()=>{
   const sync=()=>setActive(!!fullscreenElement());
   document.addEventListener("fullscreenchange",sync);
@@ -43,8 +62,8 @@ export default function FullscreenControl(){
   window.addEventListener("keydown",key);
   return()=>window.removeEventListener("keydown",key);
  },[toggle,pathname]);
- return <div className="vn-fullscreen-control">
-  <button type="button" className="vn-fullscreen-button" disabled={busy} onClick={toggle} aria-pressed={active} aria-label={active?"Exit fullscreen":"Enter fullscreen"} title={active?"Exit fullscreen (F)":"Enter fullscreen (F)"}>
+ return <div className={"vn-fullscreen-control"+(!visible&&!busy?" vn-fullscreen-hidden":"")}>
+  <button type="button" className="vn-fullscreen-button" disabled={busy} onFocus={reveal} onClick={toggle} aria-pressed={active} aria-label={active?"Exit fullscreen":"Enter fullscreen"} title={active?"Exit fullscreen (F)":"Enter fullscreen (F)"}>
    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={active?"M9 3v6H3m12-6v6h6M9 21v-6H3m12 6v-6h6":"M9 3H3v6m12-6h6v6M9 21H3v-6m12 6h6v-6"}/></svg>
   </button>
   {error&&<span className="vn-fullscreen-message" role="status" onClick={()=>setError("")}>{error}</span>}
