@@ -1,4 +1,4 @@
-name: V2 compatible dependency repair
+name: V2 remaining dependency repair
 on:
   push:
     branches: [v2-frontend]
@@ -18,11 +18,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Generate compatible lockfile repair
+      - name: Generate targeted lockfile repair
         run: |
           npm audit --json > audit-before.json || true
           npm audit --omit=dev --json > audit-prod-before.json || true
-          npm audit fix --package-lock-only --ignore-scripts --no-fund || true
+          npm pkg set 'dependencies.react-router-dom=7.18.8' 'dependencies.katex=0.19.2' 'overrides.react-katex.katex=$katex'
+          npm install --package-lock-only --ignore-scripts --no-fund
           npm audit --json > audit-after.json || true
           npm audit --omit=dev --json > audit-prod-after.json || true
           node --input-type=module -e '
@@ -46,6 +47,10 @@ jobs:
           name: dependency-repair-audits
           path: audit-*.json
       - run: npm ci
+      - name: Verify patched KaTeX rendering
+        run: |
+          node --input-type=module -e 'import katex from "katex";import assert from "node:assert/strict";const rendered=katex.renderToString("x^2+1",{trust:false,throwOnError:true});assert.ok(rendered.includes("katex"));'
+          npm ls katex react-router react-router-dom
       - run: npm run build
       - run: node --test tests/indexedDBMigration.test.mjs tests/studentRecovery.test.mjs
       - run: npm install --no-save --package-lock=false --legacy-peer-deps playwright@1.51.1
@@ -81,5 +86,5 @@ jobs:
           if git diff --cached --quiet; then echo "No dependency changes"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Apply tested compatible npm security fixes"
+          git commit -m "Apply tested remaining dependency security fixes"
           git push origin HEAD:refs/heads/v2-frontend
