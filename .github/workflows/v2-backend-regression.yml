@@ -16,4 +16,14 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - name: Record dependency security audit
+        run: |
+          npm audit --json > npm-audit-full.json || true
+          npm audit --omit=dev --json > npm-audit-production.json || true
+          node -e 'for (const file of ["npm-audit-full.json","npm-audit-production.json"]) {const a=require("./"+file);if(!a.metadata)throw new Error("Audit unavailable: "+file);console.log(file,JSON.stringify(a.metadata.vulnerabilities));for(const [name,v] of Object.entries(a.vulnerabilities||{}))if(["high","critical"].includes(v.severity))console.log(name,v.severity,JSON.stringify(v.fixAvailable));}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dependency-security-audit
+          path: npm-audit-*.json
       - run: npm test
