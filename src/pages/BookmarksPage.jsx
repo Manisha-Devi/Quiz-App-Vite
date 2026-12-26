@@ -40,19 +40,20 @@ export default function BookmarksPage(){
  const toggle=id=>setSelected(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);
  const startPractice=async()=>{
   if(starting)return;
-  const questions=items.filter(r=>selected.includes(r.questionId)&&r.question).map(r=>({...r.question,questionId:r.questionId}));
-  if(!questions.length||questions.length>500){setError("Select 1–500 available questions.");return;}
+  const questionIds=items.filter(r=>selected.includes(r.questionId)&&r.question).map(r=>r.questionId);
+  if(!questionIds.length||questionIds.length>500){setError("Select 1–500 available questions.");return;}
   if(!window.confirm("Start a new practice quiz? Current local quiz will be replaced."))return;
   setStarting(true);
   try{
    const fingerprint=await sessionFingerprint(token);
-   if(studentToken()!==token)throw new Error("Student session changed");
+   const recovered=await studyRequest("saved-practice",{source:"bookmarks",questionIds},token);
+   if(!fingerprint||studentToken()!==token)throw new Error("Student session changed");
+   const questions=recovered.questions;
+   if(!Array.isArray(questions)||questions.length!==questionIds.length)throw new Error("Incomplete question response");
    for(const [key,value] of [["practiceMode",true],["retryMode",false],["enableDrawing",false],["quizTime",questions.length]]){
-    await dataManager.setUserSetting(key,value);
+    if(!await dataManager.setUserSetting(key,value))throw new Error("Could not save practice settings");
    }
-   if(!await dataManager.setExamData("finalQuiz",questions))throw new Error("Could not save quiz");
-   await dataManager.setExamData("examState",{answers:{},review:{},current:0,fiftyFiftyUsed:{}});
-   await dataManager.setExamData("examMeta",{startedAt:Date.now(),studentAttemptId:crypto.randomUUID(),studentVersion:0,studentSession:fingerprint});
+   if(!await dataManager.setExamData("finalQuiz",questions)||!await dataManager.setFileImageMap(recovered.fileImageMap||{})||!await dataManager.setExamData("examState",{answers:{},review:{},current:0,fiftyFiftyUsed:{}})||!await dataManager.setExamData("examMeta",{startedAt:Date.now(),studentAttemptId:crypto.randomUUID(),studentVersion:0,studentSession:fingerprint}))throw new Error("Could not save practice quiz");
    navigate("/exam");
   }catch(e){window.alert(e.message);}finally{setStarting(false);}
  };
