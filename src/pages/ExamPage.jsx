@@ -982,7 +982,7 @@ function ExamPage() {
 
             <div className="exam-main-layout">
               <div className="exam-left">
-                {syncStatus&&<small role="status">{syncStatus}</small>}
+                {syncStatus&&<small role="status" style={{position:"absolute",width:1,height:1,padding:0,margin:-1,overflow:"hidden",clipPath:"inset(50%)",whiteSpace:"nowrap",border:0}}>{syncStatus}</small>}
                 <QuestionViewer
                   question={q}
                   bookmarkControl={<StudentBookmark questionId={q.questionId} iconOnly />}
