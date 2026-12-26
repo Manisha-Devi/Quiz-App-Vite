@@ -112,6 +112,12 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
     const data=await db.read(), id=req.student.id;
     res.json({history:Object.values(data.quizHistory[id]||{}),bookmarks:Object.values(data.bookmarks[id]||{}),activeExams:Object.values(data.activeExams[id]||{}),wrongQuestions:Object.values(data.wrongQuestions[id]||{})});
   });
+  router.get("/revision",async(req,res)=>{
+    const data=await db.read(),now=Date.now();
+    const records=Object.values(data.revision[req.student.id]||{});
+    const items=records.map(r=>({...r,status:r.completed?"completed":r.dueAt<=now?"due":"upcoming"})).sort((a,b)=>(a.dueAt??Infinity)-(b.dueAt??Infinity));
+    res.json({items,counts:{due:items.filter(r=>r.status==="due").length,upcoming:items.filter(r=>r.status==="upcoming").length,completed:items.filter(r=>r.completed).length}});
+  });
   router.get("/wrong-questions",async(req,res)=>{
     const data=await db.read();
     const records=Object.values(data.wrongQuestions[req.student.id]||{}).sort((a,b)=>b.lastWrongAt-a.lastWrongAt);
@@ -165,10 +171,19 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
             const questionId=progress.questionIds[i];
             const bank=data.wrongQuestions[id]??={};
             const previous=bank[questionId];
+            const revisions=data.revision[id]??={};
+            const revision=revisions[questionId];
+            const intervals=[1,3,7,15], day=86400000;
+            if(a!==null&&a!==q.answer){
+              revisions[questionId]={questionId,stage:0,dueAt:record.completedAt+day,completed:false,updatedAt:record.completedAt};
+            }else if(a===q.answer&&revision&&!revision.completed&&record.completedAt>=revision.dueAt){
+              const stage=revision.stage+1;
+              revisions[questionId]={...revision,stage,completed:stage>=intervals.length,dueAt:stage>=intervals.length?null:record.completedAt+intervals[stage]*day,updatedAt:record.completedAt};
+            }
             if(a===null)skipped++;
             else if(a===q.answer){
               correct++;
-              if(previous)bank[questionId]={...previous,correctCount:(previous.correctCount||0)+1,consecutiveCorrect:(previous.consecutiveCorrect||0)+1,lastPracticedAt:record.completedAt};
+              if(previous)bank[questionId]={...previous,correctCount:(previous.correctCount||0)+1,consecutiveCorrect:(previous.consecutiveCorrect||0)+1,lastPracticedAt:record.completedAt,mastered:revisions[questionId]?.completed===true};
             }else{
               wrong++;
               bank[questionId]={...previous,questionId,wrongCount:(previous?.wrongCount||0)+1,correctCount:previous?.correctCount||0,consecutiveCorrect:0,lastWrongAnswer:a,lastWrongAt:record.completedAt,lastPracticedAt:record.completedAt,mastered:false};
