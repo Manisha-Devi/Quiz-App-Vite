@@ -15,20 +15,34 @@ try{
  for(const [device,width,height] of [["mobile",360,800],["desktop",1280,900]])for(const dark of [false,true]){
   const context=await browser.newContext({viewport:{width,height},colorScheme:dark?"dark":"light"});
   const progressRequests=[];
+  let savedPractice=null,completedPractice=null;
   await context.route("**/api/**",async route=>{
    const url=new URL(route.request().url()),path=url.pathname;
    if(route.request().method()==="OPTIONS")return route.fulfill({status:204,headers});
    if(path==="/api/auth/practice-progress"){const p=route.request().postDataJSON();progressRequests.push(p);return route.fulfill({status:200,headers,contentType:"application/json",body:JSON.stringify({progress:{...p,version:p.version+1}})});}
    if(path==="/api/auth/practice-progress"){practiceSaves++;const body=route.request().postDataJSON();return route.fulfill({status:200,headers,contentType:"application/json",body:JSON.stringify({progress:{...body,version:body.version+1}})});}
+   if(path==="/api/auth/practice-progress"){
+    const body=route.request().postDataJSON();
+    savedPractice={...body,mode:"practice",version:body.version+1,updatedAt:Date.now()};
+    return route.fulfill({status:200,headers,contentType:"application/json",body:JSON.stringify({progress:savedPractice})});
+   }
+   if(path==="/api/auth/complete-practice"){
+    const body=route.request().postDataJSON();
+    assert.equal(body.attemptId,savedPractice.attemptId);
+    assert.equal(body.version,savedPractice.version);
+    completedPractice={...result,attemptId:body.attemptId,questionIds:savedPractice.questionIds,answers:savedPractice.answers,total:1,answered:1,completedAt:Date.now()};
+    savedPractice=null;
+    return route.fulfill({status:200,headers,contentType:"application/json",body:JSON.stringify({record:completedPractice})});
+   }
    const responses={
     "/api/auth/login":{token:"visual-smoke-token",user},"/api/question-bank/select":{questions:[question],fileImageMap:{}},
     "/api/auth/login":{user,token:"visual-smoke-token"},
     "/api/question-bank/select":{questions:[question],fileImageMap:{}},
     "/api/auth/login":{user,token:"visual-smoke-token"},"/api/auth/me":{user},"/api/auth/settings":{settings:settings(dark)},"/api/auth/devices":{devices:[]},
-    "/api/auth/study":study,"/api/auth/revision":{items:[{questionId:qid,stage:1,status:"due",calendarStatus:"today",dueAt:now-1000,question}],counts:{today:1,overdue:0,upcoming:0,completed:0}},
+    "/api/auth/study":{...study,history:[...study.history,...(completedPractice?[completedPractice]:[])],activeExams:[...study.activeExams,...(savedPractice?[savedPractice]:[])]},"/api/auth/revision":{items:[{questionId:qid,stage:1,status:"due",calendarStatus:"today",dueAt:now-1000,question}],counts:{today:1,overdue:0,upcoming:0,completed:0}},
     "/api/auth/bookmarks":{total:1,items:[{questionId:qid,question,savedAt:now}]},
     "/api/auth/wrong-questions":{total:1,items:[{questionId:qid,question,wrongCount:2,mastered:false,lastWrongAnswer:0}]},
-    "/api/question-bank":{files:[{filename:"Math",questionCount:50,levelCounts:{0:50,1:0,2:0},metadata:{title:"Mathematics",index:["Mathematics"],exams:["JKSSB JA"]}}]}
+    "/api/question-bank/select":{questions:[question],fileImageMap:{}},"/api/question-bank":{files:[{filename:"Math",questionCount:50,levelCounts:{0:50,1:0,2:0},metadata:{title:"Mathematics",index:["Mathematics"],exams:["JKSSB JA"]}}]}
    };
    return route.fulfill({status:responses[path]?200:404,headers,contentType:"application/json",body:JSON.stringify(responses[path]||{error:"Not mocked"})});
   });
@@ -44,7 +58,6 @@ try{
   assert.equal(await page.locator(".vn-student-home").count(),0,"Guest must use original home");
   await page.screenshot({path:"visual-smoke/"+device+"-"+(dark?"dark":"light")+"-guest.png",fullPage:true});
   // Submit the actual login form instead of injecting a session to check routing.
-  await page.getByRole("navigation",{name:"Student navigation"}).count();
   await page.goto("http://127.0.0.1:4173/login");
   await page.evaluate(()=>{localStorage.removeItem("vidyaneer.student.session");sessionStorage.removeItem("vidyaneer.student.session");});
   await page.getByLabel("Email",{exact:true}).fill("student@example.test");
@@ -59,6 +72,15 @@ try{
   await page.locator(".section-card").first().waitFor({state:"visible"});
   assert.ok(await page.locator(".config-practice input").isChecked(),"Student practice should default to enabled from account preferences");
   assert.equal(await page.getByRole("navigation",{name:"Student navigation"}).count(),0,"Quiz setup should not show hub bar");
+  await page.locator(".difficulty-level-0 button[title=Increase]").first().click();
+  await page.getByRole("button",{name:"Start Quiz",exact:true}).click();
+  await page.waitForURL("**/exam");
+  await page.getByLabel("Option B",{exact:true}).click();
+  await page.locator("button.submit").click();
+  await page.locator(".submit-modal-btn.confirm-btn").click();
+  await page.waitForURL("**/result");
+  assert.ok(completedPractice,"Logged-in practice must complete through cloud API");
+  assert.deepEqual(completedPractice.answers,[1]);
   // Use the actual login form and ensure the new account home opens.
   await page.goto("http://127.0.0.1:4173/login");
   await page.getByLabel("Email",{exact:true}).fill(user.email);
