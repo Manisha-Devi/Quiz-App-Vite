@@ -1001,9 +1001,9 @@ function ExamPage() {
             <div className="exam-main-layout">
               <div className="exam-left">
                 {syncStatus&&<small role="status">{syncStatus}</small>}
-                <StudentBookmark questionId={q.questionId} />
                 <QuestionViewer
                   question={q}
+                  bookmarkControl={<StudentBookmark questionId={q.questionId} iconOnly />}
                   currentIndex={current}
                   answer={answers[current]}
                   reviewMarked={review[current]}

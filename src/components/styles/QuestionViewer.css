@@ -881,3 +881,53 @@
   .question-box,.question-box .option,.question-box .header-actions > button,.question-box .section-nav-item-horizontal { transition:none; }
   .question-box .question-scroll { animation:none; scroll-behavior:auto; }
 }
+
+/* Account-only inline bookmark; guest layouts are unchanged when this control is absent. */
+.question-box .question-bookmark-control {
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  flex:0 0 auto;
+}
+.question-box .question-bookmark-icon {
+  box-sizing:border-box;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:36px;
+  height:36px;
+  margin:0;
+  padding:0;
+  border:1px solid transparent;
+  border-radius:8px;
+  background:#eeebfc;
+  color:#6554b5;
+  cursor:pointer;
+  flex-shrink:0;
+  touch-action:manipulation;
+}
+.question-box .question-bookmark-icon svg { width:22px; height:22px; flex:0 0 22px; }
+.question-box .question-bookmark-icon[aria-pressed="true"] { background:#dcd2ff; }
+.question-box .question-bookmark-icon:disabled { opacity:.65; cursor:wait; }
+.question-box .question-bookmark-icon:not(:disabled):hover { filter:brightness(.96); }
+.dark-mode .question-box .question-bookmark-icon { background:var(--q-soft); color:var(--q-purple); }
+.dark-mode .question-box .question-bookmark-icon[aria-pressed="true"] { background:#51417c; color:#e9ddff; }
+.question-box .question-bookmark-error {
+  position:absolute;
+  z-index:3;
+  top:calc(100% + 4px);
+  right:0;
+  width:170px;
+  padding:5px 8px;
+  border-radius:6px;
+  background:var(--q-bg);
+  color:var(--q-ink);
+  border:1px solid var(--q-border);
+  font-size:11px;
+  line-height:1.4;
+  font-weight:500;
+}
+@media(max-width:360px) {
+  .question-box .header-actions:has(.question-bookmark-control) { gap:4px; }
+  .question-box .header-actions:has(.question-bookmark-control) > button { padding-inline:6px; }
+}
