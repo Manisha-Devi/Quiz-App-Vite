@@ -36,9 +36,21 @@ try{
   await page.locator(".vn-exam-panel").waitFor({state:"visible"});
   assert.equal(await page.getByRole("navigation",{name:"Student navigation"}).count(),0,"Guest Quick Practice must have no student bar");
   assert.equal(await page.locator(".vn-bottom-layout").count(),0,"Guest Quick Practice must have no bottom clearance");
+  assert.equal(await page.locator(".vn-student-home").count(),0,"Guest must use original home");
   await page.screenshot({path:"visual-smoke/"+device+"-"+(dark?"dark":"light")+"-guest.png",fullPage:true});
+  // Sign-in restores the student-only experience.
+  await page.evaluate(()=>localStorage.setItem("vidyaneer.student.session","visual-smoke-token"));
+  await page.reload();
+  await page.locator(".vn-student-home").waitFor({state:"visible"});
+  await page.locator(".vn-home-subject summary").first().click();
+  await page.locator(".vn-home-topic input").first().check();
+  await page.getByRole("button",{name:"Continue to Quiz Setup"}).click();
+  await page.waitForURL("**/sections?mode=student");
+  await page.locator(".section-card").first().waitFor({state:"visible"});
+  assert.ok(await page.locator(".config-practice input").isChecked(),"Student practice should default to enabled from account preferences");
+  assert.equal(await page.getByRole("navigation",{name:"Student navigation"}).count(),0,"Quiz setup should not show hub bar");
   for(const [path,selector,expected] of [
-   ["/",".vn-exam-panel","Browse Subjects"],["/dashboard",".sd-tools","Detailed Analysis"],["/login",".vn-benefits","Secure Account"],["/signup",".vn-panel","Create Account"],["/profile",".vn-profile-identity","Sample Student"],["/history",".sd-history-card","Practice Quiz"],["/wrong-questions",".vn-wrong-card","Which number"],["/bookmarks",".vn-wrong-card","Which number"],["/revision",".sr-card","Numbers"],["/mock-test",".vn-patterns","JKSSB JA"],["/analytics",".pa-answer","Correct"],["/resume",".vn-resume-card","Mock Test"]
+   ["/",".vn-student-home","Start a New Practice Quiz"],["/dashboard",".sd-tools","Detailed Analysis"],["/login",".vn-benefits","Secure Account"],["/signup",".vn-panel","Create Account"],["/profile",".vn-profile-identity","Sample Student"],["/history",".sd-history-card","Practice Quiz"],["/wrong-questions",".vn-wrong-card","Which number"],["/bookmarks",".vn-wrong-card","Which number"],["/revision",".sr-card","Numbers"],["/mock-test",".vn-patterns","JKSSB JA"],["/analytics",".pa-answer","Correct"],["/resume",".vn-resume-card","Mock Test"]
   ]){
    await page.goto("http://127.0.0.1:4173"+path);
    await page.locator(selector).first().waitFor({state:"visible",timeout:15000});
