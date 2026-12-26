@@ -147,8 +147,9 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
     res.sendStatus(204);
   });
   router.post("/practice-progress",async(req,res)=>{
-    const {attemptId,questionIds,answers,currentIndex,version,optionOrders}=req.body||{};
+    const {attemptId,questionIds,answers,currentIndex,version,optionOrders,reviewFlags,fiftyFiftyFlags}=req.body||{};
     if(!validId(attemptId)||!Array.isArray(questionIds)||questionIds.length<1||questionIds.length>500||!questionIds.every(validId)||new Set(questionIds).size!==questionIds.length||!Array.isArray(answers)||answers.length!==questionIds.length||!answers.every(a=>a===null||(Number.isInteger(a)&&a>=0&&a<20))||!Number.isInteger(currentIndex)||currentIndex<0||currentIndex>=questionIds.length||!Number.isSafeInteger(version)||version<0) return fail(res,400,"Invalid practice progress.");
+    if([reviewFlags,fiftyFiftyFlags].some(flags=>flags!==undefined&&(!Array.isArray(flags)||flags.length!==questionIds.length||!flags.every(v=>typeof v==="boolean"))))return fail(res,400,"Invalid practice flags.");
     if(optionOrders!==undefined && (!Array.isArray(optionOrders)||optionOrders.length!==questionIds.length||!optionOrders.every((order,i)=>Array.isArray(order)&&order.length>=2&&order.length<=20&&new Set(order).size===order.length&&order.every(n=>Number.isInteger(n)&&n>=0&&n<order.length)&&(answers[i]===null||answers[i]<order.length))))return fail(res,400,"Invalid option order.");
     const result=await db.transact(data=>{
       const id=req.student.id, records=data.activeExams[id]??={};
@@ -157,7 +158,7 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
       if((previous?.version??0)!==version || (previous&&JSON.stringify(previous.questionIds)!==JSON.stringify(questionIds))) return null;
       if(previous&&JSON.stringify(previous.optionOrders??null)!==JSON.stringify(optionOrders??null))return null;
       if(!previous&&Object.keys(records).length>=50) return null;
-      return records[attemptId]={attemptId,questionIds,answers,optionOrders:optionOrders??null,canonicalAnswers:optionOrders?answers.map((a,i)=>a===null?null:optionOrders[i][a]):null,currentIndex,version:version+1,updatedAt:Date.now(),mode:"practice"};
+      return records[attemptId]={attemptId,questionIds,answers,optionOrders:optionOrders??null,canonicalAnswers:optionOrders?answers.map((a,i)=>a===null?null:optionOrders[i][a]):null,reviewFlags:reviewFlags??previous?.reviewFlags??null,fiftyFiftyFlags:fiftyFiftyFlags??previous?.fiftyFiftyFlags??null,currentIndex,version:version+1,updatedAt:Date.now(),mode:"practice"};
     });
     if(!result) return fail(res,409,"Progress conflict or limit reached.");
     res.json({progress:result});
