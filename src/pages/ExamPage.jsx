@@ -158,7 +158,7 @@ function ExamPage() {
         : { ...savedMeta, startedAt: Date.now() };
       await dataManager.setExamData('examMeta', restoredMeta);
       if (practiceMode && restoredMeta.studentAttemptId && studentToken() && restoredMeta.studentSession === await sessionFingerprint()) {
-        cloudSync.current=createProgressSync(restoredMeta.studentAttemptId,quizData.map(q=>q.questionId),restoredMeta.studentVersion||0);
+        cloudSync.current=createProgressSync(restoredMeta.studentAttemptId,quizData.map(q=>q.questionId),restoredMeta.studentVersion||0,quizData.map(q=>q.originalOptionIndices??q.options.map((_,i)=>i)));
       }
       setExamMeta(restoredMeta);
       setExamReady(true);
