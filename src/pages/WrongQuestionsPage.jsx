@@ -1,5 +1,5 @@
 import StudentIcon from "../components/StudentIcon";
-import {StudentHeader,StudentBottomNav} from "../components/StudentNavigation";
+import {StudentHeader} from "../components/StudentNavigation";
 import React,{useEffect,useState} from "react";
 import {Link,Navigate,useNavigate} from "react-router-dom";
 import {studentToken,studyRequest} from "../services/studentStudyApi";
@@ -71,5 +71,5 @@ export default function WrongQuestionsPage(){
  <p>Mastery: {mastered} / {total}</p><progress max={total||1} value={mastered}/>
  <button className="vn-primary" disabled={starting||!items.some(r=>selected.includes(r.questionId)&&r.question)} onClick={startPractice}>{starting?"Starting…":"Practice Selected ("+selected.length+")"}</button>
  </>}
- </section><StudentBottomNav/></main>;
+ </section></main>;
 }
