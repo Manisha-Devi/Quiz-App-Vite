@@ -1,0 +1,76 @@
+name: V2 compatible dependency repair
+on:
+  push:
+    branches: [v2-backend]
+    paths: ['.github/workflows/v2-dependency-repair.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    if: github.ref == 'refs/heads/v2-backend'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate compatible lockfile repair
+        run: |
+          npm audit --json > audit-before.json || true
+          npm audit --omit=dev --json > audit-prod-before.json || true
+          npm audit fix --package-lock-only --ignore-scripts --no-fund || true
+          npm audit --json > audit-after.json || true
+          npm audit --omit=dev --json > audit-prod-after.json || true
+          node --input-type=module -e '
+            import fs from "node:fs";
+            for(const suffix of ["","prod-"]){
+              const read=when=>JSON.parse(fs.readFileSync("audit-"+suffix+when+".json")).metadata?.vulnerabilities;
+              const before=read("before"),after=read("after");
+              if(!before||!after)throw Error("Audit unavailable");
+              console.log(suffix||"all",JSON.stringify(before),"->",JSON.stringify(after));
+              for(const k of ["critical","high","total"])if(after[k]>before[k])throw Error("Vulnerability count increased: "+k);
+            }
+            const old=JSON.parse(fs.readFileSync("audit-before.json")).metadata.vulnerabilities;
+            const next=JSON.parse(fs.readFileSync("audit-after.json")).metadata.vulnerabilities;
+            if(next.total>=old.total&&old.total>0)throw Error("No reduction in vulnerability count");
+          '
+          mkdir -p repair-candidate
+          cp package.json package-lock.json repair-candidate/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dependency-repair-audits
+          path: audit-*.json
+      - run: npm ci
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tested-dependency-repair
+          path: repair-candidate/
+          if-no-files-found: error
+  apply-tested:
+    needs: candidate
+    if: github.ref == 'refs/heads/v2-backend'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: tested-dependency-repair
+          path: repair-candidate
+      - name: Commit only tested package files to the original development branch
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cp repair-candidate/package.json repair-candidate/package-lock.json .
+          git add -- package.json package-lock.json
+          if git diff --cached --quiet; then echo "No dependency changes"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Apply tested compatible npm security fixes"
+          git push origin HEAD:refs/heads/v2-backend
