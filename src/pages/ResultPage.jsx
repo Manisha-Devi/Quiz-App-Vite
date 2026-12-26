@@ -1,3 +1,4 @@
+import StudentBookmark from "../components/StudentBookmark";
 
 import React, { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -523,7 +524,7 @@ function ResultPage() {
                   <span>Previous</span>
                 </button>
                 <div className="question-counter">
-                  <strong>{currentQuestionIndex + 1}</strong><span>of {filteredQuestions.length}</span>
+                  <strong>{currentQuestionIndex + 1}</strong><span>of {filteredQuestions.length}</span><StudentBookmark questionId={filteredQuestions[currentQuestionIndex]?.questionId} />
                 </div>
                 <button 
                   type="button"
