@@ -6,7 +6,7 @@ import {createStudentAuthRouter} from "../server/studentAuth.js";
 test("mock deadline, section locks, isolation and idempotent scoring",async()=>{
  let data=Object.fromEntries(["users","sessions","settings","quizHistory","questionProgress","bookmarks","wrongQuestions","revision","activeExams","dailyActivity","sync"].map(k=>[k,{}]));
  const db={read:async()=>structuredClone(data),transact:async fn=>{const draft=structuredClone(data);const result=await fn(draft);data=draft;return result;}};
- const lookupQuestions=async(ids,images=false)=>{const questions=ids.map(questionId=>({questionId,options:["A","B"],answer:0,question:"Test"}));return images?{questions,fileImageMap:{}}:questions;};
+ const lookupQuestions=async(ids,images=false)=>{const questions=ids.map(questionId=>({questionId,options:["A","B"],answer:0,question:"Test",subject:"Math",topic:"Numbers",level:0}));return images?{questions,fileImageMap:{}}:questions;};
  const app=express();app.use(express.json());app.use("/auth",createStudentAuthRouter(db,{lookupQuestions}));
  const server=app.listen(0,"127.0.0.1");await once(server,"listening");
  const base="http://127.0.0.1:"+server.address().port+"/auth/";
@@ -33,8 +33,10 @@ test("mock deadline, section locks, isolation and idempotent scoring",async()=>{
   data.activeExams[owner][attemptId].deadline=data.activeExams[owner][attemptId].startedAt+120000;
   const section=await (await request("mock-resume/"+attemptId,undefined,a.token)).json();assert.equal(section.progress.currentIndex,1);
   const finished=await request("mock-progress",{...snapshot,version:1,answers:[1,1],currentIndex:1,submit:true},a.token);assert.equal(finished.status,200);
-  const {record}=await finished.json();assert.deepEqual(record.answers,[0,1]);assert.equal(record.marks,.75);assert.equal(record.scorePercent,37.5);
+  const {record}=await finished.json();assert.deepEqual(record.answers,[0,1]);assert.equal(record.marks,.75);assert.equal(record.scorePercent,37.5);assert.deepEqual(record.breakdown,[{subject:"Math",topic:"Numbers",total:2,correct:1,wrong:1,skipped:0}]);assert.deepEqual(record.difficulty,[{level:"Easy",total:2,correct:1,wrong:1,skipped:0}]);
   assert.equal((await request("mock-progress",{...snapshot,version:1,submit:true},a.token)).status,200);
+  const practice=await request("weak-topic-practice",{topics:[{subject:"Math",topic:"Numbers"}],mode:"mock",days:7},a.token);assert.equal(practice.status,200);assert.equal((await practice.json()).questions.length,2);
+  assert.equal((await request("weak-topic-practice",{topics:[{subject:"Math",topic:"Numbers"}],mode:"mock",days:7},b.token)).status,404);
   const second=(await (await request("mock-start",config,a.token)).json()).progress;
   data.activeExams[owner][second.attemptId].startedAt=Date.now()-121000;
   data.activeExams[owner][second.attemptId].deadline=data.activeExams[owner][second.attemptId].startedAt+120000;
