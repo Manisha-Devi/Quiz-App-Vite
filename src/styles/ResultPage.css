@@ -2784,3 +2784,54 @@
 @media(prefers-reduced-motion:reduce) {
   .result-page .fullscreen-btn { transition:none; }
 }
+
+/* Same account bookmark icon as Exam Page, inside Result question header. */
+.result-page .question-card .question-bookmark-control {
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  flex:0 0 auto;
+}
+.result-page .question-card .question-bookmark-icon {
+  box-sizing:border-box;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:36px;
+  height:36px;
+  margin:0;
+  padding:0;
+  border:1px solid transparent;
+  border-radius:8px;
+  background:#eeebfc;
+  color:#6554b5;
+  cursor:pointer;
+  flex-shrink:0;
+  touch-action:manipulation;
+}
+.result-page .question-card .question-bookmark-icon svg { width:22px; height:22px; flex:0 0 22px; }
+.result-page .question-card .question-bookmark-icon[aria-pressed="true"] { background:#dcd2ff; }
+.result-page .question-card .question-bookmark-icon:disabled { opacity:.65; cursor:wait; }
+.result-page .question-card .question-bookmark-icon:not(:disabled):hover { filter:brightness(.96); }
+.result-page.dark-mode .question-card .question-bookmark-icon { background:var(--rq-purple-bg); color:var(--rq-purple); }
+.result-page.dark-mode .question-card .question-bookmark-icon[aria-pressed="true"] { background:#51417c; color:#e9ddff; }
+.result-page .question-card .question-bookmark-error {
+  position:absolute;
+  z-index:3;
+  top:calc(100% + 4px);
+  right:0;
+  width:170px;
+  padding:5px 8px;
+  border-radius:6px;
+  background:var(--rq-bg, #fff);
+  color:var(--rq-ink, #293744);
+  border:1px solid var(--rq-edge);
+  font-size:11px;
+  line-height:1.4;
+  font-weight:500;
+}
+
+.result-page .question-card .question-bookmark-icon:focus-visible { outline:2px solid #8b5cf6; outline-offset:2px; }
+@media(max-width:360px) {
+  .result-page .question-card .status-badges:has(.question-bookmark-control) { gap:4px; }
+}

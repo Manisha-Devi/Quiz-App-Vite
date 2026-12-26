@@ -531,7 +531,7 @@ function ResultPage() {
                   <span>Previous</span>
                 </button>
                 <div className="question-counter">
-                  <strong>{currentQuestionIndex + 1}</strong><span>of {filteredQuestions.length}</span><StudentBookmark questionId={filteredQuestions[currentQuestionIndex]?.questionId} />
+                  <strong>{currentQuestionIndex + 1}</strong><span>of {filteredQuestions.length}</span>
                 </div>
                 <button 
                   type="button"
@@ -563,6 +563,7 @@ function ResultPage() {
                     <QuestionCard
                       key={`${actualIndex}-${currentFilter}`}
                       question={currentQuestion}
+                      bookmarkControl={<StudentBookmark questionId={currentQuestion.questionId} iconOnly />}
                       index={actualIndex}
                       userAnswer={answers[actualIndex]}
                       reviewMarked={reviewMarks[actualIndex]}
