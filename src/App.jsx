@@ -10,6 +10,7 @@ import ServerDataPage from './pages/ServerDataPage';
 import dataManager from './utils/dataManager';
 import './App.css';
 import StudentAccount from './pages/StudentAccount';
+import BookmarksPage from './pages/BookmarksPage';
 import WrongQuestionsPage from './pages/WrongQuestionsPage';
 import ResumeQuizPage from './pages/ResumeQuizPage';
 
@@ -55,6 +56,7 @@ function App() {
       <div className="App">
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/bookmarks" element={<BookmarksPage />} />
           <Route path="/wrong-questions" element={<WrongQuestionsPage />} />
           <Route path="/resume" element={<ResumeQuizPage />} />
           {["/login","/signup","/forgot-password","/reset-password","/verify-email","/profile"].map(path => <Route key={path} path={path} element={<StudentAccount />} />)}
