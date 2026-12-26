@@ -1,7 +1,7 @@
 name: V2 frontend regression
 on:
   push:
-    branches: [v2-phase1-frontend]
+    branches: [v2-frontend]
   workflow_dispatch:
 permissions:
   contents: read
