@@ -1,4 +1,5 @@
 import StudentBookmark from "../components/StudentBookmark";
+import {studentToken,sessionFingerprint} from "../services/studentStudyApi";
 
 import React, { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -613,6 +614,9 @@ function ResultPage() {
                 alert('Original quiz is no longer available. Please create a new quiz.');
                 return;
               }
+              const previousMeta=await dataManager.getExamData('examMeta');
+              const owner=studentToken(),fingerprint=owner?await sessionFingerprint(owner):null;
+              const accountRetake=!!(previousMeta?.studentAttemptId&&fingerprint&&previousMeta.studentSession===fingerprint&&studentToken()===owner);
               const cleared = await Promise.all([
                 ...['examState', 'examMeta'].map(key => dataManager.deleteExamData(key)),
                 ...['examAnswers', 'reviewMarks', 'retryAnswers', 'retryCompleted',
@@ -622,6 +626,10 @@ function ResultPage() {
               if (await dataManager.getUserSetting('shuffleAnswerOptions', false)) {
                 const saved = await dataManager.setExamData('finalQuiz', shuffleAnswerOptions(quiz));
                 if (!saved) throw new Error('Could not save shuffled quiz.');
+              }
+              if(accountRetake){
+                if(studentToken()!==owner)throw new Error('Student session changed.');
+                if(!await dataManager.setExamData('examMeta',{startedAt:Date.now(),studentAttemptId:crypto.randomUUID(),studentVersion:0,studentSession:fingerprint}))throw new Error('Could not initialize account retake.');
               }
               navigate('/exam', { replace: true });
             } catch (error) {

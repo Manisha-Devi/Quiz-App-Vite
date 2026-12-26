@@ -12,7 +12,38 @@ export async function studyRequest(path,body,expectedToken=studentToken()){
  if(!isJson)throw new Error("Student service returned an invalid response. Check server deployment.");
  return response.json();
 }
-export const loadStudy=()=>studyRequest("study");
+// Recover completed submissions retained on this device for the current session.
+let studyLoad=null;
+export function loadStudy(){
+ const owner=studentToken();
+ if(studyLoad?.owner===owner)return studyLoad.promise;
+ const promise=(async()=>{
+  let pending=0,recoveryError="";
+  if(owner){
+   try{
+    const fingerprint=await sessionFingerprint(owner);
+    const {openDb}=await import("../utils/indexedDB");
+    const db=await openDb();
+    let keys;
+    try{keys=await new Promise((resolve,reject)=>{
+     const req=db.transaction("examData","readonly").objectStore("examData").getAllKeys();
+     req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+    });}finally{db.close();}
+    const prefix="studentSubmission:"+fingerprint+":";
+    for(const key of keys.filter(k=>typeof k==="string"&&k.startsWith(prefix))){
+     if(studentToken()!==owner)throw new Error("Student session changed");
+     try{await retryPracticeSubmission(key.slice(prefix.length),owner);}
+     catch(e){pending++;recoveryError=e.message;}
+    }
+   }catch(e){recoveryError=e.message;}
+  }
+  const data=await studyRequest("study",undefined,owner);
+  return {...data,pendingSubmissions:pending,submissionRecoveryError:recoveryError};
+ })();
+ studyLoad={owner,promise};
+ promise.finally(()=>{if(studyLoad?.promise===promise)studyLoad=null;}).catch(()=>{});
+ return promise;
+}
 export const saveBookmark=(questionId,saved)=>studyRequest("bookmarks",{questionId,saved});
 export const discardPractice=attemptId=>studyRequest("discard-practice",{attemptId});
 const snapshotFields=["attemptId","questionIds","answers","optionOrders","currentIndex","reviewFlags","fiftyFiftyFlags","hiddenOptions"];
@@ -59,9 +90,9 @@ export async function queuePracticeSubmission(attemptId,snapshot,owner=studentTo
  if(!fingerprint||studentToken()!==owner)throw new Error("Student session changed");
  if(!await dataManager.setExamData("studentSubmission:"+fingerprint+":"+attemptId,{...snapshot,attemptId}))throw new Error("Could not persist submission");
 }
-export async function retryPracticeSubmission(attemptId){
- const owner=studentToken(),fingerprint=await sessionFingerprint(owner);
- if(!fingerprint)throw new Error("Sign in first");
+export async function retryPracticeSubmission(attemptId,owner=studentToken()){
+ const fingerprint=await sessionFingerprint(owner);
+ if(!fingerprint||studentToken()!==owner)throw new Error("Student session changed");
  const key="studentSubmission:"+fingerprint+":"+attemptId;
  const snapshot=await dataManager.getExamData(key);
  if(!snapshot)return null;
@@ -69,7 +100,7 @@ export async function retryPracticeSubmission(attemptId){
  const existing=study.history.find(r=>r.attemptId===attemptId);
  if(existing){await dataManager.deleteExamData(key);await dataManager.deleteExamData("studentPending:"+fingerprint+":"+attemptId);return existing;}
  const remote=study.activeExams.find(r=>r.attemptId===attemptId);
- const pending=await readPendingPractice(attemptId);
+ const pending=await dataManager.getExamData("studentPending:"+fingerprint+":"+attemptId);
  const version=pending?.version??snapshot.version;
  const same=samePracticeSnapshot(remote,snapshot);
  let progress=remote;
