@@ -177,9 +177,14 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
         const questions=await lookupQuestions(progress.questionIds);
         if(questions.every((q,i)=>q&&q.options.length===progress.optionOrders[i].length&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.options.length)){
           let correct=0,wrong=0,skipped=0;
+          const breakdown=new Map();
           questions.forEach((q,i)=>{
             const a=progress.canonicalAnswers[i];
             const questionId=progress.questionIds[i];
+            const subject=String(q.subject||q.section||"Uncategorized"),topic=String(q.topic||"General");
+            const key=JSON.stringify([subject,topic]);
+            const stats=breakdown.get(key)||{subject,topic,total:0,correct:0,wrong:0,skipped:0};
+            stats.total++;stats[a===null?"skipped":a===q.answer?"correct":"wrong"]++;breakdown.set(key,stats);
             const bank=data.wrongQuestions[id]??={};
             const previous=bank[questionId];
             const revisions=data.revision[id]??={};
@@ -200,7 +205,7 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
               bank[questionId]={...previous,questionId,wrongCount:(previous?.wrongCount||0)+1,correctCount:previous?.correctCount||0,consecutiveCorrect:0,lastWrongAnswer:a,lastWrongAt:record.completedAt,lastPracticedAt:record.completedAt,mastered:false};
             }
           });
-          Object.assign(record,{correct,wrong,skipped,accuracy:correct+wrong?Math.round(correct/(correct+wrong)*10000)/100:0,scorePercent:Math.round(correct/questions.length*10000)/100,scoreVerified:true});
+          Object.assign(record,{breakdown:[...breakdown.values()],correct,wrong,skipped,accuracy:correct+wrong?Math.round(correct/(correct+wrong)*10000)/100:0,scorePercent:Math.round(correct/questions.length*10000)/100,scoreVerified:true});
         }
       }
       history[attemptId]=record;
