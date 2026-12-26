@@ -6,7 +6,7 @@ import QuestionViewer from '../components/QuestionViewer';
 import QuestionNavigator from '../components/QuestionNavigator';
 import DrawingOverlay from '../components/DrawingOverlay';
 import dataManager from '../utils/dataManager';
-import {createProgressSync,studentToken,sessionFingerprint} from '../services/studentStudyApi';
+import {createProgressSync,studentToken,sessionFingerprint,studyRequest} from '../services/studentStudyApi';
 import '../styles/ExamPage.css';
 import { storeData, getData, openDb } from '../utils/indexedDB';
 
@@ -82,6 +82,8 @@ function ExamPage() {
   const [examMeta, setExamMeta] = useState({});
   const [examReady, setExamReady] = useState(false);
   const cloudSync = useRef(null);
+  const submitting = useRef(false);
+  const pendingSyncTimer = useRef(null);
   const [,setSyncStatus]=useState('');
   const [questions, setQuestions] = useState([]);
   const [current, setCurrent] = useState(0);
@@ -429,7 +431,7 @@ function ExamPage() {
   }, [answers, review, current, fiftyFiftyUsed, examReady]);
 
   useEffect(()=>{
-    if(!examReady||!practiceMode||!cloudSync.current)return;
+    if(!examReady||!practiceMode||!cloudSync.current||submitting.current)return;
     const sync=cloudSync.current;
     const timer=setTimeout(()=>{
       setSyncStatus('Saving');
@@ -439,6 +441,7 @@ function ExamPage() {
         setSyncStatus('Saved');
       }).catch(()=>setSyncStatus('Not synced'));
     },700);
+    pendingSyncTimer.current=timer;
     return ()=>clearTimeout(timer);
   },[examReady,practiceMode,questions,answers,current]);
 
@@ -538,21 +541,34 @@ function ExamPage() {
     }
   }, [current, questions.length]);
 
+  const finalizeStudentPractice = async () => {
+    if(!cloudSync.current || !practiceMode)return;
+    const owner=studentToken();
+    if(!owner || examMeta.studentSession!==await sessionFingerprint(owner))throw new Error("Student session changed");
+    clearTimeout(pendingSyncTimer.current);
+    const progress=await cloudSync.current.save(questions.map((_,i)=>Number.isInteger(answers[i])?answers[i]:null),current);
+    await studyRequest("complete-practice",{attemptId:progress.attemptId,version:progress.version},owner);
+  };
+
   const handleSubmit = useCallback(async (auto = false) => {
     if (!auto) {
       setShowSubmitModal(true);
       return;
     }
 
+    if(submitting.current)return;
+    submitting.current=true;
     try {
       await dataManager.setExamResults('examAnswers', answers);
       await dataManager.setExamResults('reviewMarks', review);
+      try { await finalizeStudentPractice(); }
+      catch { window.alert("Local result saved. Cloud history could not be confirmed."); }
       navigate('/result');
     } catch (error) {
       console.error('Error saving exam results:', error);
       navigate('/result');
     }
-  }, [answers, review, navigate]);
+  }, [answers, review, navigate, questions, current, practiceMode, examMeta]);
 
   const handleClear = useCallback(() => {
     setAnswers(a => { const c = { ...a }; delete c[current]; return c; });
@@ -738,12 +754,14 @@ function ExamPage() {
     try {
       await dataManager.setExamResults('examAnswers', answers);
       await dataManager.setExamResults('reviewMarks', review);
+      try { await finalizeStudentPractice(); }
+      catch { window.alert("Local result saved. Cloud history could not be confirmed."); }
       navigate('/result');
     } catch (error) {
       console.error('Error saving exam results:', error);
       navigate('/result');
     }
-  }, [answers, review, navigate]);
+  }, [answers, review, navigate, questions, current, practiceMode, examMeta]);
 
   const cancelSubmit = useCallback(() => {
     setShowSubmitModal(false);
