@@ -118,8 +118,15 @@ try{
     assert.equal(await nav.locator("[aria-current]").getAttribute("href"),tab);
     const checkBottom=()=>page.evaluate(()=>{const r=document.querySelector(".vn-global-bottom-nav").getBoundingClientRect();return Math.abs(r.bottom-window.innerHeight)<=1&&r.left>=-1&&r.right<=window.innerWidth+1;});
     assert.ok(await checkBottom(),path+" bar not anchored");
-    await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"}));
-    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    // Wait for the async account library and any font/layout changes before checking the bottom.
+    await page.evaluate(()=>document.fonts.ready);
+    if(path==="/")await page.locator(".vn-home-folder-button").first().waitFor({state:"visible"});
+    await page.waitForFunction(()=>{
+      const root=document.scrollingElement;
+      window.scrollTo({top:root.scrollHeight,behavior:"instant"});
+      const bar=document.querySelector(".vn-global-bottom-nav"),main=document.querySelector(".App > main");
+      return root.scrollHeight-root.scrollTop-root.clientHeight<=2&&(!main||main.getBoundingClientRect().bottom<=bar.getBoundingClientRect().top+1);
+    },null,{timeout:10000});
     assert.ok(await checkBottom(),path+" bar moved on scroll");
     assert.ok(await page.evaluate(()=>{const bar=document.querySelector(".vn-global-bottom-nav").getBoundingClientRect();const main=document.querySelector(".App > main");return !main||main.getBoundingClientRect().bottom<=bar.top+1;}),path+" last content overlaps bar");
     await page.evaluate(()=>window.scrollTo(0,0));
