@@ -351,7 +351,7 @@ function SectionSetupPage() {
 
       const ids=selectedQuestions.map(q=>q.questionId);
       if(studentSetup&&studentToken()!==setupOwner)throw new Error('Student session changed.');
-      if(studentSetup&&practiceMode&&isServerQuiz&&(ids.length>500||!ids.every(id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{1,128}$/.test(id))||new Set(ids).size!==ids.length))throw new Error('Account practice needs 1–500 unique server questions. Adjust your selection.');
+      if(studentSetup&&isServerQuiz&&(ids.length>500||!ids.every(id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{1,128}$/.test(id))||new Set(ids).size!==ids.length))throw new Error('Account practice needs 1–500 unique server questions. Adjust your selection.');
       if(requestedStudentSetup&&!studentToken())throw new Error("Please sign in again before starting an account quiz.");
       const validQuizTime = Math.max(1, parseInt(quizTime) || 60);
       await dataManager.setUserSetting('quizTime', validQuizTime);
@@ -363,8 +363,8 @@ function SectionSetupPage() {
       const saved = await dataManager.setExamData('finalQuiz', shuffleOptions ? shuffleAnswerOptions(selectedQuestions) : selectedQuestions);
       if (!saved) throw new Error('Could not save the selected quiz in this browser.');
       const session = studentSetup?setupOwner:null;
-      const eligible = studentSetup && session && studentToken()===session && practiceMode && isServerQuiz && ids.length <= 500 && ids.every(id => typeof id === "string" && /^[a-zA-Z0-9_-]{1,128}$/.test(id)) && new Set(ids).size === ids.length;
-      if(studentSetup&&practiceMode&&isServerQuiz&&!eligible)throw new Error("Account practice supports 1–500 uniquely identified server questions. Reduce your selection or refresh the question bank.");
+      const eligible = studentSetup && session && studentToken()===session && isServerQuiz && ids.length <= 500 && ids.every(id => typeof id === "string" && /^[a-zA-Z0-9_-]{1,128}$/.test(id)) && new Set(ids).size === ids.length;
+      if(studentSetup&&isServerQuiz&&!eligible)throw new Error("Account practice supports 1–500 uniquely identified server questions. Reduce your selection or refresh the question bank.");
       if(!await dataManager.setExamData('examState', {answers:{},review:{},current:0,fiftyFiftyUsed:{}}))throw new Error("Could not initialize quiz state");
       if(!await dataManager.setExamData('examMeta', {startedAt:Date.now(), ...(eligible ? {studentAttemptId:crypto.randomUUID(),studentVersion:0,studentSession:await crypto.subtle.digest("SHA-256",new TextEncoder().encode(session)).then(b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join(""))} : {})}))throw new Error("Could not initialize quiz metadata");
       navigate('/exam');
@@ -474,7 +474,7 @@ function SectionSetupPage() {
           </button>
         </div>
       </header>
-      {studentSetup&&<div className="vn-account-setup-note" role="status"><strong>Student Practice</strong><span>{practiceMode?"Practice Mode: progress can sync to your account.":"Timed local quiz: history will not sync. Use Mock Test for account-based timed exams."}</span></div>}
+      {studentSetup&&<div className="vn-account-setup-note" role="status"><strong>Student Practice</strong><span>{practiceMode?"Practice Mode: progress can sync to your account.":"Timed practice: completed results sync to your account. Use Mock Test for server-timed exams."}</span></div>}
 
       <div className="section-content">
         {/* Sections Grid */}

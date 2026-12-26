@@ -160,7 +160,7 @@ function ExamPage() {
         ? { ...savedMeta, startedAt }
         : { ...savedMeta, startedAt: Date.now() };
       await dataManager.setExamData('examMeta', restoredMeta);
-      if (practiceMode && restoredMeta.studentAttemptId && studentToken() && restoredMeta.studentSession === await sessionFingerprint()) {
+      if (restoredMeta.studentAttemptId && studentToken() && restoredMeta.studentSession === await sessionFingerprint()) {
         cloudSync.current=createProgressSync(restoredMeta.studentAttemptId,quizData.map(q=>q.questionId),restoredMeta.studentVersion||0,quizData.map(q=>q.originalOptionIndices??q.options.map((_,i)=>i)));
       }
       mockVersion.current=restoredMeta.mock?.serverVersion||0;
@@ -477,11 +477,7 @@ function ExamPage() {
           const newCount = prev + 1;
 
           if (newCount >= 3) {
-            // Force submit after 3 warnings
-            // Save current answers and review marks
-            dataManager.setExamResults('examAnswers', answers);
-            dataManager.setExamResults('reviewMarks', review);
-            navigate('/result');
+            // The submission effect below uses the normal account submission flow.
           } else {
             // Show warning popup
             setShowTabLeaveWarning(true);
@@ -601,14 +597,15 @@ function ExamPage() {
 
   const finalizeStudentPractice = async () => {
     if(examMeta.mock){const result=await syncMock(true);if(!result?.record)throw new Error("Mock submission not confirmed");return;}
-    if(!cloudSync.current || !practiceMode)return;
+    if(!examMeta.studentAttemptId)return;
+     if(!cloudSync.current)throw new Error("Student session changed");
     const owner=studentToken();
     if(!owner || examMeta.studentSession!==await sessionFingerprint(owner))throw new Error("Student session changed");
     clearTimeout(pendingSyncTimer.current);
     const snapshot={questionIds:questions.map(q=>q.questionId),answers:questions.map((_,i)=>Number.isInteger(answers[i])?answers[i]:null),currentIndex:current,optionOrders:questions.map(q=>q.originalOptionIndices??q.options.map((_,i)=>i)),reviewFlags:questions.map((_,i)=>!!review[i]),fiftyFiftyFlags:questions.map((_,i)=>!!fiftyFiftyUsed[i]),hiddenOptions:questions.map((_,i)=>Array.isArray(fiftyFiftyUsed[i])?fiftyFiftyUsed[i]:null),version:(await dataManager.getExamData("examMeta"))?.studentVersion||0};
     await queuePracticeSubmission(examMeta.studentAttemptId,snapshot,owner);
-    const progress=await cloudSync.current.save(snapshot.answers,current,snapshot.reviewFlags,snapshot.fiftyFiftyFlags,snapshot.hiddenOptions);
-    await retryPracticeSubmission(progress.attemptId);
+    if(practiceMode)await cloudSync.current.save(snapshot.answers,current,snapshot.reviewFlags,snapshot.fiftyFiftyFlags,snapshot.hiddenOptions);
+     await retryPracticeSubmission(examMeta.studentAttemptId,owner);
   };
 
   const handleSubmit = useCallback(async (auto = false) => {
@@ -632,6 +629,7 @@ function ExamPage() {
   }, [answers, review, navigate, questions, current, practiceMode, examMeta,fiftyFiftyUsed]);
 
   useEffect(()=>{if(examReady&&examMeta.mock&&timeLeft===0&&!submitting.current)handleSubmit(true);},[examReady,examMeta.mock,timeLeft,handleSubmit]);
+  useEffect(()=>{if(examReady&&!practiceMode&&!examMeta.mock&&tabLeaveWarnings>=3&&!submitting.current)handleSubmit(true);},[examReady,practiceMode,examMeta.mock,tabLeaveWarnings,handleSubmit]);
 
   const handleClear = useCallback(() => {
     if(examMeta.mock&&(submitting.current||!mockQuestionAllowed()||Date.now()>=examMeta.startedAt+examMeta.mock.duration*60000))return;
