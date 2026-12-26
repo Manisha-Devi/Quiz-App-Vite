@@ -326,6 +326,21 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
     if(!result)return fail(res,409,"Save latest progress before submitting.");
     res.json({record:result});
   });
+  router.post("/weak-topic-practice",async(req,res)=>{
+    const {topics,mode,days}=req.body||{};
+    if(!Array.isArray(topics)||topics.length<1||topics.length>20||!topics.every(t=>t&&typeof t.subject==="string"&&typeof t.topic==="string"&&t.subject.length<=300&&t.topic.length<=300)||!["all","practice","mock"].includes(mode)||![0,7,30].includes(days))return fail(res,400,"Invalid topic selection.");
+    if(!lookupQuestions)return fail(res,503,"Question bank unavailable.");
+    const data=await db.read(),cutoff=days?Date.now()-days*86400000:0;
+    const history=Object.values(data.quizHistory[req.student.id]||{}).filter(r=>r.scoreVerified&&r.completedAt>=cutoff&&(mode==="all"||r.mode===mode)).sort((a,b)=>b.completedAt-a.completedAt);
+    const ids=[...new Set(history.flatMap(r=>r.questionIds||[]))].slice(0,3000);
+    const questions=await lookupQuestions(ids);
+    const wanted=new Set(topics.map(t=>JSON.stringify([t.subject,t.topic])));
+    const matched=questions.filter(q=>q&&wanted.has(JSON.stringify([String(q.subject||q.section||"Uncategorized"),String(q.topic||"General")]))).slice(0,100);
+    if(!matched.length)return fail(res,404,"No available questions for selected topics.");
+    const recovered=await lookupQuestions(matched.map(q=>q.questionId),true);
+    if(!recovered.questions.every(q=>q&&Array.isArray(q.options)&&q.options.length>=2))return fail(res,409,"Question bank changed. Try again.");
+    res.json(recovered);
+  });
   router.get("/history/:attemptId",async(req,res)=>{
     const attemptId=req.params.attemptId;
     if(!validId(attemptId))return fail(res,400,"Invalid attempt.");
