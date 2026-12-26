@@ -11,11 +11,11 @@ export async function studyRequest(path,body,expectedToken=studentToken()){
 export const loadStudy=()=>studyRequest("study");
 export const saveBookmark=(questionId,saved)=>studyRequest("bookmarks",{questionId,saved});
 export const discardPractice=attemptId=>studyRequest("discard-practice",{attemptId});
-export function createProgressSync(attemptId,questionIds,initialVersion=0){
+export function createProgressSync(attemptId,questionIds,initialVersion=0,optionOrders){
  const owner=studentToken();
  let version=initialVersion,queue=Promise.resolve(),conflicted=false;
  return {save(answers,currentIndex){
-  const snapshot={attemptId,questionIds:[...questionIds],answers:[...answers],currentIndex};
+  const snapshot={attemptId,questionIds:[...questionIds],answers:[...answers],currentIndex,...(optionOrders?{optionOrders:optionOrders.map(order=>[...order])}:{})};
   const job=queue.then(async()=>{
    if(conflicted)throw new Error("Reload saved progress before syncing");
    try{
