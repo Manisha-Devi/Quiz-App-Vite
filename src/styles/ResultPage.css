@@ -2724,3 +2724,38 @@
 @media(prefers-reduced-motion:reduce) {
   .result-page .performance-dashboard-wrapper,.result-page .analytics-chevron svg { transition:none; }
 }
+
+
+/* Approved Option 4 — Connected Home / Retake Quiz actions. */
+.result-page .action-buttons {
+  --action-home:#f0edf7; --action-retake:#ede9fe; --action-ink:#5144bb; --action-edge:#d8cdf5;
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch;
+  box-sizing:border-box; width:100%; max-width:1200px; min-width:0;
+  gap:0; padding:0; margin:12px auto 0; border:1px solid var(--action-edge);
+  border-radius:11px; overflow:hidden;
+}
+.result-page.dark-mode .action-buttons {
+  --action-home:#30303a; --action-retake:#44335e; --action-ink:#c4b5fd; --action-edge:#655481;
+}
+.result-page .action-buttons .btn-primary,
+.result-page .action-buttons .btn-secondary {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  box-sizing:border-box; min-width:0; width:100%; min-height:48px;
+  margin:0; padding:12px 8px; border:0; border-radius:0;
+  color:var(--action-ink); font:inherit; font-size:14px; font-weight:600; line-height:1.3;
+  text-shadow:none; box-shadow:none; transform:none;
+  transition:filter .15s ease;
+}
+.result-page .action-buttons .btn-secondary { background:var(--action-home); border-right:1px solid var(--action-edge); }
+.result-page .action-buttons .btn-primary { background:var(--action-retake); }
+.result-page .action-buttons button::before { content:none; }
+.result-page .action-buttons button svg { display:block; width:20px; height:20px; flex:0 0 20px; }
+.result-page .action-buttons button:hover { filter:brightness(.96); box-shadow:none; }
+.result-page .action-buttons button:active { filter:brightness(.9); }
+.result-page .action-buttons button:focus-visible { outline:2px solid var(--action-ink); outline-offset:-3px; }
+@media(max-width:360px) {
+  .result-page .action-buttons button { font-size:13px; gap:6px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .result-page .action-buttons button { transition:none; }
+}

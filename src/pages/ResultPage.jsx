@@ -594,10 +594,11 @@ function ResultPage() {
 
         {/* Action Buttons */}
         <div className="action-buttons">
-          <button className="btn-secondary" onClick={() => navigate('/')}>
-            🏠 Home
+          <button type="button" className="btn-secondary" onClick={() => navigate('/')}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1Z"/></svg>
+            <span>Home</span>
           </button>
-          <button className="btn-primary" onClick={async () => {
+          <button type="button" className="btn-primary" onClick={async () => {
             try {
               const quiz = await dataManager.getExamData('finalQuiz');
               if (!Array.isArray(quiz) || quiz.length === 0) {
@@ -620,7 +621,8 @@ function ResultPage() {
               alert('Could not restart quiz. Please try again.');
             }
           }}>
-            🔄 Retake Quiz
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 8a7 7 0 0 1 12-2l2 6M18 16a7 7 0 0 1-12 2l-2-6"/></svg>
+            <span>Retake Quiz</span>
           </button>
         </div>
       </div>
