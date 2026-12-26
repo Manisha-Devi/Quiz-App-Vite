@@ -10,6 +10,7 @@ import '../styles/ResultPage.css';
 
 function ResultPage() {
   const [mock,setMock]=useState(null);
+  const [mockCloud,setMockCloud]=useState(null);
   const [questions, setQuestions] = useState([]);
   const [answers, setAnswers] = useState({});
   const [reviewMarks, setReviewMarks] = useState({});
@@ -161,7 +162,9 @@ function ResultPage() {
         // Process questions and replace image references with actual image data
         const processedQuestions = await processQuestionsWithImages(questions || [], fileImageMap || {});
 
-        setMock((await dataManager.getExamData('examMeta'))?.mock||null);
+        const config=(await dataManager.getExamData('examMeta'))?.mock||null;
+        setMock(config);
+        if(config) setMockCloud(await dataManager.getExamResults('mockCloud:'+config.attemptId));
         setQuestions(processedQuestions);
         setAnswers(answers || {});
         setReviewMarks(reviewMarks || {});
@@ -388,7 +391,7 @@ function ResultPage() {
             </div>
           </div>
 
-          {mock&&<div style={{padding:14,textAlign:"center"}}><strong>Mock Test Marks: {Number((stats.correct*mock.marks-stats.incorrect*mock.penalty).toFixed(2))} / {stats.total*mock.marks}</strong><p>Correct +{mock.marks} · Incorrect −{mock.penalty} · Skipped 0</p><small>Local result · cloud history not yet supported</small></div>}
+          {mock&&<div style={{padding:14,textAlign:"center"}}><strong>Mock Test Marks: {Number((stats.correct*mock.marks-stats.incorrect*mock.penalty).toFixed(2))} / {stats.total*mock.marks}</strong><p>Correct +{mock.marks} · Incorrect −{mock.penalty} · Skipped 0</p><p>{mockCloud?'Cloud marks: '+mockCloud.marks+' / '+mockCloud.maxMarks:'Cloud submission not confirmed. Local marks may differ from the server result.'}</p></div>}
           {/* Performance Statistics */}
           <div className="performance-stats">
             <div className="stat-item correct-stat">
