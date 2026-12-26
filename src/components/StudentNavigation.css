@@ -1,0 +1,72 @@
+/* One viewport-anchored bar for every student hub page, including Home. */
+.App.vn-bottom-layout{
+ --vn-nav-height:64px;
+ --vn-nav-safe:env(safe-area-inset-bottom,0px);
+ --vn-nav-surface:#fff;
+ --vn-nav-edge:#e0e3eb;
+ --vn-nav-muted:#64748b;
+ --vn-nav-active:#6355ca;
+ --vn-nav-active-bg:#ede9fe;
+ box-sizing:border-box;
+ min-height:100dvh;
+ padding-bottom:calc(var(--vn-nav-height) + var(--vn-nav-safe) + 12px);
+}
+.App.vn-bottom-layout:has(> .sd-dark,> .vn-dark,> .server-data-page.dark-mode){
+ --vn-nav-surface:#25252c;
+ --vn-nav-edge:#484851;
+ --vn-nav-muted:#aab1bf;
+ --vn-nav-active:#c4b5fd;
+ --vn-nav-active-bg:#44335e;
+}
+.App.vn-bottom-layout > :is(.sd,.vn-account,.server-data-page){
+ min-height:calc(100dvh - var(--vn-nav-height) - var(--vn-nav-safe) - 12px);
+ box-sizing:border-box;
+}
+.App.vn-bottom-layout > .sd-dashboard > .sd-body{padding-bottom:20px;}
+.App.vn-bottom-layout > .vn-global-bottom-nav{
+ position:fixed;
+ inset:auto auto 0 50%;
+ transform:translateX(-50%);
+ width:min(100%,850px);
+ height:calc(var(--vn-nav-height) + var(--vn-nav-safe));
+ padding:5px 8px calc(5px + var(--vn-nav-safe));
+ margin:0;
+ box-sizing:border-box;
+ z-index:1200;
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ align-items:stretch;
+ gap:4px;
+ border:1px solid var(--vn-nav-edge);
+ border-bottom:0;
+ border-radius:12px 12px 0 0;
+ background:var(--vn-nav-surface);
+ box-shadow:0 -4px 20px #00000012;
+ text-align:center;
+ font:500 11px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+.App.vn-bottom-layout > .vn-global-bottom-nav a{
+ display:flex;
+ min-width:0;
+ min-height:48px;
+ align-items:center;
+ justify-content:center;
+ flex-direction:column;
+ gap:4px;
+ padding:3px 1px;
+ box-sizing:border-box;
+ color:var(--vn-nav-muted);
+ text-decoration:none;
+ border-radius:9px;
+ font:inherit;
+ white-space:nowrap;
+ -webkit-tap-highlight-color:transparent;
+}
+.App.vn-bottom-layout > .vn-global-bottom-nav a[aria-current]{
+ color:var(--vn-nav-active);
+ background:var(--vn-nav-active-bg);
+ font-weight:650;
+}
+.App.vn-bottom-layout > .vn-global-bottom-nav svg{flex-shrink:0;display:block;width:23px;height:23px;}
+.App.vn-bottom-layout > .vn-global-bottom-nav a:focus-visible{outline:2px solid var(--vn-nav-active);outline-offset:-2px;}
+@media(max-width:360px){.App.vn-bottom-layout > .vn-global-bottom-nav{padding-inline:4px;gap:2px}.App.vn-bottom-layout > .vn-global-bottom-nav a{font-size:10px}}
