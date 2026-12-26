@@ -106,6 +106,42 @@ export function createStudentAuthRouter(db, { sendMail } = {}) {
     req.student={id:s.userId,sessionKey:key,user:publicUser(data.users[s.userId])};
     next();
   });
+  // Student-owned records; never accept a user ID from the client.
+  const validId = id => typeof id==="string" && /^[a-zA-Z0-9_-]{1,128}$/.test(id) && !["__proto__","constructor","prototype"].includes(id);
+  router.get("/study",async(req,res)=>{
+    const data=await db.read(), id=req.student.id;
+    res.json({history:Object.values(data.quizHistory[id]||{}),bookmarks:Object.values(data.bookmarks[id]||{}),activeExams:Object.values(data.activeExams[id]||{})});
+  });
+  router.post("/bookmarks",async(req,res)=>{
+    const {questionId,saved}=req.body||{};
+    if(!validId(questionId)||typeof saved!=="boolean") return fail(res,400,"Invalid bookmark.");
+    await db.transact(data=>{
+      const records=data.bookmarks[req.student.id]??={};
+      if(saved) records[questionId]={questionId,savedAt:Date.now()};
+      else delete records[questionId];
+    });
+    res.sendStatus(204);
+  });
+  router.post("/practice-progress",async(req,res)=>{
+    const {attemptId,questionIds,answers,currentIndex,version}=req.body||{};
+    if(!validId(attemptId)||!Array.isArray(questionIds)||questionIds.length<1||questionIds.length>500||!questionIds.every(validId)||new Set(questionIds).size!==questionIds.length||!Array.isArray(answers)||answers.length!==questionIds.length||!answers.every(a=>a===null||(Number.isInteger(a)&&a>=0&&a<20))||!Number.isInteger(currentIndex)||currentIndex<0||currentIndex>=questionIds.length||!Number.isSafeInteger(version)||version<0) return fail(res,400,"Invalid practice progress.");
+    const result=await db.transact(data=>{
+      const id=req.student.id, records=data.activeExams[id]??={};
+      if(data.quizHistory[id]?.[attemptId]) return null;
+      const previous=records[attemptId];
+      if((previous?.version??0)!==version || (previous&&JSON.stringify(previous.questionIds)!==JSON.stringify(questionIds))) return null;
+      if(!previous&&Object.keys(records).length>=50) return null;
+      return records[attemptId]={attemptId,questionIds,answers,currentIndex,version:version+1,updatedAt:Date.now(),mode:"practice"};
+    });
+    if(!result) return fail(res,409,"Progress conflict or limit reached.");
+    res.json({progress:result});
+  });
+  router.post("/discard-practice",async(req,res)=>{
+    const id=req.body?.attemptId;
+    if(!validId(id)) return fail(res,400,"Invalid attempt.");
+    await db.transact(data=>{if(data.activeExams[req.student.id]) delete data.activeExams[req.student.id][id];});
+    res.sendStatus(204);
+  });
   router.get("/me",(req,res)=>res.json({user:req.student.user}));
   router.post("/profile",async(req,res)=>{
     const name=req.body?.name;
