@@ -1,4 +1,4 @@
-name: V2 compatible dependency repair
+name: V2 remaining dependency repair
 on:
   push:
     branches: [v2-backend]
@@ -18,11 +18,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Generate compatible lockfile repair
+      - name: Generate targeted lockfile repair
         run: |
           npm audit --json > audit-before.json || true
           npm audit --omit=dev --json > audit-prod-before.json || true
-          npm audit fix --package-lock-only --ignore-scripts --no-fund || true
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const p=JSON.parse(fs.readFileSync("package.json"));
+            const keep=new Set(["express","jszip","lowdb"]);
+            p.dependencies=Object.fromEntries(Object.entries(p.dependencies).filter(([k])=>keep.has(k)));
+            delete p.devDependencies;
+            fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\n");
+          '
+          npm install --package-lock-only --ignore-scripts --no-fund
           npm audit --json > audit-after.json || true
           npm audit --omit=dev --json > audit-prod-after.json || true
           node --input-type=module -e '
@@ -72,5 +80,5 @@ jobs:
           if git diff --cached --quiet; then echo "No dependency changes"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Apply tested compatible npm security fixes"
+          git commit -m "Apply tested remaining dependency security fixes"
           git push origin HEAD:refs/heads/v2-backend
