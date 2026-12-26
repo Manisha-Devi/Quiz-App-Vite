@@ -108,6 +108,8 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
   });
   // Student-owned records; never accept a user ID from the client.
   const validId = id => typeof id==="string" && /^[a-zA-Z0-9_-]{1,128}$/.test(id) && id!=="prototype" && !Object.hasOwn(Object.prototype,id);
+  // Bank IDs contain two SHA-256 hex digests plus an occurrence suffix. Keep attempt IDs separately bounded.
+  const validQuestionId = id => typeof id==="string" && /^[a-zA-Z0-9_-]{1,192}$/.test(id) && id!=="prototype" && !Object.hasOwn(Object.prototype,id);
   router.get("/study",async(req,res)=>{
     let data=await db.read();const id=req.student.id;
     if(Object.values(data.activeExams[id]||{}).some(p=>p.mode==="mock"&&p.deadline<=Date.now())){
@@ -127,7 +129,7 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
   });
   router.post("/revision-start",async(req,res)=>{
     const ids=req.body?.questionIds;
-    if(!Array.isArray(ids)||ids.length<1||ids.length>500||new Set(ids).size!==ids.length||!ids.every(validId))return fail(res,400,"Select 1–500 unique questions.");
+    if(!Array.isArray(ids)||ids.length<1||ids.length>500||new Set(ids).size!==ids.length||!ids.every(validQuestionId))return fail(res,400,"Select 1–500 unique questions.");
     const data=await db.read(),now=Date.now(),records=data.revision[req.student.id]||{};
     if(!ids.every(id=>records[id]&&!records[id].completed&&records[id].dueAt<=now))return fail(res,409,"Select only due revision questions.");
     if(!lookupQuestions)return fail(res,503,"Question bank unavailable.");
@@ -155,7 +157,7 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
   });
   router.post("/saved-practice",async(req,res)=>{
     const {source,questionIds}=req.body||{};
-    if(!["bookmarks","wrongQuestions"].includes(source)||!Array.isArray(questionIds)||questionIds.length<1||questionIds.length>500||new Set(questionIds).size!==questionIds.length||!questionIds.every(validId))return fail(res,400,"Invalid saved question selection.");
+    if(!["bookmarks","wrongQuestions"].includes(source)||!Array.isArray(questionIds)||questionIds.length<1||questionIds.length>500||new Set(questionIds).size!==questionIds.length||!questionIds.every(validQuestionId))return fail(res,400,"Invalid saved question selection.");
     const data=await db.read(),records=data[source][req.student.id]||{};
     if(!questionIds.every(id=>Object.hasOwn(records,id)))return fail(res,404,"Some selected questions are not in your saved list.");
     if(!lookupQuestions)return fail(res,503,"Question bank unavailable.");
@@ -165,7 +167,7 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
   });
   router.post("/bookmarks",async(req,res)=>{
     const {questionId,saved}=req.body||{};
-    if(!validId(questionId)||typeof saved!=="boolean") return fail(res,400,"Invalid bookmark.");
+    if(!validQuestionId(questionId)||typeof saved!=="boolean") return fail(res,400,"Invalid bookmark.");
     await db.transact(data=>{
       const records=data.bookmarks[req.student.id]??={};
       if(saved) records[questionId]={questionId,savedAt:Date.now()};
@@ -195,7 +197,7 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
   const publicMock=p=>{const {answerKey,...rest}=p;return rest;};
   router.post("/mock-start",async(req,res)=>{
     const {questionIds,optionOrders,duration,marks,penalty,pattern,review,sections}=req.body||{};
-    if(!Array.isArray(questionIds)||!questionIds.length||questionIds.length>500||new Set(questionIds).size!==questionIds.length||!questionIds.every(validId)||!Array.isArray(optionOrders)||optionOrders.length!==questionIds.length||!Number.isInteger(duration)||duration<1||duration>300||![.5,1,2,4].includes(marks)||![0,.25,.5,1].includes(penalty)||typeof pattern!=="string"||pattern.length>100||typeof review!=="boolean")return fail(res,400,"Invalid mock configuration.");
+    if(!Array.isArray(questionIds)||!questionIds.length||questionIds.length>500||new Set(questionIds).size!==questionIds.length||!questionIds.every(validQuestionId)||!Array.isArray(optionOrders)||optionOrders.length!==questionIds.length||!Number.isInteger(duration)||duration<1||duration>300||![.5,1,2,4].includes(marks)||![0,.25,.5,1].includes(penalty)||typeof pattern!=="string"||pattern.length>100||typeof review!=="boolean")return fail(res,400,"Invalid mock configuration.");
     if(!lookupQuestions)return fail(res,503,"Question bank unavailable.");
     const questions=await lookupQuestions(questionIds);
     if(!questions.every((q,i)=>q&&Array.isArray(q.options)&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.options.length&&Array.isArray(optionOrders[i])&&optionOrders[i].length===q.options.length&&new Set(optionOrders[i]).size===q.options.length&&optionOrders[i].every(n=>Number.isInteger(n)&&n>=0&&n<q.options.length)))return fail(res,409,"Question bank changed.");
@@ -268,7 +270,7 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
   });
   router.post("/practice-progress",async(req,res)=>{
     const {attemptId,questionIds,answers,currentIndex,version,optionOrders,reviewFlags,fiftyFiftyFlags,hiddenOptions}=req.body||{};
-    if(!validId(attemptId)||!Array.isArray(questionIds)||questionIds.length<1||questionIds.length>500||!questionIds.every(validId)||new Set(questionIds).size!==questionIds.length||!Array.isArray(answers)||answers.length!==questionIds.length||!answers.every(a=>a===null||(Number.isInteger(a)&&a>=0&&a<20))||!Number.isInteger(currentIndex)||currentIndex<0||currentIndex>=questionIds.length||!Number.isSafeInteger(version)||version<0) return fail(res,400,"Invalid practice progress.");
+    if(!validId(attemptId)||!Array.isArray(questionIds)||questionIds.length<1||questionIds.length>500||!questionIds.every(validQuestionId)||new Set(questionIds).size!==questionIds.length||!Array.isArray(answers)||answers.length!==questionIds.length||!answers.every(a=>a===null||(Number.isInteger(a)&&a>=0&&a<20))||!Number.isInteger(currentIndex)||currentIndex<0||currentIndex>=questionIds.length||!Number.isSafeInteger(version)||version<0) return fail(res,400,"Invalid practice progress.");
     if(hiddenOptions!==undefined&&(!Array.isArray(hiddenOptions)||hiddenOptions.length!==questionIds.length||!Array.isArray(optionOrders)||optionOrders.length!==questionIds.length||!hiddenOptions.every((v,i)=>v===null||(Array.isArray(v)&&Array.isArray(optionOrders[i])&&v.length>0&&v.length<optionOrders[i].length&&new Set(v).size===v.length&&v.every(n=>Number.isInteger(n)&&n>=0&&n<optionOrders[i].length)))))return fail(res,400,"Invalid hidden options.");
     if([reviewFlags,fiftyFiftyFlags].some(flags=>flags!==undefined&&(!Array.isArray(flags)||flags.length!==questionIds.length||!flags.every(v=>typeof v==="boolean"))))return fail(res,400,"Invalid practice flags.");
     if(optionOrders!==undefined && (!Array.isArray(optionOrders)||optionOrders.length!==questionIds.length||!optionOrders.every((order,i)=>Array.isArray(order)&&order.length>=2&&order.length<=20&&new Set(order).size===order.length&&order.every(n=>Number.isInteger(n)&&n>=0&&n<order.length)&&(answers[i]===null||answers[i]<order.length))))return fail(res,400,"Invalid option order.");
