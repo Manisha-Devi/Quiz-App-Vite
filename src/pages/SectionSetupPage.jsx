@@ -50,6 +50,7 @@ function SectionSetupPage() {
   const navigate = useNavigate();
   const {search}=useLocation();
   const studentSetup=new URLSearchParams(search).get("mode")==="student"&&!!studentToken();
+  const setupOwner=studentSetup?studentToken():null;
 
   useEffect(() => {
     // Clear future pages data when entering Section Setup using dataManager
@@ -275,6 +276,7 @@ function SectionSetupPage() {
   const handleStartExam = async () => {
     setIsStartingExam(true);
     try {
+      if(studentSetup&&studentToken()!==setupOwner)throw new Error('Student session changed. Return to Home and select topics again.');
       let selectedQuestions = [];
 
       if (isServerQuiz) {
@@ -345,6 +347,9 @@ function SectionSetupPage() {
         return;
       }
 
+      const ids=selectedQuestions.map(q=>q.questionId);
+      if(studentSetup&&studentToken()!==setupOwner)throw new Error('Student session changed.');
+      if(studentSetup&&practiceMode&&isServerQuiz&&(ids.length>500||!ids.every(id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{1,128}$/.test(id))||new Set(ids).size!==ids.length))throw new Error('Account practice needs 1–500 unique server questions. Adjust your selection.');
       const validQuizTime = Math.max(1, parseInt(quizTime) || 60);
       await dataManager.setUserSetting('quizTime', validQuizTime);
       await dataManager.setUserSetting('practiceMode', practiceMode);
@@ -452,7 +457,7 @@ function SectionSetupPage() {
           <span className="title-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h5m4 0h7M4 17h9m4 0h3"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>
           </span>
-          <span className="title-text">Setup</span>
+          <span className="title-text">{studentSetup?"Practice Setup":"Setup"}</span>
         </div>
         <div className="header-controls">
           <div className="selection-summary" aria-label={`${getTotalSelected()} of ${getTotalAvailable()} questions selected`} title="Selected / available questions">
@@ -466,6 +471,7 @@ function SectionSetupPage() {
           </button>
         </div>
       </header>
+      {studentSetup&&<div className="vn-account-setup-note" role="status"><strong>Student Practice</strong><span>{practiceMode?"Practice Mode: progress can sync to your account.":"Timed local quiz: history will not sync. Use Mock Test for account-based timed exams."}</span></div>}
 
       <div className="section-content">
         {/* Sections Grid */}
