@@ -654,15 +654,24 @@ function SectionSetupPage() {
             <div className="config-item config-duration">
               <span className="config-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4M12 6V2m0 12 3-3m4-6 2 2"/></svg></span>
               <label htmlFor="config-exam-duration" className="config-duration-label">Exam Duration</label>
-              <input
-                id="config-exam-duration"
-                type="number"
-                min="1"
-                max="300"
-                value={quizTime}
-                onChange={(e) => setQuizTime(Number(e.target.value))}
-                className="time-input-mini"
-              />
+              <div className="config-time-stepper" role="group" aria-label="Adjust exam duration">
+                <button type="button" className="config-time-step" aria-label="Decrease exam duration by 1 minute" disabled={Number(quizTime) <= 1} onClick={() => setQuizTime(prev => Math.max(1, Math.min(300, Math.trunc(Number(prev) || 0) - 1)))}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 12h12"/></svg>
+                </button>
+                <input
+                  id="config-exam-duration"
+                  type="number"
+                  min="1"
+                  max="300"
+                  step="1"
+                  value={quizTime}
+                  onChange={(e) => setQuizTime(Math.min(300, Math.max(0, Number(e.target.value))))}
+                  className="time-input-mini"
+                />
+                <button type="button" className="config-time-step" aria-label="Increase exam duration by 1 minute" disabled={Number(quizTime) >= 300} onClick={() => setQuizTime(prev => Math.max(1, Math.min(300, Math.trunc(Number(prev) || 0) + 1)))}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 12h12m-6-6v12"/></svg>
+                </button>
+              </div>
               <span className="config-unit">min</span>
             </div>
             <label className="config-item config-checkbox config-card config-practice">

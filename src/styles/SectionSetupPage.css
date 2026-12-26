@@ -1552,3 +1552,47 @@
 @media(prefers-reduced-motion:reduce) {
   .section-page .quiz-config-bar .config-card,.section-page .quiz-config-bar .checkbox-custom { transition:none; }
 }
+
+
+/* Connected exam duration stepper — only the duration control. */
+.section-page .quiz-config-bar .config-duration {
+  --stepper-bg:#e5ddfa; --stepper-ink:#5144bb; --stepper-edge:#d8cdf5;
+  grid-template-columns:34px minmax(0,1fr) auto auto;
+}
+.section-page.dark-mode .quiz-config-bar .config-duration {
+  --stepper-bg:#44335e; --stepper-ink:#c4b5fd; --stepper-edge:#655481;
+}
+.section-page .quiz-config-bar .config-time-stepper {
+  display:grid; grid-template-columns:32px 44px 32px; align-items:stretch;
+  box-sizing:border-box; border:1px solid var(--stepper-edge); border-radius:9px;
+  height:36px; width:max-content; min-width:0; background:var(--stepper-bg);
+}
+.section-page .quiz-config-bar .config-time-step {
+  display:grid; place-items:center; box-sizing:border-box;
+  width:32px; height:34px; padding:0; margin:0; border:0; border-radius:0;
+  background:var(--stepper-bg); color:var(--stepper-ink); cursor:pointer;
+}
+.section-page .quiz-config-bar .config-time-step:first-child { border-radius:8px 0 0 8px; }
+.section-page .quiz-config-bar .config-time-step:last-child { border-radius:0 8px 8px 0; }
+.section-page .quiz-config-bar .config-time-step svg { display:block; width:18px; height:18px; }
+.section-page .quiz-config-bar .config-time-step:disabled { opacity:.4; cursor:not-allowed; }
+.section-page .quiz-config-bar .config-time-step:not(:disabled):active { filter:brightness(.88); }
+.section-page .quiz-config-bar .config-time-stepper .time-input-mini {
+  box-sizing:border-box; width:100%; height:34px; min-width:0; margin:0;
+  padding:3px 1px; border:0; border-inline:1px solid var(--stepper-edge); border-radius:0;
+  font-variant-numeric:tabular-nums; appearance:textfield; -moz-appearance:textfield;
+}
+.section-page .quiz-config-bar .config-time-stepper .time-input-mini::-webkit-inner-spin-button,
+.section-page .quiz-config-bar .config-time-stepper .time-input-mini::-webkit-outer-spin-button {
+  -webkit-appearance:none; margin:0;
+}
+.section-page .quiz-config-bar .config-time-step:focus-visible,
+.section-page .quiz-config-bar .config-time-stepper .time-input-mini:focus {
+  position:relative; z-index:1; outline:2px solid var(--stepper-ink); outline-offset:-2px;
+}
+@media(max-width:360px) {
+  .section-page .quiz-config-bar .config-duration { grid-template-columns:30px minmax(0,1fr) auto auto; gap:5px; }
+  .section-page .quiz-config-bar .config-time-stepper { grid-template-columns:28px 38px 28px; }
+  .section-page .quiz-config-bar .config-time-step { width:28px; }
+  .section-page .quiz-config-bar .config-duration-label { font-size:12px; }
+}
