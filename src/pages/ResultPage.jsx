@@ -522,23 +522,27 @@ function ResultPage() {
             <>
               <div className="question-navigation-header">
                 <button 
+                  type="button"
                   className="nav-arrow prev" 
                   onClick={goToPrevQuestion}
                   disabled={currentQuestionIndex === 0}
                   title="Previous Question (Left Arrow)"
                 >
-                  ← Previous
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                  <span>Previous</span>
                 </button>
                 <div className="question-counter">
-                  {currentQuestionIndex + 1} of {filteredQuestions.length}
+                  <strong>{currentQuestionIndex + 1}</strong><span>of {filteredQuestions.length}</span>
                 </div>
                 <button 
+                  type="button"
                   className="nav-arrow next" 
                   onClick={goToNextQuestion}
                   disabled={currentQuestionIndex === filteredQuestions.length - 1}
                   title="Next Question (Right Arrow)"
                 >
-                  Next →
+                  <span>Next</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
                 </button>
               </div>
               
