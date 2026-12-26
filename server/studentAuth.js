@@ -2,7 +2,7 @@ import express from "express";
 import { randomUUID } from "node:crypto";
 import { hashPassword, verifyPassword, newSessionToken, digestSessionToken } from "./studentSecurity.js";
 
-export function createStudentAuthRouter(db) {
+export function createStudentAuthRouter(db, { sendMail } = {}) {
   const router = express.Router();
   const attempts = new Map();
   const fail = (res, status, error) => res.status(status).json({error});
@@ -51,6 +51,49 @@ export function createStudentAuthRouter(db) {
     });
     if(!result) return fail(res,401,"Invalid email or password.");
     res.json(result);
+  });
+  // Store only token digests; tokens are single-use and expire.
+  const issueLink = purpose => async(req,res)=>{
+    if(!sendMail) return fail(res,503,"Email service unavailable.");
+    const email=emailOf(req.body?.email);
+    const token=newSessionToken();
+    const recipient=await db.transact(data=>{
+      const u=Object.values(data.users).find(u=>u.email===email);
+      if(!u || (purpose==="verify" && u.verified)) return null;
+      u[purpose+"Token"]={digest:digestSessionToken(token),expiresAt:Date.now()+1800000};
+      return u.email;
+    });
+    if(recipient) await sendMail({email:recipient,purpose,token});
+    res.json({message:"If eligible, an email will be sent."});
+  };
+  router.post("/request-verification",limit,issueLink("verify"));
+  router.post("/forgot-password",limit,issueLink("reset"));
+  router.post("/verify-email",limit,async(req,res)=>{
+    const token=req.body?.token;
+    if(typeof token!=="string"||!/^[a-f0-9]{64}$/.test(token)) return fail(res,400,"Invalid token.");
+    const digest=digestSessionToken(token);
+    const ok=await db.transact(data=>{
+      const u=Object.values(data.users).find(u=>u.verifyToken?.digest===digest&&u.verifyToken.expiresAt>Date.now());
+      if(!u) return false;
+      u.verified=true;delete u.verifyToken;return true;
+    });
+    if(!ok) return fail(res,400,"Invalid or expired token.");
+    res.json({verified:true});
+  });
+  router.post("/reset-password",limit,async(req,res)=>{
+    const {token,password}=req.body||{};
+    if(typeof token!=="string"||!/^[a-f0-9]{64}$/.test(token)||typeof password!=="string"||password.length<12||password.length>256) return fail(res,400,"Invalid reset details.");
+    const digest=digestSessionToken(token);
+    const hash=await hashPassword(password);
+    const ok=await db.transact(data=>{
+      const u=Object.values(data.users).find(u=>u.resetToken?.digest===digest&&u.resetToken.expiresAt>Date.now());
+      if(!u) return false;
+      u.passwordHash=hash;delete u.resetToken;
+      for(const [key,s] of Object.entries(data.sessions)) if(s.userId===u.id) delete data.sessions[key];
+      return true;
+    });
+    if(!ok) return fail(res,400,"Invalid or expired token.");
+    res.sendStatus(204);
   });
   router.use(async(req,res,next)=>{
     const match=/^Bearer ([a-f0-9]{64})$/.exec(req.get("Authorization")||"");
