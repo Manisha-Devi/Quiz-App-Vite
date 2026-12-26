@@ -33,7 +33,23 @@ const buildTree=files=>{
 const folderKeys=(node,prefix=[])=>[...node.children].flatMap(([name,child])=>{const parts=[...prefix,name];return [JSON.stringify(parts),...folderKeys(child,parts)];});
 const sortFolders=([a],[b])=>a==="Other Question Banks"?1:b==="Other Question Banks"?-1:a.localeCompare(b);
 const count=files=>files.reduce((n,f)=>n+(Number(f.questionCount)||0),0);
+function adjustSectionMinutes(previous,activeFiles,duration,filename,delta){
+ if(!activeFiles.some(f=>f.filename===filename)||![1,-1].includes(delta))return previous;
+ const current=previous[filename]||0,allocated=activeFiles.reduce((n,f)=>n+(previous[f.filename]||0),0);
+ if(delta===1&&(allocated>=duration||current>=duration))return previous;
+ if(delta===-1&&current<=1)return previous;
+ return {...previous,[filename]:current+delta};
+}
 const dashboardGlyphs = {
+  settings:<><path d="M4 7h5m4 0h7M4 17h9m4 0h3"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></>,
+  shuffle:<path d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c5 0 7-12 12-12h3m-4-4 4 4-4 4"/>,
+  review:<><path d="M6 3h12v18l-6-4-6 4Z"/><path d="m9 10 2 2 4-4"/></>,
+  timer:<><circle cx="12" cy="14" r="8"/><path d="M10 2h4M12 6V2m0 12 3-3m4-6 2 2"/></>,
+  clock:<><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
+  checked:<><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m7 12 3 3 7-7"/></>,
+  unchecked:<rect x="3" y="3" width="18" height="18" rx="3"/>,
+  minus:<path d="M5 12h14"/>,
+
   cap: <><path d="m2 10 10-5 10 5-10 5-10-5Zm4 2v5c4 3 8 3 12 0v-5M22 10v6"/></>,
   layers: <><path d="m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></>,
   shield: <path d="M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6l-8-3Z"/>,
@@ -374,7 +390,47 @@ export default function MockTestSetup(){
               </div>
             );
           })}
-        </div></div><div className="vn-toggle-list">{[[shuffle,setShuffle,"Shuffle Options"],[review,setReview,"Mark for Review"],[sectional,setSectional,"Sectional Timer"]].map(([v,set,label])=><label key={label}><span>{label}</span><input type="checkbox" checked={v} onChange={e=>set(e.target.checked)}/></label>)}<label><span>Automatic Submission</span><input type="checkbox" checked disabled/></label></div>{sectional&&<div>{activeFiles.map(f=><label className="vn-section-time" key={f.filename}>{title(f)} — minutes <input aria-label={"Minutes "+f.filename} type="number" min="1" max={duration} value={minutes[f.filename]||0} onChange={e=>setMinutes(old=>({...old,[f.filename]:Math.max(0,Math.min(duration,Math.trunc(Number(e.target.value)||0)))}))}/></label>)}<p className={allocated===duration?"vn-valid":"sd-error"}>Allocated: {allocated}/{duration} minutes</p></div>}</fieldset></>}
+        </div></div><div className="vn-mock-config">
+ <div className="vn-mock-config-heading"><MockExamIcon name="settings"/><h3>Configuration</h3></div>
+ <div className="vn-mock-config-grid" role="group" aria-label="Mock configuration">
+ {[
+  {label:"Shuffle Options",icon:"shuffle",tone:"lavender",checked:shuffle,set:setShuffle},
+  {label:"Mark for Review",icon:"review",tone:"blue",checked:review,set:setReview},
+  {label:"Sectional Timer",icon:"timer",tone:"orange",checked:sectional,set:setSectional}
+ ].map(item=><button key={item.label} type="button" className={"vn-mock-config-card "+item.tone} aria-pressed={item.checked} onClick={()=>item.set(v=>!v)}>
+  <span className="vn-mock-config-card-top"><MockExamIcon name={item.icon}/><MockExamIcon name={item.checked?"checked":"unchecked"}/></span>
+  <span className="vn-mock-config-label">{item.label}</span><small>{item.checked?"Enabled":"Disabled"}</small>
+ </button>)}
+ <div className="vn-mock-config-card green vn-mock-config-fixed" role="group" aria-label="Auto Submit, always enabled">
+  <span className="vn-mock-config-card-top"><StudentIcon name="test" size={24}/><StudentIcon name="lock" size={20}/></span>
+  <span className="vn-mock-config-label">Auto Submit</span><small>Always enabled</small>
+ </div>
+ </div>
+</div>
+{sectional&&<div className="vn-mock-timer-panel">
+ <div className="vn-mock-config-heading"><MockExamIcon name="clock"/><h3>Sectional Timer</h3></div>
+ <div className="vn-mock-timer-total"><span>Total Exam Time</span><strong>{duration} Minutes</strong></div>
+ <div className="vn-mock-timer-list">
+ {!activeFiles.length&&<p className="sd-muted">Select questions to allocate section time.</p>}
+ {activeFiles.map(f=><div className="vn-mock-timer-card" key={f.filename}>
+  <div className="vn-mock-timer-name"><StudentIcon name="book"/><strong>{title(f)}</strong></div>
+  <div className="vn-mock-timer-controls"><span>Duration</span>
+   <div className="vn-mock-time-stepper" role="group" aria-label={"Duration for "+title(f)}>
+    <button type="button" aria-label={"Decrease "+title(f)+" duration by 1 minute"} disabled={(minutes[f.filename]||0)<=1||busy} onClick={()=>setMinutes(old=>adjustSectionMinutes(old,activeFiles,duration,f.filename,-1))}><MockExamIcon name="minus"/></button>
+    <div className="vn-mock-minute-value" aria-label={(minutes[f.filename]||0)+" minutes"}><strong>{minutes[f.filename]||0}</strong><small>min</small></div>
+    <button type="button" aria-label={"Increase "+title(f)+" duration by 1 minute"} disabled={allocated>=duration||busy||(minutes[f.filename]||0)>=duration} onClick={()=>setMinutes(old=>adjustSectionMinutes(old,activeFiles,duration,f.filename,1))}><StudentIcon name="plus" size={18}/></button>
+   </div>
+  </div>
+ </div>)}
+ </div>
+ <div className={"vn-mock-timer-summary "+(allocated===duration&&activeFiles.length>0&&activeFiles.every(f=>(minutes[f.filename]||0)>0)?"complete":"pending")} role="status">
+  <div className="vn-mock-timer-total"><strong>Allocated Time</strong><strong>{allocated}/{duration} min</strong></div>
+  <progress className="vn-mock-timer-progress" value={Math.min(allocated,duration)} max={duration} aria-label="Allocated exam time"/>
+  <div className="vn-mock-timer-status"><MockExamIcon name={allocated===duration&&activeFiles.length>0&&activeFiles.every(f=>(minutes[f.filename]||0)>0)?"circleCheck":"clock"}/><span>{allocated>duration?(allocated-duration)+" extra minutes — reduce allocation":allocated<duration?(duration-allocated)+" minutes remaining":activeFiles.some(f=>!(minutes[f.filename]>0))?"Allocate at least 1 minute to every section":"Time allocation completed"}</span></div>
+  {activeFiles.length>duration&&<p className="sd-error">Exam time is too short to allocate at least 1 minute to each active section.</p>}
+  {allocated===duration&&activeFiles.some(f=>!(minutes[f.filename]>0))&&<p className="sd-muted">Reduce another section’s time to free minutes for unallocated sections.</p>}
+ </div>
+</div>}</fieldset></>}
  </div>{step===1&&<><div className="sd-grid sd-stats vn-mock-stats">{cards.map((card,i)=><button type="button" key={card.label} className={"sd-tile vn-mock-edit-card "+card.color} aria-label={"Edit "+card.label+": "+card.value} aria-expanded={editing===i} disabled={busy||!loaded||(i===0&&!limit)||(i===2&&!total)} onClick={()=>openEdit(i)}><small className="vn-mock-pencil" aria-hidden="true">✎</small><strong>{card.value}</strong><StudentIcon name={card.icon}/><span>{card.label}</span></button>)}</div>
  {selectedCard&&<div className="vn-mock-panel vn-mock-editor" role="group" aria-labelledby="vn-edit-label"><div className="vn-mock-edit-head"><h2 id="vn-edit-label">Edit {selectedCard.label}</h2><button type="button" aria-label="Close editor" onClick={()=>setEditing(null)}>×</button></div><div className="vn-counter"><button type="button" aria-label="Decrease value" onClick={()=>shiftDraft(-1)}>−</button><input aria-label={selectedCard.label} type="number" min={selectedCard.min} max={selectedCard.max} step={selectedCard.integer?1:.01} value={draft} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")saveEdit();if(e.key==="Escape")setEditing(null);}}/><button type="button" aria-label="Increase value" onClick={()=>shiftDraft(1)}>+</button></div>{editing===3&&numberChoice("Quick values",[0,.25,.5,1],draftValue,v=>setDraft(String(v)))}<p className="sd-muted">{editing===0?"Set the required number of questions. Choose subjects and exact counts manually in the next steps.":editing===2?"Marks per correct answer = total marks ÷ questions.":editing===3?"Deduction per incorrect answer.":"Total exam duration in minutes."}</p><small>Allowed: {selectedCard.min}–{selectedCard.max}</small>{!canSave&&<p className="sd-error" role="status">Enter a valid value within the allowed range and scoring limits.</p>}<div className="vn-step-actions"><button type="button" onClick={()=>setEditing(null)}>Cancel</button><button type="button" className="sd-primary" disabled={!canSave} onClick={saveEdit}>Save</button></div></div>}
  {total>0&&(totalMarks<.5||totalMarks>2000)&&<p className="sd-error">Total marks must be between 0.5 and 2000.</p>}</>}

@@ -25,3 +25,52 @@
 
 /* Mock subjects and finish use the existing Home tree and normal quiz cards. */
 .sd.vn-mock .vn-mock-subjects{padding:0;border:0;background:transparent;margin-top:12px}.sd.vn-mock .vn-mock-selection-total{display:flex;align-items:center;flex-direction:column;gap:4px;padding:12px;margin:12px 0;border-radius:10px;background:var(--panel);border:1px solid var(--edge);color:var(--accent)}.vn-mock-selection-total strong{font-size:24px}.vn-mock-selection-total small{color:var(--muted)}.vn-mock-finish-fieldset{border:0;padding:0;margin:0;min-width:0}.sd.vn-mock .vn-mock-finish.section-page{min-height:0;overflow:visible;background:transparent;display:block}.sd.vn-mock .vn-mock-finish .sections-grid{padding:0;margin:0;grid-template-columns:minmax(0,1fr);gap:12px}.sd.vn-mock .vn-mock-finish .section-card h3.section-name{margin:0}.sd.vn-mock .vn-mock-finish .section-card button.control-button{min-height:32px;padding:0;border:0;border-radius:8px;background:var(--level-soft,var(--setup-range-control));color:var(--level-ink,var(--setup-ink));font-size:19px}.sd.vn-mock .vn-mock-finish .section-card input.question-slider{padding:0;min-height:0;height:6px;border:0;background:var(--setup-track)}
+
+/* Mock Finish configuration — independent of normal quiz and Home. */
+.sd.vn-mock .vn-mock-config,.sd.vn-mock .vn-mock-timer-panel{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:14px;margin-top:16px;min-width:0}
+.vn-mock-config-heading{display:flex;align-items:center;gap:8px;color:var(--accent);margin-bottom:14px}
+.sd.vn-mock .vn-mock-config-heading h3{font-size:18px;font-weight:650;margin:0;color:var(--accent)}
+.vn-mock-config-heading>svg{width:23px;height:23px;flex:0 0 23px}
+.vn-mock-config-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sd.vn-mock .vn-mock-config-grid .vn-mock-config-card{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;padding:12px;min-height:108px;border:1px solid transparent;border-radius:12px;text-align:left;min-width:0;box-shadow:none}
+.sd.vn-mock .vn-mock-config-grid .vn-mock-config-card.lavender{background:#ede9fe;color:#6355ca}
+.sd.vn-mock .vn-mock-config-grid .vn-mock-config-card.blue{background:#dbeafe;color:#1d4ed8}
+.sd.vn-mock .vn-mock-config-grid .vn-mock-config-card.orange{background:#ffedd5;color:#9a3412}
+.sd.vn-mock .vn-mock-config-grid .vn-mock-config-card.green{background:#dcfce7;color:#166534}
+.sd.vn-mock.sd-dark .vn-mock-config-grid .vn-mock-config-card.lavender{background:#44335e;color:#c4b5fd}
+.sd.vn-mock.sd-dark .vn-mock-config-grid .vn-mock-config-card.blue{background:#263b60;color:#93c5fd}
+.sd.vn-mock.sd-dark .vn-mock-config-grid .vn-mock-config-card.orange{background:#53392a;color:#fdba74}
+.sd.vn-mock.sd-dark .vn-mock-config-grid .vn-mock-config-card.green{background:#1d4034;color:#86efac}
+.sd.vn-mock .vn-mock-config-grid .vn-mock-config-card[aria-pressed=true],.sd.vn-mock .vn-mock-config-grid .vn-mock-config-fixed{border-color:currentColor}
+.vn-mock-config-card-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.vn-mock-config-card-top>svg{width:24px;height:24px;flex-shrink:0}
+.vn-mock-config-card-top>svg:last-child{width:20px;height:20px}
+.vn-mock-config-label{font-size:14px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.vn-mock-config-card small{font-size:12px;line-height:1.3}
+.vn-mock-timer-total{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.vn-mock-timer-total strong{color:var(--ink);font-weight:650}
+.vn-mock-timer-list{display:grid;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--edge)}
+.vn-mock-timer-card{padding:12px;border-radius:12px;background:#f6f4fc;min-width:0}
+.sd-dark .vn-mock-timer-card{background:#34303f}
+.vn-mock-timer-name{display:flex;align-items:center;gap:8px;color:var(--ink);margin-bottom:10px;min-width:0}
+.vn-mock-timer-name svg{color:var(--accent)}
+.vn-mock-timer-name strong{font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.vn-mock-timer-controls{display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--muted);font-size:13px}
+.vn-mock-time-stepper{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.sd.vn-mock .vn-mock-time-stepper button{display:grid;place-items:center;min-height:40px;width:40px;padding:0;background:var(--panel);color:var(--accent);border:1px solid var(--edge);border-radius:10px}
+.vn-mock-time-stepper button>svg{width:18px;height:18px}
+.vn-mock-minute-value{min-width:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--accent);line-height:1.15;font-variant-numeric:tabular-nums;user-select:none}
+.vn-mock-minute-value strong{font-size:24px;font-weight:700}
+.vn-mock-minute-value small{color:var(--muted);font-size:11px}
+.vn-mock-timer-summary{display:grid;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--edge);--timer-status:#b45309;--timer-fill:#e5a23c;--timer-track:#e2e8f0}
+.vn-mock-timer-summary.complete{--timer-status:#166534;--timer-fill:#22a06b}
+.sd-dark .vn-mock-timer-summary{--timer-status:#fbbf24;--timer-track:#484851}
+.sd-dark .vn-mock-timer-summary.complete{--timer-status:#86efac;--timer-fill:#4ade80}
+.vn-mock-timer-summary .vn-mock-timer-total strong:last-child{color:var(--timer-status);font-size:17px}
+.vn-mock-timer-progress{appearance:none;-webkit-appearance:none;display:block;width:100%;height:8px;border:0;border-radius:10px;overflow:hidden;background:var(--timer-track);color:var(--timer-fill)}
+.vn-mock-timer-progress::-webkit-progress-bar{background:var(--timer-track);border-radius:10px}
+.vn-mock-timer-progress::-webkit-progress-value{background:var(--timer-fill);border-radius:10px}
+.vn-mock-timer-progress::-moz-progress-bar{background:var(--timer-fill);border-radius:10px}
+.vn-mock-timer-status{display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--timer-status);font-size:13px;line-height:1.4}
+.vn-mock-timer-status>svg{width:19px;height:19px;flex:0 0 19px}
+@media(max-width:360px){.sd.vn-mock .vn-mock-config,.sd.vn-mock .vn-mock-timer-panel{padding:10px}.vn-mock-config-grid{gap:8px}.sd.vn-mock .vn-mock-config-grid .vn-mock-config-card{padding:9px}.vn-mock-config-label{font-size:12px}.vn-mock-timer-card{padding:9px}.vn-mock-time-stepper{gap:5px}.sd.vn-mock .vn-mock-time-stepper button{width:34px;min-height:38px}}
