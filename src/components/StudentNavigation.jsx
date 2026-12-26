@@ -10,7 +10,7 @@ const dashboardPages=new Set(["/dashboard","/history","/wrong-questions","/bookm
 export function studentNavTab(pathname,search=""){
  if(!studentToken())return null;
  const path=pathname.replace(/\/+$/,"")||"/";
- if(path==="/"&&new URLSearchParams(search).get("mode")==="upload")return null;
+ if((path==="/"||path==="/server-data")&&["upload","quick"].includes(new URLSearchParams(search).get("mode")))return null;
  if(path==="/"||path==="/server-data")return "/";
  if(dashboardPages.has(path))return "/dashboard";
  if(path==="/revision"||path==="/profile")return path;
