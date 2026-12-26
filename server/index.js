@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import express from "express";
 import { openStudentDatabase } from "./studentDatabase.js";
 import { createStudentAuthRouter } from "./studentAuth.js";
+import { createStudentMailer } from "./studentMailer.js";
 import { createQuestionBankService } from "./questionBank.js";
 import { createBackupHandler } from "./backup.js";
 
@@ -49,7 +50,12 @@ if (process.env.STUDENT_DB_DIR) {
     if (!relative || (!relative.startsWith(".." + path.sep) && relative !== ".." && !path.isAbsolute(relative))) throw new Error("Student database must be outside question-bank backup directories");
   }
   const studentDb = await openStudentDatabase(privateDir);
-  app.use("/api/auth", createStudentAuthRouter(studentDb));
+  app.use("/api/auth", createStudentAuthRouter(studentDb, { sendMail: createStudentMailer() }));
+  if (process.env.STUDENT_AUTO_BACKUP === "true") {
+    const backup = () => studentDb.backup().catch(() => console.error("Student backup failed"));
+    await backup();
+    setInterval(backup, 86400000).unref();
+  }
 }
 
 app.get("/api/health", (_request, response) => {
