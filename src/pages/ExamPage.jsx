@@ -437,7 +437,7 @@ function ExamPage() {
     let active=true,running=false,retry=null,delay=2000;
     const save=async()=>{
       if(!active||running||submitting.current)return;
-      if(!navigator.onLine){setSyncStatus('Offline — local progress');return;}
+      // Persist snapshot through sync service even when offline.
       running=true;
       setSyncStatus('Saving');
       try{
