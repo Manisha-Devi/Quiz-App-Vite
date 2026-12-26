@@ -192,7 +192,7 @@ function QuestionCard({ question, index, userAnswer, reviewMarked, retryMode, re
         <div className="status-badges">
           {/* 50/50 Button - leftmost */}
           {retryMode && retryStatus && !fiftyFiftyUsed && retryAnswer === undefined && (
-            <button className="fifty-fifty-btn" onClick={handleFiftyFifty} title="50/50 Lifeline">
+            <button type="button" className="fifty-fifty-btn" onClick={handleFiftyFifty} title="50/50 Lifeline">
               50/50
             </button>
           )}
@@ -204,19 +204,20 @@ function QuestionCard({ question, index, userAnswer, reviewMarked, retryMode, re
           {/* Retry Badge - middle */}
           {retryStatus && (
             <div className={`retry-badge ${retryStatus.spinning ? 'spinning' : 'completed'}`}>
-              <span className="retry-icon">{retryStatus.icon}</span>
+              <span className="retry-icon" aria-label={retryStatus.spinning ? "Retry available" : "Retry completed"}><svg className="result-retry-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 8a7 7 0 0 1 12-2l2 6M18 16a7 7 0 0 1-12 2l-2-6"/></svg></span>
             </div>
           )}
           {/* Status Badge - rightmost */}
           <div className={`status-badge ${statusInfo.className}`}>
-            {statusInfo.label}
+            {statusInfo.status === 'correct' ? (<svg className="result-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>) : statusInfo.status === 'incorrect' ? (<svg className="result-cross-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>) : (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>)}
+            <span>{statusInfo.label}</span>
           </div>
         </div>
       </div>
 
       {reviewMarked && (
         <div className="review-note">
-          📝 Marked for Review
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z"/></svg><span>Marked for Review</span>
         </div>
       )}
 
@@ -264,11 +265,11 @@ function QuestionCard({ question, index, userAnswer, reviewMarked, retryMode, re
                 <>
                   {isUserSelected && (
                     <div className="user-mark">
-                      {isCorrectOption ? '✅' : '❌'}
+                      {isCorrectOption ? (<svg className="result-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>) : (<svg className="result-cross-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>)}
                     </div>
                   )}
                   {isCorrectOption && !isUserSelected && (
-                    <div className="correct-mark">✅</div>
+                    <div className="correct-mark" aria-label="Correct answer"><svg className="result-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></div>
                   )}
                 </>
               )}
@@ -281,11 +282,11 @@ function QuestionCard({ question, index, userAnswer, reviewMarked, retryMode, re
                     <>
                       {isUserSelected && (
                         <div className="user-mark">
-                          {isCorrectOption ? '✅' : '❌'}
+                          {isCorrectOption ? (<svg className="result-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>) : (<svg className="result-cross-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>)}
                         </div>
                       )}
                       {isCorrectOption && !isUserSelected && (
-                        <div className="correct-mark">✅</div>
+                        <div className="correct-mark" aria-label="Correct answer"><svg className="result-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></div>
                       )}
                     </>
                   )}
@@ -295,18 +296,18 @@ function QuestionCard({ question, index, userAnswer, reviewMarked, retryMode, re
                     <>
                       {/* Correct answer indicator (when not retry selected) */}
                       {isCorrectOption && !isRetrySelected && (
-                        <div className="correct-mark">✅</div>
+                        <div className="correct-mark" aria-label="Correct answer"><svg className="result-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></div>
                       )}
 
                       {/* Retry answer selected - check if same as original */}
                       {isRetrySelected && (
                         <div className="user-mark retry-mark">
                           {isCorrectOption ? (
-                            <>🔄 ✅</>  // Retry correct
+                            <><svg className="result-retry-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 8a7 7 0 0 1 12-2l2 6M18 16a7 7 0 0 1-12 2l-2-6"/></svg><svg className="result-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></>  // Retry correct
                           ) : userAnswer === retryAnswer ? (
-                            <>🔄 ❌</>  // Same wrong answer - retry + cross
+                            <><svg className="result-retry-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 8a7 7 0 0 1 12-2l2 6M18 16a7 7 0 0 1-12 2l-2-6"/></svg><svg className="result-cross-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg></>  // Same wrong answer - retry + cross
                           ) : (
-                            <>🔄</>     // Different wrong retry - only retry icon
+                            <><svg className="result-retry-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 8a7 7 0 0 1 12-2l2 6M18 16a7 7 0 0 1-12 2l-2-6"/></svg></>     // Different wrong retry - only retry icon
                           )}
                         </div>
                       )}
@@ -314,7 +315,7 @@ function QuestionCard({ question, index, userAnswer, reviewMarked, retryMode, re
                       {/* Previous wrong answer (when different from retry) */}
                       {isUserSelected && !isRetrySelected && !isCorrectOption && userAnswer !== retryAnswer && (
                         <div className="user-mark">
-                          ❌ {/* Previous wrong answer mark */}
+                          <svg className="result-cross-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg> {/* Previous wrong answer mark */}
                         </div>
                       )}
                     </>
@@ -328,7 +329,7 @@ function QuestionCard({ question, index, userAnswer, reviewMarked, retryMode, re
 
       {question.explanation && (!retryMode || retryAnswer !== undefined || getStatusInfo().status === 'correct') && (
         <div className="explanation">
-          <div className="explanation-header">💡 Explanation</div>
+          <div className="explanation-header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M9 15c0-2-4-3-4-7a7 7 0 0 1 14 0c0 4-4 5-4 7"/></svg><span>Explanation</span></div>
           <div className="explanation-text">
                         {renderMathAndHTML(question.explanation)}
           </div>
