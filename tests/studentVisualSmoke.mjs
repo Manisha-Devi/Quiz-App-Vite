@@ -14,11 +14,14 @@ await fs.mkdir("visual-smoke",{recursive:true});
 try{
  for(const [device,width,height] of [["mobile",360,800],["desktop",1280,900]])for(const dark of [false,true]){
   const context=await browser.newContext({viewport:{width,height},colorScheme:dark?"dark":"light"});
-  await context.addInitScript(()=>localStorage.setItem("vidyaneer.student.session","visual-smoke-token"));
+  const progressRequests=[];
   await context.route("**/api/**",async route=>{
    const url=new URL(route.request().url()),path=url.pathname;
    if(route.request().method()==="OPTIONS")return route.fulfill({status:204,headers});
+   if(path==="/api/auth/practice-progress"){const p=route.request().postDataJSON();progressRequests.push(p);return route.fulfill({status:200,headers,contentType:"application/json",body:JSON.stringify({progress:{...p,version:p.version+1}})});}
    const responses={
+    "/api/auth/login":{user,token:"visual-smoke-token"},
+    "/api/question-bank/select":{questions:[question],fileImageMap:{}},
     "/api/auth/login":{user,token:"visual-smoke-token"},"/api/auth/me":{user},"/api/auth/settings":{settings:settings(dark)},"/api/auth/devices":{devices:[]},
     "/api/auth/study":study,"/api/auth/revision":{items:[{questionId:qid,stage:1,status:"due",calendarStatus:"today",dueAt:now-1000,question}],counts:{today:1,overdue:0,upcoming:0,completed:0}},
     "/api/auth/bookmarks":{total:1,items:[{questionId:qid,question,savedAt:now}]},
@@ -54,6 +57,26 @@ try{
   await page.locator(".section-card").first().waitFor({state:"visible"});
   assert.ok(await page.locator(".config-practice input").isChecked(),"Student practice should default to enabled from account preferences");
   assert.equal(await page.getByRole("navigation",{name:"Student navigation"}).count(),0,"Quiz setup should not show hub bar");
+  // Use the actual login form and ensure the new account home opens.
+  await page.goto("http://127.0.0.1:4173/login");
+  await page.getByLabel("Email",{exact:true}).fill(user.email);
+  await page.locator('input[type="password"]').fill("visual-test-password");
+  await page.getByRole("button",{name:"Login",exact:true}).click();
+  await page.locator(".vn-student-home").waitFor({state:"visible"});
+  await page.getByText("Welcome, Sample Student",{exact:true}).waitFor();
+  assert.equal(await page.locator(".vn-exam-panel").count(),0,"Account home must not use the guest layout");
+  await page.locator(".vn-home-subject summary").first().click();
+  await page.locator(".vn-home-topic").first().click();
+  await page.getByRole("button",{name:"Continue to Quiz Setup"}).click();
+  await page.locator(".section-card").first().waitFor();
+  assert.ok(page.url().includes("mode=student"));
+  assert.ok(await page.locator(".config-practice input").isChecked(),"Account practice defaults on");
+  await page.locator(".difficulty-level-0 button[title='Increase']").first().click();
+  const sync=page.waitForRequest(req=>req.url().endsWith("/api/auth/practice-progress")&&req.method()==="POST");
+  await page.getByRole("button",{name:"Start Quiz",exact:true}).click();
+  await page.waitForURL("**/exam");
+  await sync;
+  assert.ok(progressRequests.length>0,"Account quiz must send progress to the study API");
   for(const [path,selector,expected] of [
    ["/",".vn-student-home","Start a New Practice Quiz"],["/dashboard",".sd-tools","Detailed Analysis"],["/login",".vn-benefits","Secure Account"],["/signup",".vn-panel","Create Account"],["/profile",".vn-profile-identity","Sample Student"],["/history",".sd-history-card","Practice Quiz"],["/wrong-questions",".vn-wrong-card","Which number"],["/bookmarks",".vn-wrong-card","Which number"],["/revision",".sr-card","Numbers"],["/mock-test",".vn-patterns","JKSSB JA"],["/analytics",".pa-answer","Correct"],["/resume",".vn-resume-card","Mock Test"]
   ]){
