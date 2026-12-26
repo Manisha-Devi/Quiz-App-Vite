@@ -26,3 +26,5 @@ export function createProgressSync(attemptId,questionIds,initialVersion=0){
   queue=job.catch(()=>{});return job;
  }};
 }
+
+export async function sessionFingerprint(value=studentToken()){if(!value)return null;return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value))),x=>x.toString(16).padStart(2,"0")).join("");}
