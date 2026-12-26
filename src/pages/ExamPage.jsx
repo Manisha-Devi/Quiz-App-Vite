@@ -465,7 +465,7 @@ function ExamPage() {
 
   // Tab visibility detection for warnings (only in exam mode)
   useEffect(() => {
-    if (practiceMode) return;
+    if (practiceMode || examMeta.mock) return;
 
     const handleVisibilityChange = () => {
       if (document.hidden) {
@@ -494,7 +494,7 @@ function ExamPage() {
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [practiceMode, answers, review, navigate]);
+  }, [practiceMode, answers, review, navigate, examMeta.mock]);
 
   // Prevent browser back button and redirect to UploadPage
   useEffect(() => {
@@ -538,6 +538,7 @@ function ExamPage() {
   }, [timeLeft, practiceMode, timeWarningDismissed, halfTimeWarningDismissed, quarterTimeWarningDismissed, EXAM_DURATION]);
 
   const handleOption = useCallback(idx => {
+    if(examMeta.mock&&(submitting.current||Date.now()>=examMeta.startedAt+examMeta.mock.duration*60000))return;
     setAnswers(a => {
       // Clicking the selected option again clears only this answer.
       if (idx === undefined || a[current] === idx) {
@@ -547,9 +548,9 @@ function ExamPage() {
       }
       return { ...a, [current]: idx };
     });
-  }, [current]);
+  }, [current,examMeta]);
 
-  const toggleReview = useCallback(() => setReview(r => ({ ...r, [current]: !r[current] })), [current]);
+  const toggleReview = useCallback(() => {if(examMeta.mock&&(!examMeta.mock.review||submitting.current||Date.now()>=examMeta.startedAt+examMeta.mock.duration*60000))return;setReview(r=>({...r,[current]:!r[current]}));}, [current,examMeta]);
 
   const handleNext = useCallback(() => {
     if (current === questions.length - 1) {
@@ -590,7 +591,10 @@ function ExamPage() {
     }
   }, [answers, review, navigate, questions, current, practiceMode, examMeta,fiftyFiftyUsed]);
 
+  useEffect(()=>{if(examReady&&examMeta.mock&&timeLeft===0&&!submitting.current)handleSubmit(true);},[examReady,examMeta.mock,timeLeft,handleSubmit]);
+
   const handleClear = useCallback(() => {
+    if(examMeta.mock&&(submitting.current||Date.now()>=examMeta.startedAt+examMeta.mock.duration*60000))return;
     setAnswers(a => { const c = { ...a }; delete c[current]; return c; });
     setReview(r => { const c = { ...r }; delete c[current]; return c; });
     // Don't clear fiftyFiftyUsed - it should remain used even after clearing response
@@ -598,7 +602,7 @@ function ExamPage() {
     if (window.clearQuestionStates) {
       window.clearQuestionStates();
     }
-  }, [current]);
+  }, [current,examMeta]);
 
   useEffect(() => {
     const handler = (e) => {
@@ -642,7 +646,7 @@ function ExamPage() {
         // Submit Test
         handleSubmit(false);
       }
-      if (e.key === '5' && !practiceMode) {
+      if (e.key === '5' && !practiceMode && !examMeta.mock) {
         // Activate 50/50 lifeline in exam mode
         if (window.triggerFiftyFifty) {
           window.triggerFiftyFifty();
@@ -769,6 +773,8 @@ function ExamPage() {
   }, [timeLeft, practiceMode, EXAM_DURATION]);
 
   const confirmSubmit = useCallback(async () => {
+    if(submitting.current)return;
+    submitting.current=true;
     setShowSubmitModal(false);
 
     try {
@@ -970,6 +976,8 @@ function ExamPage() {
                   isBoldMode={isBoldMode}
                   swipeHandlers={swipeHandlers}
                   practiceMode={practiceMode}
+                  mockMode={!!examMeta.mock}
+                  allowReview={!examMeta.mock||examMeta.mock.review}
                   onClear={handleClear}
                   fiftyFiftyUsed={fiftyFiftyUsed[current]}
                   onFiftyFiftyUse={(hiddenOptions) => setFiftyFiftyUsed(prev => ({ ...prev, [current]: hiddenOptions }))}
