@@ -9,7 +9,6 @@ import dataManager from '../utils/dataManager';
 const QuestionExtractorPage = () => {
   const navigate = useNavigate();
   const [isDarkMode, setIsDarkMode] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
   const [files, setFiles] = useState([]);
   const [extractedQuestions, setExtractedQuestions] = useState([]);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -22,7 +21,6 @@ const QuestionExtractorPage = () => {
       try {
         const settings = await dataManager.getUserSettings();
         setIsDarkMode(settings.darkMode || false);
-        setIsFullscreen(settings.isFullscreen || false);
       } catch (error) {
         console.error('Error loading settings:', error);
       }
@@ -30,7 +28,7 @@ const QuestionExtractorPage = () => {
     loadSettings();
   }, [dataManager]);
 
-  // Apply theme and fullscreen
+  // Apply theme
   useEffect(() => {
     if (isDarkMode) {
       document.documentElement.classList.add('dark-mode');
@@ -55,27 +53,12 @@ const QuestionExtractorPage = () => {
     }
   }, [isDarkMode, dataManager]);
 
-  const toggleFullscreen = () => {
-    if (isFullscreen) {
-      if (document.exitFullscreen) {
-        document.exitFullscreen();
-      }
-    } else {
-      if (document.documentElement.requestFullscreen) {
-        document.documentElement.requestFullscreen();
-      }
-    }
-  };
 
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyPress = (e) => {
       if (e.key === 'M' || e.key === 'm') {
         toggleDarkMode();
-      }
-      if (e.key === 'F11') {
-        e.preventDefault();
-        toggleFullscreen();
       }
     };
 
@@ -471,18 +454,6 @@ const QuestionExtractorPage = () => {
         )}
       </div>
 
-      {/* Fullscreen Button */}
-      <div className="fullscreen-btn-container">
-        <button 
-          className="fullscreen-btn" 
-          onClick={toggleFullscreen}
-          title="Toggle Fullscreen (F11)"
-        >
-          <span className="fullscreen-icon">
-            {isFullscreen ? '🗗' : '🗖'}
-          </span>
-        </button>
-      </div>
     </div>
   );
 };

@@ -13,18 +13,9 @@ import { storeData, getData, openDb } from '../utils/indexedDB';
 
 function ExamPage() {
   const navigate = useNavigate();
-  const [isFullscreen, setIsFullscreen] = useState(false); // Track fullscreen state
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [isBoldMode, setIsBoldMode] = useState(false);
 
-  const toggleFullscreen = () => {
-    if (isFullscreen) {
-      document.exitFullscreen();
-    } else {
-      document.documentElement.requestFullscreen();
-    }
-    setIsFullscreen(!isFullscreen);
-  };
 
   const toggleDarkMode = async () => {
     const newDarkMode = !isDarkMode;
@@ -697,14 +688,10 @@ function ExamPage() {
           drawingOverlay.click();
         }
       }
-      if (e.key.toLowerCase() === 'f') {
-        // Toggle fullscreen
-        toggleFullscreen();
-      }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [current, questions.length, toggleDarkMode, toggleBoldMode, handleClear, enableDrawing, toggleFullscreen, goNext, goPrev, fiftyFiftyUsed, handleOption, practiceMode, toggleReview, handleNext, handleSubmit]);
+  }, [current, questions.length, toggleDarkMode, toggleBoldMode, handleClear, enableDrawing, goNext, goPrev, fiftyFiftyUsed, handleOption, practiceMode, toggleReview, handleNext, handleSubmit]);
 
   // Memoize image injection for performance
   const [imageMap, setImageMap] = useState({});
@@ -864,16 +851,14 @@ function ExamPage() {
           storedPracticeMode,
           storedDrawing,
           storedDarkMode,
-          storedBoldMode,
-          storedFullscreen
+          storedBoldMode
         ] = await Promise.all([
           dataManager.getExamData('finalQuiz'),
           dataManager.getUserSetting('quizTime', 60),
           dataManager.getUserSetting('practiceMode', false),
           dataManager.getUserSetting('enableDrawing', true),
           dataManager.getUserSetting('darkMode', false),
-          dataManager.getUserSetting('boldMode', false),
-          dataManager.getUserSetting('isFullscreen', false)
+          dataManager.getUserSetting('boldMode', false)
         ]);
 
         // Update your component's state with the loaded data
@@ -909,9 +894,6 @@ function ExamPage() {
             document.body.classList.remove('bold-mode');
           }
         }
-        if (storedFullscreen !== undefined) {
-          setIsFullscreen(storedFullscreen);
-        }
       } catch (error) {
         console.error('Error loading data from IndexedDB:', error);
       }
@@ -933,7 +915,7 @@ function ExamPage() {
 
   return (
     <>
-      <div className={`exam-ui ${isFullscreen ? 'fullscreen' : ''} ${isDarkMode ? 'dark-mode' : ''}`}>
+      <div className={`exam-ui ${isDarkMode ? 'dark-mode' : ''}`}>
 
           <div className="exam-ui">
             <header className="exam-header">
@@ -1066,11 +1048,6 @@ function ExamPage() {
           </div>
 
         {enableDrawing && <DrawingOverlay />}
-        <div className="fullscreen-btn-container">
-          <button className="fullscreen-btn" onClick={toggleFullscreen} title={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}>
-            <span className="fullscreen-icon">{isFullscreen ? "⤲" : "⛶"}</span>
-          </button>
-        </div>
 
         {/* Custom Submit Confirmation Modal */}
         {showSubmitModal && (
