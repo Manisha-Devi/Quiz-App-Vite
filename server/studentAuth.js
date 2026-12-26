@@ -2,7 +2,7 @@ import express from "express";
 import { randomUUID } from "node:crypto";
 import { hashPassword, verifyPassword, newSessionToken, digestSessionToken } from "./studentSecurity.js";
 
-export function createStudentAuthRouter(db, { sendMail } = {}) {
+export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) {
   const router = express.Router();
   const attempts = new Map();
   const fail = (res, status, error) => res.status(status).json({error});
@@ -141,12 +141,25 @@ export function createStudentAuthRouter(db, { sendMail } = {}) {
   router.post("/complete-practice",async(req,res)=>{
     const {attemptId,version}=req.body||{};
     if(!validId(attemptId)||!Number.isSafeInteger(version)||version<1) return fail(res,400,"Invalid attempt.");
-    const result=await db.transact(data=>{
+    const result=await db.transact(async data=>{
       const id=req.student.id, history=data.quizHistory[id]??={};
       if(history[attemptId]) return history[attemptId];
       const progress=data.activeExams[id]?.[attemptId];
       if(!progress||progress.version!==version) return null;
       const record={attemptId,mode:"practice",questionIds:progress.questionIds,answers:progress.answers,optionOrders:progress.optionOrders??null,canonicalAnswers:progress.canonicalAnswers??null,total:progress.questionIds.length,answered:progress.answers.filter(a=>a!==null).length,completedAt:Date.now(),scoreVerified:false};
+      if(lookupQuestions && progress.optionOrders && progress.canonicalAnswers){
+        const questions=await lookupQuestions(progress.questionIds);
+        if(questions.every((q,i)=>q&&q.options.length===progress.optionOrders[i].length&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.options.length)){
+          let correct=0,wrong=0,skipped=0;
+          questions.forEach((q,i)=>{
+            const a=progress.canonicalAnswers[i];
+            if(a===null)skipped++;
+            else if(a===q.answer)correct++;
+            else wrong++;
+          });
+          Object.assign(record,{correct,wrong,skipped,accuracy:correct+wrong?Math.round(correct/(correct+wrong)*10000)/100:0,scorePercent:Math.round(correct/questions.length*10000)/100,scoreVerified:true});
+        }
+      }
       history[attemptId]=record;
       delete data.activeExams[id][attemptId];
       return record;
