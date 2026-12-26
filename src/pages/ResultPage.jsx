@@ -629,8 +629,10 @@ function ResultPage() {
 
       {/* Fullscreen Button Container */}
       <div className="fullscreen-btn-container">
-        <button className="fullscreen-btn" onClick={toggleFullscreen} title={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}>
-          <span className="fullscreen-icon">{isFullscreen ? "⤲" : "⛶"}</span>
+        <button type="button" className="fullscreen-btn" onClick={toggleFullscreen} title={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"} aria-label={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}>
+          <svg className="fullscreen-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d={isFullscreen ? "M9 3v6H3m12-6v6h6M9 21v-6H3m12 6v-6h6" : "M9 3H3v6m12-6h6v6M9 21H3v-6m12 6h6v-6"}/>
+          </svg>
         </button>
       </div>
     </div>

@@ -2740,7 +2740,7 @@
 .result-page .action-buttons .btn-primary,
 .result-page .action-buttons .btn-secondary {
   display:flex; align-items:center; justify-content:center; gap:8px;
-  box-sizing:border-box; min-width:0; width:100%; min-height:48px;
+  box-sizing:border-box; min-width:0; width:100%; max-width:none; min-height:48px;
   margin:0; padding:12px 8px; border:0; border-radius:0;
   color:var(--action-ink); font:inherit; font-size:14px; font-weight:600; line-height:1.3;
   text-shadow:none; box-shadow:none; transform:none;
@@ -2758,4 +2758,30 @@
 }
 @media(prefers-reduced-motion:reduce) {
   .result-page .action-buttons button { transition:none; }
+}
+
+
+/* Ensure connected actions fill both grid columns despite legacy mobile width caps. */
+.result-page .action-buttons .btn-primary,
+.result-page .action-buttons .btn-secondary {
+  max-width:none; justify-self:stretch;
+}
+
+/* Keep the floating fullscreen control legible in both themes. */
+.result-page .fullscreen-btn {
+  display:grid; place-items:center; box-sizing:border-box;
+  width:34px; height:38px; padding:7px;
+  background:#ede9fe; color:#5144bb; border:1px solid #d8cdf5;
+  border-radius:8px; box-shadow:none; backdrop-filter:none;
+}
+.result-page.dark-mode .fullscreen-btn {
+  background:#34303f; color:#c4b5fd; border-color:#655481;
+}
+.result-page .fullscreen-btn .fullscreen-icon {
+  display:block; width:18px; height:18px;
+}
+.result-page .fullscreen-btn:hover { filter:brightness(.95); transform:none; }
+.result-page .fullscreen-btn:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+@media(prefers-reduced-motion:reduce) {
+  .result-page .fullscreen-btn { transition:none; }
 }
