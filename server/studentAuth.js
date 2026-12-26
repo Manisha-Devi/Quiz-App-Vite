@@ -136,6 +136,22 @@ export function createStudentAuthRouter(db, { sendMail } = {}) {
     if(!result) return fail(res,409,"Progress conflict or limit reached.");
     res.json({progress:result});
   });
+  router.post("/complete-practice",async(req,res)=>{
+    const {attemptId,version}=req.body||{};
+    if(!validId(attemptId)||!Number.isSafeInteger(version)||version<1) return fail(res,400,"Invalid attempt.");
+    const result=await db.transact(data=>{
+      const id=req.student.id, history=data.quizHistory[id]??={};
+      if(history[attemptId]) return history[attemptId];
+      const progress=data.activeExams[id]?.[attemptId];
+      if(!progress||progress.version!==version) return null;
+      const record={attemptId,mode:"practice",questionIds:progress.questionIds,answers:progress.answers,total:progress.questionIds.length,answered:progress.answers.filter(a=>a!==null).length,completedAt:Date.now(),scoreVerified:false};
+      history[attemptId]=record;
+      delete data.activeExams[id][attemptId];
+      return record;
+    });
+    if(!result)return fail(res,409,"Save latest progress before submitting.");
+    res.json({record:result});
+  });
   router.post("/discard-practice",async(req,res)=>{
     const id=req.body?.attemptId;
     if(!validId(id)) return fail(res,400,"Invalid attempt.");
