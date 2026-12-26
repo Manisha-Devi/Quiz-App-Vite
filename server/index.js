@@ -3,6 +3,8 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import express from "express";
+import { openStudentDatabase } from "./studentDatabase.js";
+import { createStudentAuthRouter } from "./studentAuth.js";
 import { createQuestionBankService } from "./questionBank.js";
 import { createBackupHandler } from "./backup.js";
 
@@ -30,7 +32,7 @@ app.use("/api", (request, response, next) => {
   if (origin && allowedOrigins.has(origin)) {
     response.set("Access-Control-Allow-Origin", origin);
     response.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-    response.set("Access-Control-Allow-Headers", "Content-Type");
+    response.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
     if (request.method === "OPTIONS") return response.sendStatus(204);
   } else if (origin && request.method === "OPTIONS") {
     return response.sendStatus(403);
@@ -38,6 +40,17 @@ app.use("/api", (request, response, next) => {
   next();
 });
 app.use(express.json({ limit: "15mb" }));
+
+// Opt-in only: use a private persistent directory outside the question-bank backup tree.
+if (process.env.STUDENT_DB_DIR) {
+  const privateDir = path.resolve(process.env.STUDENT_DB_DIR);
+  for (const root of [dataDirectory, bundledJsonDirectory, resourceDirectory]) {
+    const relative = path.relative(path.resolve(root), privateDir);
+    if (!relative || (!relative.startsWith(".." + path.sep) && relative !== ".." && !path.isAbsolute(relative))) throw new Error("Student database must be outside question-bank backup directories");
+  }
+  const studentDb = await openStudentDatabase(privateDir);
+  app.use("/api/auth", createStudentAuthRouter(studentDb));
+}
 
 app.get("/api/health", (_request, response) => {
   response.set("Cache-Control", "no-store");
