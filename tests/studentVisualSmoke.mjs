@@ -19,7 +19,7 @@ try{
    const url=new URL(route.request().url()),path=url.pathname;
    if(route.request().method()==="OPTIONS")return route.fulfill({status:204,headers});
    const responses={
-    "/api/auth/me":{user},"/api/auth/settings":{settings:settings(dark)},"/api/auth/devices":{devices:[]},
+    "/api/auth/login":{user,token:"visual-smoke-token"},"/api/auth/me":{user},"/api/auth/settings":{settings:settings(dark)},"/api/auth/devices":{devices:[]},
     "/api/auth/study":study,"/api/auth/revision":{items:[{questionId:qid,stage:1,status:"due",calendarStatus:"today",dueAt:now-1000,question}],counts:{today:1,overdue:0,upcoming:0,completed:0}},
     "/api/auth/bookmarks":{total:1,items:[{questionId:qid,question,savedAt:now}]},
     "/api/auth/wrong-questions":{total:1,items:[{questionId:qid,question,wrongCount:2,mastered:false,lastWrongAnswer:0}]},
@@ -38,9 +38,14 @@ try{
   assert.equal(await page.locator(".vn-bottom-layout").count(),0,"Guest Quick Practice must have no bottom clearance");
   assert.equal(await page.locator(".vn-student-home").count(),0,"Guest must use original home");
   await page.screenshot({path:"visual-smoke/"+device+"-"+(dark?"dark":"light")+"-guest.png",fullPage:true});
-  // Sign-in restores the student-only experience.
-  await page.evaluate(()=>localStorage.setItem("vidyaneer.student.session","visual-smoke-token"));
-  await page.reload();
+  // Submit the actual login form instead of injecting a session to check routing.
+  await page.getByRole("navigation",{name:"Student navigation"}).count();
+  await page.goto("http://127.0.0.1:4173/login");
+  await page.evaluate(()=>{localStorage.removeItem("vidyaneer.student.session");sessionStorage.removeItem("vidyaneer.student.session");});
+  await page.getByLabel("Email",{exact:true}).fill("student@example.test");
+  await page.locator("input[type=password]").fill("visual-test-password");
+  await page.getByRole("button",{name:"Login",exact:true}).click();
+  await page.waitForURL("http://127.0.0.1:4173/");
   await page.locator(".vn-student-home").waitFor({state:"visible"});
   await page.locator(".vn-home-subject summary").first().click();
   await page.locator(".vn-home-topic input").first().check();
