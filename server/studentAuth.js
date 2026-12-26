@@ -123,15 +123,17 @@ export function createStudentAuthRouter(db, { sendMail } = {}) {
     res.sendStatus(204);
   });
   router.post("/practice-progress",async(req,res)=>{
-    const {attemptId,questionIds,answers,currentIndex,version}=req.body||{};
+    const {attemptId,questionIds,answers,currentIndex,version,optionOrders}=req.body||{};
     if(!validId(attemptId)||!Array.isArray(questionIds)||questionIds.length<1||questionIds.length>500||!questionIds.every(validId)||new Set(questionIds).size!==questionIds.length||!Array.isArray(answers)||answers.length!==questionIds.length||!answers.every(a=>a===null||(Number.isInteger(a)&&a>=0&&a<20))||!Number.isInteger(currentIndex)||currentIndex<0||currentIndex>=questionIds.length||!Number.isSafeInteger(version)||version<0) return fail(res,400,"Invalid practice progress.");
+    if(optionOrders!==undefined && (!Array.isArray(optionOrders)||optionOrders.length!==questionIds.length||!optionOrders.every((order,i)=>Array.isArray(order)&&order.length>=2&&order.length<=20&&new Set(order).size===order.length&&order.every(n=>Number.isInteger(n)&&n>=0&&n<order.length)&&(answers[i]===null||answers[i]<order.length))))return fail(res,400,"Invalid option order.");
     const result=await db.transact(data=>{
       const id=req.student.id, records=data.activeExams[id]??={};
       if(data.quizHistory[id]?.[attemptId]) return null;
       const previous=records[attemptId];
       if((previous?.version??0)!==version || (previous&&JSON.stringify(previous.questionIds)!==JSON.stringify(questionIds))) return null;
+      if(previous&&JSON.stringify(previous.optionOrders??null)!==JSON.stringify(optionOrders??null))return null;
       if(!previous&&Object.keys(records).length>=50) return null;
-      return records[attemptId]={attemptId,questionIds,answers,currentIndex,version:version+1,updatedAt:Date.now(),mode:"practice"};
+      return records[attemptId]={attemptId,questionIds,answers,optionOrders:optionOrders??null,canonicalAnswers:optionOrders?answers.map((a,i)=>a===null?null:optionOrders[i][a]):null,currentIndex,version:version+1,updatedAt:Date.now(),mode:"practice"};
     });
     if(!result) return fail(res,409,"Progress conflict or limit reached.");
     res.json({progress:result});
@@ -144,7 +146,7 @@ export function createStudentAuthRouter(db, { sendMail } = {}) {
       if(history[attemptId]) return history[attemptId];
       const progress=data.activeExams[id]?.[attemptId];
       if(!progress||progress.version!==version) return null;
-      const record={attemptId,mode:"practice",questionIds:progress.questionIds,answers:progress.answers,total:progress.questionIds.length,answered:progress.answers.filter(a=>a!==null).length,completedAt:Date.now(),scoreVerified:false};
+      const record={attemptId,mode:"practice",questionIds:progress.questionIds,answers:progress.answers,optionOrders:progress.optionOrders??null,canonicalAnswers:progress.canonicalAnswers??null,total:progress.questionIds.length,answered:progress.answers.filter(a=>a!==null).length,completedAt:Date.now(),scoreVerified:false};
       history[attemptId]=record;
       delete data.activeExams[id][attemptId];
       return record;
