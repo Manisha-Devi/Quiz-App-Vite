@@ -208,6 +208,21 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
     if(!result)return fail(res,409,"Save latest progress before submitting.");
     res.json({record:result});
   });
+  router.get("/practice-resume/:attemptId",async(req,res)=>{
+    const attemptId=req.params.attemptId;
+    if(!validId(attemptId))return fail(res,400,"Invalid attempt.");
+    const data=await db.read();
+    const progress=data.activeExams[req.student.id]?.[attemptId];
+    if(!progress)return fail(res,404,"Practice attempt not found.");
+    if(!lookupQuestions||!progress.optionOrders)return fail(res,409,"Original option order unavailable.");
+    const questions=await lookupQuestions(progress.questionIds);
+    if(!questions.every((q,i)=>q&&Array.isArray(q.options)&&q.options.length===progress.optionOrders[i].length))return fail(res,409,"Original questions unavailable or changed.");
+    const snapshot=questions.map((q,i)=>{
+      const order=progress.optionOrders[i];
+      return {...q,questionId:progress.questionIds[i],originalOptionIndices:order,options:order.map(index=>q.options[index]),answer:order.indexOf(q.answer)};
+    });
+    res.json({progress,questions:snapshot});
+  });
   router.post("/discard-practice",async(req,res)=>{
     const id=req.body?.attemptId;
     if(!validId(id)) return fail(res,400,"Invalid attempt.");
