@@ -1,13 +1,16 @@
 import dataManager from "../utils/dataManager";
-const base=(import.meta.env.VITE_API_BASE_URL||"").replace(/\/$/,"");
+const base=(import.meta.env.VITE_API_BASE_URL||"https://vidyaneer.onvoroa.com").replace(/\/$/,"");
 const key="vidyaneer.student.session";
 export function studentToken(){return sessionStorage.getItem(key)||localStorage.getItem(key);}
 export async function studyRequest(path,body,expectedToken=studentToken()){
  if(!expectedToken||studentToken()!==expectedToken) throw new Error("Student session changed");
  const response=await fetch(base+"/api/auth/"+path,{method:body===undefined?"GET":"POST",headers:{"Authorization":"Bearer "+expectedToken,"Content-Type":"application/json"},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(15000)});
  if(studentToken()!==expectedToken) throw new Error("Student session changed");
- if(!response.ok){const error=new Error("Study sync failed ("+response.status+")");error.status=response.status;throw error;}
- return response.status===204?null:response.json();
+ const isJson=response.headers.get("content-type")?.includes("application/json");
+ if(!response.ok){const detail=isJson?await response.json().catch(()=>null):null;const error=new Error(detail?.error||"Study sync failed ("+response.status+")");error.status=response.status;throw error;}
+ if(response.status===204)return null;
+ if(!isJson)throw new Error("Student service returned an invalid response. Check server deployment.");
+ return response.json();
 }
 export const loadStudy=()=>studyRequest("study");
 export const saveBookmark=(questionId,saved)=>studyRequest("bookmarks",{questionId,saved});
