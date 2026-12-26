@@ -85,7 +85,7 @@ function ExamPage() {
   const cloudSync = useRef(null);
   const submitting = useRef(false);
   const pendingSyncTimer = useRef(null);
-  const [,setSyncStatus]=useState('');
+  const [syncStatus,setSyncStatus]=useState('');
   const [questions, setQuestions] = useState([]);
   const [current, setCurrent] = useState(0);
   const [review, setReview] = useState({});
@@ -434,16 +434,33 @@ function ExamPage() {
   useEffect(()=>{
     if(!examReady||!practiceMode||!cloudSync.current||submitting.current)return;
     const sync=cloudSync.current;
-    const timer=setTimeout(()=>{
+    let active=true,running=false,retry=null,delay=2000;
+    const save=async()=>{
+      if(!active||running||submitting.current)return;
+      if(!navigator.onLine){setSyncStatus('Offline — local progress');return;}
+      running=true;
       setSyncStatus('Saving');
-      sync.save(questions.map((_,i)=>Number.isInteger(answers[i])?answers[i]:null),current,questions.map((_,i)=>!!review[i]),questions.map((_,i)=>!!fiftyFiftyUsed[i]),questions.map((_,i)=>Array.isArray(fiftyFiftyUsed[i])?fiftyFiftyUsed[i]:null)).then(async progress=>{
+      try{
+        const progress=await sync.save(questions.map((_,i)=>Number.isInteger(answers[i])?answers[i]:null),current,questions.map((_,i)=>!!review[i]),questions.map((_,i)=>!!fiftyFiftyUsed[i]),questions.map((_,i)=>Array.isArray(fiftyFiftyUsed[i])?fiftyFiftyUsed[i]:null));
         const meta=await dataManager.getExamData('examMeta');
-        if(meta?.studentAttemptId===progress.attemptId)await dataManager.setExamData('examMeta',{...meta,studentVersion:progress.version});
-        setSyncStatus('Saved');
-      }).catch(()=>setSyncStatus('Not synced'));
-    },700);
+        if(meta?.studentAttemptId===progress.attemptId&&(meta.studentVersion||0)<progress.version)await dataManager.setExamData('examMeta',{...meta,studentVersion:progress.version});
+        if(active)setSyncStatus('Saved');
+      }catch(error){
+        if(!active)return;
+        if(error.status===409||error.message==="Reload saved progress before syncing"){setSyncStatus('Conflict — local progress retained');return;}
+        if(error.status&&error.status<500&&error.status!==429){setSyncStatus('Sync blocked — local progress retained');return;}
+        if(error.message==="Student session changed"){setSyncStatus('Session changed — local progress retained');return;}
+        setSyncStatus('Not synced — retry pending');
+        retry=setTimeout(save,delay);delay=Math.min(delay*2,60000);
+      }finally{running=false;}
+    };
+    const online=()=>{clearTimeout(retry);save();};
+    const offline=()=>setSyncStatus('Offline — local progress');
+    const timer=setTimeout(save,700);
     pendingSyncTimer.current=timer;
-    return ()=>clearTimeout(timer);
+    window.addEventListener('online',online);
+    window.addEventListener('offline',offline);
+    return ()=>{active=false;clearTimeout(timer);clearTimeout(retry);window.removeEventListener('online',online);window.removeEventListener('offline',offline);};
   },[examReady,practiceMode,questions,answers,current,review,fiftyFiftyUsed]);
 
   // Tab visibility detection for warnings (only in exam mode)
@@ -936,6 +953,7 @@ function ExamPage() {
 
             <div className="exam-main-layout">
               <div className="exam-left">
+                {syncStatus&&<small role="status">{syncStatus}</small>}
                 <StudentBookmark questionId={q.questionId} />
                 <QuestionViewer
                   question={q}
