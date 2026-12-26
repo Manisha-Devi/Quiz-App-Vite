@@ -646,14 +646,16 @@ function SectionSetupPage() {
         {/* Quiz Configuration */}
         <div className="quiz-config-bar">
           <div className="config-title">
-            <span>⚙️</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h5m4 0h7M4 17h9m4 0h3"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>
             <span>Configuration</span>
           </div>
 
           <div className="config-controls">
-            <div className="config-item">
-              <span className="config-icon">⏱️</span>
+            <div className="config-item config-duration">
+              <span className="config-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4M12 6V2m0 12 3-3m4-6 2 2"/></svg></span>
+              <label htmlFor="config-exam-duration" className="config-duration-label">Exam Duration</label>
               <input
+                id="config-exam-duration"
                 type="number"
                 min="1"
                 max="300"
@@ -663,53 +665,30 @@ function SectionSetupPage() {
               />
               <span className="config-unit">min</span>
             </div>
-
-            <div className="config-item">
-              <span className="config-icon">🎯</span>
-              <label className="config-checkbox">
-                <input
-                  type="checkbox"
-                  checked={practiceMode}
-                  onChange={(e) => setPracticeMode(e.target.checked)}
-                />
-                <span className="checkbox-custom"></span>
-                <span className="config-label">Practice</span>
-              </label>
-            </div>
-
-            <div className="config-item">
-              <span className="config-icon">✏️</span>
-              <label className="config-checkbox">
-                <input
-                  type="checkbox"
-                  checked={enableDrawing}
-                  onChange={(e) => setEnableDrawing(e.target.checked)}
-                />
-                <span className="checkbox-custom"></span>
-                <span className="config-label">Drawing</span>
-              </label>
-            </div>
-
-            <div className="config-item">
-              <span className="config-icon">🔀</span>
-              <label className="config-checkbox">
-                <input type="checkbox" checked={shuffleOptions} onChange={(e) => setShuffleOptions(e.target.checked)} />
-                <span className="checkbox-custom"></span>
-                <span className="config-label">Shuffle</span>
-              </label>
-            </div>
-            <div className="config-item">
-              <span className="config-icon">🔄</span>
-              <label className="config-checkbox">
-                <input
-                  type="checkbox"
-                  checked={retryMode}
-                  onChange={(e) => setRetryMode(e.target.checked)}
-                />
-                <span className="checkbox-custom"></span>
-                <span className="config-label">Retry</span>
-              </label>
-            </div>
+            <label className="config-item config-checkbox config-card config-practice">
+              <span className="config-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>
+              <span className="config-label">Practice</span>
+              <input type="checkbox" checked={practiceMode} onChange={(e) => setPracticeMode(e.target.checked)} />
+              <span className="checkbox-custom" aria-hidden="true"></span>
+            </label>
+            <label className="config-item config-checkbox config-card config-drawing">
+              <span className="config-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15l-1 6Z"/></svg></span>
+              <span className="config-label">Drawing</span>
+              <input type="checkbox" checked={enableDrawing} onChange={(e) => setEnableDrawing(e.target.checked)} />
+              <span className="checkbox-custom" aria-hidden="true"></span>
+            </label>
+            <label className="config-item config-checkbox config-card config-shuffle">
+              <span className="config-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c5 0 7-12 12-12h3m-4-4 4 4-4 4"/></svg></span>
+              <span className="config-label">Shuffle</span>
+              <input type="checkbox" checked={shuffleOptions} onChange={(e) => setShuffleOptions(e.target.checked)} />
+              <span className="checkbox-custom" aria-hidden="true"></span>
+            </label>
+            <label className="config-item config-checkbox config-card config-retry">
+              <span className="config-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L3 9m0-6v6h6M4 13a8 8 0 0 0 14 5l3-3m0 6v-6h-6"/></svg></span>
+              <span className="config-label">Retry</span>
+              <input type="checkbox" checked={retryMode} onChange={(e) => setRetryMode(e.target.checked)} />
+              <span className="checkbox-custom" aria-hidden="true"></span>
+            </label>
           </div>
         </div>
 
