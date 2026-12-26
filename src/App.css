@@ -64,11 +64,28 @@
 /* Never cover the exam navigator or modal controls. */
 .App:has(.exam-right.open) > .vn-fullscreen-control { z-index:19; }
 
-/* Auto-hide the floating fullscreen control without blocking underlying quiz content. */
-.App > .vn-fullscreen-control { opacity:1; transition:opacity 180ms ease; }
-.App > .vn-fullscreen-control.vn-fullscreen-hidden { opacity:0; pointer-events:none; }
-/* Keyboard users can still tab to the button and reveal its focus indicator. */
-.App > .vn-fullscreen-control.vn-fullscreen-hidden:has(.vn-fullscreen-button:focus-visible) { opacity:1; pointer-events:auto; }
-@media(prefers-reduced-motion:reduce) {
- .App > .vn-fullscreen-control { transition:none; }
+/* Collapse into a dedicated, discreet edge handle after three seconds. */
+.App > .vn-fullscreen-control { opacity:1; }
+.vn-fullscreen-handle { display:none; }
+.App > .vn-fullscreen-control.vn-fullscreen-hidden:not(:has(.vn-fullscreen-button:focus-visible)) {
+ right:env(safe-area-inset-right,0px);
+}
+.vn-fullscreen-hidden:not(:has(.vn-fullscreen-button:focus-visible)) > .vn-fullscreen-button,
+.vn-fullscreen-hidden:not(:has(.vn-fullscreen-button:focus-visible)) > .vn-fullscreen-message {
+ display:none;
+}
+.vn-fullscreen-hidden:not(:has(.vn-fullscreen-button:focus-visible)) > .vn-fullscreen-handle {
+ display:flex; justify-content:flex-end; align-items:center;
+ box-sizing:border-box; width:24px; height:44px; padding:0; margin:0;
+ background:transparent; border:0; cursor:pointer; touch-action:manipulation;
+}
+.vn-fullscreen-handle > span {
+ display:block; width:6px; height:30px; border-radius:5px 0 0 5px;
+ background:var(--vn-fs-ink); opacity:.36;
+}
+.vn-fullscreen-handle:hover > span,.vn-fullscreen-handle:focus-visible > span { opacity:.85; }
+.vn-fullscreen-handle:focus-visible { outline:2px solid var(--vn-fs-ink); outline-offset:-2px; }
+@media(prefers-reduced-motion:no-preference) {
+ .vn-fullscreen-control:not(.vn-fullscreen-hidden) > .vn-fullscreen-button { animation:vn-fullscreen-reveal 180ms ease-out; }
+ @keyframes vn-fullscreen-reveal { from {opacity:0;transform:translateX(5px);} to {opacity:1;transform:translateX(0);} }
 }
