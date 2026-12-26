@@ -1,0 +1,40 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import express from "express";
+import {once} from "node:events";
+import {createStudentAuthRouter} from "../server/studentAuth.js";
+test("mock deadline, section locks, isolation and idempotent scoring",async()=>{
+ let data=Object.fromEntries(["users","sessions","settings","quizHistory","questionProgress","bookmarks","wrongQuestions","revision","activeExams","dailyActivity","sync"].map(k=>[k,{}]));
+ const db={read:async()=>structuredClone(data),transact:async fn=>{const draft=structuredClone(data);const result=await fn(draft);data=draft;return result;}};
+ const lookupQuestions=async ids=>ids.map(questionId=>({questionId,options:["A","B"],answer:0,question:"Test"}));
+ const app=express();app.use(express.json());app.use("/auth",createStudentAuthRouter(db,{lookupQuestions}));
+ const server=app.listen(0,"127.0.0.1");await once(server,"listening");
+ const base="http://127.0.0.1:"+server.address().port+"/auth/";
+ const request=(path,body,token)=>fetch(base+path,{method:body===undefined?"GET":"POST",headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});
+ try{
+  const register=async email=>{const r=await request("register",{name:"Student",email,password:"long-test-password"});assert.equal(r.status,201);return r.json();};
+  const a=await register("a@example.com"),b=await register("b@example.com");
+  const config={questionIds:["q1","q2"],optionOrders:[[0,1],[0,1]],duration:2,marks:1,penalty:.25,pattern:"Custom",review:true,sections:[{count:1,minutes:1},{count:1,minutes:1}]};
+  assert.equal((await request("mock-start",{...config,sections:[{count:2,minutes:1}]},a.token)).status,400);
+  const start=await request("mock-start",config,a.token);assert.equal(start.status,200);
+  const {progress}=await start.json();assert.equal(progress.answerKey,undefined);
+  const attemptId=progress.attemptId;
+  const snapshot={attemptId,version:0,answers:[0,0],reviewFlags:[true,true],currentIndex:0,submit:false};
+  assert.equal((await request("mock-progress",snapshot,b.token)).status,409);
+  const first=await request("mock-progress",snapshot,a.token);assert.equal(first.status,200);
+  assert.deepEqual((await first.json()).progress.answers,[0,null]);
+  assert.equal((await request("mock-progress",snapshot,a.token)).status,409);
+  const owner=a.user.id;
+  data.activeExams[owner][attemptId].startedAt=Date.now()-65000;
+  data.activeExams[owner][attemptId].deadline=data.activeExams[owner][attemptId].startedAt+120000;
+  const finished=await request("mock-progress",{...snapshot,version:1,answers:[1,1],currentIndex:1,submit:true},a.token);assert.equal(finished.status,200);
+  const {record}=await finished.json();assert.deepEqual(record.answers,[0,1]);assert.equal(record.marks,.75);assert.equal(record.scorePercent,37.5);
+  assert.equal((await request("mock-progress",{...snapshot,version:1,submit:true},a.token)).status,200);
+  const second=(await (await request("mock-start",config,a.token)).json()).progress;
+  data.activeExams[owner][second.attemptId].startedAt=Date.now()-121000;
+  data.activeExams[owner][second.attemptId].deadline=data.activeExams[owner][second.attemptId].startedAt+120000;
+  const study=await (await request("study",undefined,a.token)).json();
+  assert.equal(study.activeExams.length,0);assert.equal(study.history.length,2);
+  assert.equal(study.history.find(r=>r.attemptId===second.attemptId).skipped,2);
+ }finally{await new Promise(resolve=>server.close(resolve));}
+});
