@@ -189,7 +189,7 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
   };
   const finishMock=(data,id,p,now)=>{
     const correct=p.answers.filter((a,i)=>a!==null&&a===p.answerKey[i]).length,answered=p.answers.filter(a=>a!==null).length,wrong=answered-correct,total=p.questionIds.length;
-    const marks=Number((correct*p.mock.marks-wrong*p.mock.penalty).toFixed(2)),maxMarks=total*p.mock.marks;
+    const marks=Number((correct*p.mock.marks-wrong*p.mock.penalty).toFixed(2)),maxMarks=Number((total*p.mock.marks).toFixed(2));
     const record={attemptId:p.attemptId,mode:"mock",questionIds:p.questionIds,optionOrders:p.optionOrders,answers:p.answers,canonicalAnswers:p.answers.map((a,i)=>a===null?null:p.optionOrders[i][a]),total,answered,correct,wrong,skipped:total-answered,marks,maxMarks,accuracy:answered?Math.round(correct/answered*10000)/100:0,scorePercent:Math.round(marks/maxMarks*10000)/100,scoreVerified:true,mock:p.mock,startedAt:p.startedAt,completedAt:Math.min(now,p.deadline),durationSeconds:Math.max(0,Math.round((Math.min(now,p.deadline)-p.startedAt)/1000))};
     if(Array.isArray(p.questionMeta)&&p.questionMeta.length===p.answers.length)Object.assign(record,summarizeQuestions(p.questionMeta,p.answers,p.answerKey));
     (data.quizHistory[id]??={})[p.attemptId]=record;delete data.activeExams[id][p.attemptId];return record;
@@ -197,7 +197,7 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
   const publicMock=p=>{const {answerKey,...rest}=p;return rest;};
   router.post("/mock-start",async(req,res)=>{
     const {questionIds,optionOrders,duration,marks,penalty,pattern,review,sections}=req.body||{};
-    if(!Array.isArray(questionIds)||!questionIds.length||questionIds.length>500||new Set(questionIds).size!==questionIds.length||!questionIds.every(validQuestionId)||!Array.isArray(optionOrders)||optionOrders.length!==questionIds.length||!Number.isInteger(duration)||duration<1||duration>300||![.5,1,2,4].includes(marks)||![0,.25,.5,1].includes(penalty)||typeof pattern!=="string"||pattern.length>100||typeof review!=="boolean")return fail(res,400,"Invalid mock configuration.");
+    if(!Array.isArray(questionIds)||!questionIds.length||questionIds.length>500||new Set(questionIds).size!==questionIds.length||!questionIds.every(validQuestionId)||!Array.isArray(optionOrders)||optionOrders.length!==questionIds.length||!Number.isInteger(duration)||duration<1||duration>300||!Number.isFinite(marks)||marks<=0||marks*questionIds.length<.5-1e-9||marks*questionIds.length>2000+1e-9||!Number.isFinite(penalty)||penalty<0||penalty>10||typeof pattern!=="string"||pattern.length>100||typeof review!=="boolean")return fail(res,400,"Invalid mock configuration.");
     if(!lookupQuestions)return fail(res,503,"Question bank unavailable.");
     const questions=await lookupQuestions(questionIds);
     if(!questions.every((q,i)=>q&&Array.isArray(q.options)&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.options.length&&Array.isArray(optionOrders[i])&&optionOrders[i].length===q.options.length&&new Set(optionOrders[i]).size===q.options.length&&optionOrders[i].every(n=>Number.isInteger(n)&&n>=0&&n<q.options.length)))return fail(res,409,"Question bank changed.");

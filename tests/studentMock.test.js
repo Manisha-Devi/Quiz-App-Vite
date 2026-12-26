@@ -16,6 +16,19 @@ test("mock deadline, section locks, isolation and idempotent scoring",async()=>{
   const a=await register("a@example.com"),b=await register("b@example.com");
   const config={questionIds:["q1","q2"],optionOrders:[[0,1],[0,1]],duration:2,marks:1,penalty:.25,pattern:"Custom",review:true,sections:[{count:1,minutes:1},{count:1,minutes:1}]};
   assert.equal((await request("mock-start",{...config,sections:[{count:2,minutes:1}]},a.token)).status,400);
+  // Custom card values must be accepted and validated by the scoring server.
+  for(const invalid of [{marks:0},{marks:1001},{marks:.1},{penalty:-.25},{penalty:10.25},{marks:"1"}]){
+   assert.equal((await request("mock-start",{...config,...invalid},a.token)).status,400);
+  }
+  const c=await register("c@example.com");
+  const custom=await request("mock-start",{...config,marks:1.75,penalty:.75},c.token);
+  assert.equal(custom.status,200);
+  const customProgress=(await custom.json()).progress;
+  assert.equal(customProgress.mock.marks,1.75);assert.equal(customProgress.mock.penalty,.75);
+  const customResult=await request("mock-progress",{attemptId:customProgress.attemptId,version:0,answers:[0,null],reviewFlags:[false,false],currentIndex:0,submit:true},c.token);
+  assert.equal(customResult.status,200);
+  const customRecord=(await customResult.json()).record;
+  assert.equal(customRecord.maxMarks,3.5);assert.equal(customRecord.marks,1.75);
   const start=await request("mock-start",config,a.token);assert.equal(start.status,200);
   const {progress}=await start.json();assert.equal(progress.answerKey,undefined);
   const attemptId=progress.attemptId;
