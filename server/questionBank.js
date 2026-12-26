@@ -181,6 +181,32 @@ async function getImagesForQuestions(assetDirectory, filename, questions) {
   return images;
 }
 
+// Identity is assigned before selection/shuffling, never from quiz position.
+// Exact duplicate questions receive distinct occurrence suffixes.
+export function assignQuestionIds(questions, bankKey, previous = []) {
+  const fingerprint = q => crypto.createHash("sha256").update(JSON.stringify([
+    q.question, q.options, q.answer
+  ])).digest("hex");
+  const prefix = crypto.createHash("sha256").update(bankKey).digest("hex");
+  const old = new Map();
+  for (const q of previous) {
+    const key = fingerprint(q);
+    if (!old.has(key)) old.set(key, []);
+    if (typeof q.questionId === "string") old.get(key).push(q.questionId);
+  }
+  const used = new Set();
+  return questions.map(q => {
+    const key = fingerprint(q);
+    let questionId = old.get(key)?.shift();
+    if (!questionId || used.has(questionId)) {
+      let n = 1;
+      do { questionId = prefix + "-" + key + "-" + n++; } while (used.has(questionId));
+    }
+    used.add(questionId);
+    return { ...q, questionId };
+  });
+}
+
 export function createQuestionBankService({ assetDirectory, resourceDirectory = assetDirectory }) {
   let writeQueue = Promise.resolve();
   const counterPath = path.join(assetDirectory, ".serial-counter");
@@ -221,7 +247,7 @@ export function createQuestionBankService({ assetDirectory, resourceDirectory = 
     if (metadata && (!validId.test(metadata.id) || metadata.resources !== metadata.id.replaceAll("/", ""))) throw badRequest("Invalid bank ID or resource folder.");
     const errors = validateQuestions(questions);
     if (errors.length) throw badRequest(errors.slice(0, 8).join("; "));
-    return { filename, questions, metadata, updatedAt: stat.mtime.toISOString() };
+    return { filename, questions: assignQuestionIds(questions, metadata?.id || filename, questions), metadata, updatedAt: stat.mtime.toISOString() };
   };
 
   const persistFiles = (files) => {
@@ -248,7 +274,7 @@ export function createQuestionBankService({ assetDirectory, resourceDirectory = 
           try { await fs.rename(path.join(resourceDirectory, file.filename), path.join(resourceDirectory, metadata.resources)); }
           catch (error) { if (error.code !== "ENOENT") throw error; }
         }
-        await atomicWrite(target, { metadata, questions: file.questions });
+        await atomicWrite(target, { metadata, questions: assignQuestionIds(file.questions, id, previous?.questions || []) });
       }
     });
     writeQueue = write.catch(() => {});
