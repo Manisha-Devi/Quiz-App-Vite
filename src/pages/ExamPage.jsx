@@ -83,6 +83,8 @@ function ExamPage() {
   const [examMeta, setExamMeta] = useState({});
   const [examReady, setExamReady] = useState(false);
   const cloudSync = useRef(null);
+  const mockQueue=useRef(Promise.resolve());
+  const mockVersion=useRef(0);
   const submitting = useRef(false);
   const pendingSyncTimer = useRef(null);
   const [syncStatus,setSyncStatus]=useState('');
@@ -161,6 +163,7 @@ function ExamPage() {
       if (practiceMode && restoredMeta.studentAttemptId && studentToken() && restoredMeta.studentSession === await sessionFingerprint()) {
         cloudSync.current=createProgressSync(restoredMeta.studentAttemptId,quizData.map(q=>q.questionId),restoredMeta.studentVersion||0,quizData.map(q=>q.originalOptionIndices??q.options.map((_,i)=>i)));
       }
+      mockVersion.current=restoredMeta.mock?.serverVersion||0;
       setExamMeta(restoredMeta);
       setExamReady(true);
 
@@ -538,7 +541,7 @@ function ExamPage() {
   }, [timeLeft, practiceMode, timeWarningDismissed, halfTimeWarningDismissed, quarterTimeWarningDismissed, EXAM_DURATION]);
 
   const handleOption = useCallback(idx => {
-    if(examMeta.mock&&(submitting.current||Date.now()>=examMeta.startedAt+examMeta.mock.duration*60000))return;
+    if(examMeta.mock&&(submitting.current||!mockQuestionAllowed()||Date.now()>=examMeta.startedAt+examMeta.mock.duration*60000))return;
     setAnswers(a => {
       // Clicking the selected option again clears only this answer.
       if (idx === undefined || a[current] === idx) {
@@ -550,7 +553,7 @@ function ExamPage() {
     });
   }, [current,examMeta]);
 
-  const toggleReview = useCallback(() => {if(examMeta.mock&&(!examMeta.mock.review||submitting.current||Date.now()>=examMeta.startedAt+examMeta.mock.duration*60000))return;setReview(r=>({...r,[current]:!r[current]}));}, [current,examMeta]);
+  const toggleReview = useCallback(() => {if(examMeta.mock&&(!examMeta.mock.review||submitting.current||!mockQuestionAllowed()||Date.now()>=examMeta.startedAt+examMeta.mock.duration*60000))return;setReview(r=>({...r,[current]:!r[current]}));}, [current,examMeta]);
 
   const handleNext = useCallback(() => {
     if (current === questions.length - 1) {
@@ -560,7 +563,44 @@ function ExamPage() {
     }
   }, [current, questions.length]);
 
+  const activeMockWindow=()=>examMeta.mock?.windows?.find(w=>Date.now()-examMeta.startedAt>=w.from*60000&&Date.now()-examMeta.startedAt<w.to*60000);
+  const mockQuestionAllowed=()=>!examMeta.mock?.windows||(activeMockWindow()&&current>=activeMockWindow().start&&current<activeMockWindow().end);
+  const syncMock=(submit=false)=>{
+    const mock=examMeta.mock,owner=studentToken();
+    if(!mock)return Promise.resolve(null);
+    const payload={attemptId:mock.attemptId,answers:questions.map((_,i)=>Number.isInteger(answers[i])?answers[i]:null),reviewFlags:questions.map((_,i)=>!!review[i]),currentIndex:current,submit};
+    const job=mockQueue.current.then(async()=>{
+      if(!owner||mock.session!==await sessionFingerprint(owner)||studentToken()!==owner)throw new Error("Student session changed");
+      const result=await studyRequest("mock-progress",{...payload,version:mockVersion.current},owner);
+      if(result.progress){
+        mockVersion.current=result.progress.version;
+        const saved=await dataManager.getExamData("examMeta");
+        if(saved?.mock?.attemptId===mock.attemptId)await dataManager.setExamData("examMeta",{...saved,mock:{...saved.mock,serverVersion:mockVersion.current}});
+      }
+      if(result.record){
+        await dataManager.setExamResults("mockCloud:"+mock.attemptId,result.record);
+      }
+      return result;
+    });
+    mockQueue.current=job.catch(()=>{});
+    return job;
+  };
+  useEffect(()=>{
+    if(!examReady||!examMeta.mock||submitting.current)return;
+    let active=true;
+    const save=()=>{if(!active||submitting.current)return;syncMock().then(r=>{if(active)setSyncStatus(r?.record?"Cloud submitted":"Mock progress saved");}).catch(()=>{if(active)setSyncStatus("Mock not synced — server deadline still applies");});};
+    const t=setTimeout(save,200);
+    window.addEventListener("online",save);
+    return()=>{active=false;clearTimeout(t);window.removeEventListener("online",save);};
+  },[examReady,examMeta,questions,answers,review,current]);
+  useEffect(()=>{
+    if(!examReady||!examMeta.mock?.windows||timeLeft===0)return;
+    const w=activeMockWindow();
+    if(w&&(current<w.start||current>=w.end))setCurrent(w.start);
+  },[examReady,examMeta,current,timeLeft]);
+
   const finalizeStudentPractice = async () => {
+    if(examMeta.mock){const result=await syncMock(true);if(!result?.record)throw new Error("Mock submission not confirmed");return;}
     if(!cloudSync.current || !practiceMode)return;
     const owner=studentToken();
     if(!owner || examMeta.studentSession!==await sessionFingerprint(owner))throw new Error("Student session changed");
@@ -594,7 +634,7 @@ function ExamPage() {
   useEffect(()=>{if(examReady&&examMeta.mock&&timeLeft===0&&!submitting.current)handleSubmit(true);},[examReady,examMeta.mock,timeLeft,handleSubmit]);
 
   const handleClear = useCallback(() => {
-    if(examMeta.mock&&(submitting.current||Date.now()>=examMeta.startedAt+examMeta.mock.duration*60000))return;
+    if(examMeta.mock&&(submitting.current||!mockQuestionAllowed()||Date.now()>=examMeta.startedAt+examMeta.mock.duration*60000))return;
     setAnswers(a => { const c = { ...a }; delete c[current]; return c; });
     setReview(r => { const c = { ...r }; delete c[current]; return c; });
     // Don't clear fiftyFiftyUsed - it should remain used even after clearing response
@@ -908,6 +948,7 @@ function ExamPage() {
               <div className="header-controls">
                 <div className={`timer-box ${getTimerColorClass()}`} title={practiceMode ? 'Unlimited practice time' : 'Time remaining'}>
                   <svg className="exam-timer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 2h4M12 14l3-3M19 5l2 2"/><circle cx="12" cy="14" r="8"/></svg>
+                  {examMeta.mock?.windows&&activeMockWindow()&&<small>Section: {Math.max(0,Math.ceil((examMeta.startedAt+activeMockWindow().to*60000-Date.now())/1000))}s · </small>}
                   <span className="exam-timer-value">{practiceMode ? '∞' : formatTime(timeLeft)}</span>
                 </div>
                 <button type="button" className="theme-toggle-btn" onClick={toggleDarkMode} title="Toggle Dark Mode" aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}>
