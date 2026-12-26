@@ -493,7 +493,23 @@ export function createQuestionBankService({ assetDirectory, resourceDirectory = 
     return pending;
   };
 
+  const lookupQuestions = ids => withSnapshot(async()=>{
+    const wanted=new Set(ids), found=new Map(), ambiguous=new Set();
+    for(const entry of await fs.readdir(assetDirectory,{withFileTypes:true})){
+      if(!entry.isFile()||!entry.name.endsWith(".json"))continue;
+      let bank;
+      try{bank=await readFile(normalizeFilename(entry.name));}catch{continue;}
+      for(const q of bank.questions){
+        if(!wanted.has(q.questionId))continue;
+        if(found.has(q.questionId))ambiguous.add(q.questionId);
+        found.set(q.questionId,q);
+      }
+    }
+    return ids.map(id=>ambiguous.has(id)?null:found.get(id)||null);
+  });
+
   return {
+    lookupQuestions,
     withSnapshot,
     importBundledFiles,
     importUploadedFiles,
