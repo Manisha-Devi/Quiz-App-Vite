@@ -355,7 +355,7 @@ function ResultPage() {
           {/* Circular Progress Chart */}
           <div className="circular-progress-container">
             <div className="circular-progress">
-              <svg width="140" height="140" className="progress-ring">
+              <svg viewBox="0 0 140 140" width="140" height="140" className="progress-ring" aria-hidden="true">
                 <circle
                   cx="70"
                   cy="70"
@@ -383,38 +383,29 @@ function ResultPage() {
                 <span className="progress-label">Score</span>
               </div>
             </div>
-            <div className="progress-title">Overall Performance</div>
           </div>
 
           {/* Performance Statistics */}
           <div className="performance-stats">
             <div className="stat-item correct-stat">
-              <div className="stat-icon">✅</div>
-              <div className="stat-content">
-                <div className="stat-number">{stats.correct}</div>
-                <div className="stat-label">Correct</div>
-              </div>
+              <div className="stat-number">{stats.correct}</div>
+              <div className="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></div>
+              <div className="stat-label">Correct</div>
             </div>
             <div className="stat-item incorrect-stat">
-              <div className="stat-icon">❌</div>
-              <div className="stat-content">
-                <div className="stat-number">{stats.incorrect}</div>
-                <div className="stat-label">Incorrect</div>
-              </div>
+              <div className="stat-number">{stats.incorrect}</div>
+              <div className="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg></div>
+              <div className="stat-label">Incorrect</div>
             </div>
             <div className="stat-item skipped-stat">
-              <div className="stat-icon">⏭️</div>
-              <div className="stat-content">
-                <div className="stat-number">{stats.skipped}</div>
-                <div className="stat-label">Skipped</div>
-              </div>
+              <div className="stat-number">{stats.skipped}</div>
+              <div className="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg></div>
+              <div className="stat-label">Skipped</div>
             </div>
             <div className="stat-item total-stat">
-              <div className="stat-icon">📊</div>
-              <div className="stat-content">
-                <div className="stat-number">{stats.total}</div>
-                <div className="stat-label">Total</div>
-              </div>
+              <div className="stat-number">{stats.total}</div>
+              <div className="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6m-6 4h6"/></svg></div>
+              <div className="stat-label">Total</div>
             </div>
           </div>
 
@@ -424,32 +415,32 @@ function ResultPage() {
             <div className="breakdown-bar">
               <div 
                 className="breakdown-segment correct-segment" 
-                style={{ width: `${(stats.correct / stats.total) * 100}%` }}
-                title={`${stats.correct} Correct (${Math.round((stats.correct / stats.total) * 100)}%)`}
+                style={{ width: `${(stats.correct / (stats.total || 1)) * 100}%` }}
+                title={`${stats.correct} Correct (${Math.round((stats.correct / (stats.total || 1)) * 100)}%)`}
               ></div>
               <div 
                 className="breakdown-segment incorrect-segment" 
-                style={{ width: `${(stats.incorrect / stats.total) * 100}%` }}
-                title={`${stats.incorrect} Incorrect (${Math.round((stats.incorrect / stats.total) * 100)}%)`}
+                style={{ width: `${(stats.incorrect / (stats.total || 1)) * 100}%` }}
+                title={`${stats.incorrect} Incorrect (${Math.round((stats.incorrect / (stats.total || 1)) * 100)}%)`}
               ></div>
               <div 
                 className="breakdown-segment skipped-segment" 
-                style={{ width: `${(stats.skipped / stats.total) * 100}%` }}
-                title={`${stats.skipped} Skipped (${Math.round((stats.skipped / stats.total) * 100)}%)`}
+                style={{ width: `${(stats.skipped / (stats.total || 1)) * 100}%` }}
+                title={`${stats.skipped} Skipped (${Math.round((stats.skipped / (stats.total || 1)) * 100)}%)`}
               ></div>
             </div>
             <div className="breakdown-legend">
               <div className="legend-item">
                 <div className="legend-color correct-color"></div>
-                <span>Correct ({Math.round((stats.correct / stats.total) * 100)}%)</span>
+                <span>Correct ({Math.round((stats.correct / (stats.total || 1)) * 100)}%)</span>
               </div>
               <div className="legend-item">
                 <div className="legend-color incorrect-color"></div>
-                <span>Incorrect ({Math.round((stats.incorrect / stats.total) * 100)}%)</span>
+                <span>Incorrect ({Math.round((stats.incorrect / (stats.total || 1)) * 100)}%)</span>
               </div>
               <div className="legend-item">
                 <div className="legend-color skipped-color"></div>
-                <span>Skipped ({Math.round((stats.skipped / stats.total) * 100)}%)</span>
+                <span>Skipped ({Math.round((stats.skipped / (stats.total || 1)) * 100)}%)</span>
               </div>
             </div>
           </div>
@@ -586,23 +577,20 @@ function ResultPage() {
 
         {/* Performance Chart Toggle Slider */}
         <div className="performance-chart-toggle">
-          <div className="toggle-slider-container">
-            <span className="toggle-label">📊 Performance Analytics</span>
-            <div className="slider-toggle" onClick={handlePerformanceToggle}>
-              <div className={`slider-thumb ${showPerformanceChart ? 'active' : ''}`}>
-                <span className="slider-icon">{showPerformanceChart ? '📈' : '📊'}</span>
-              </div>
-            </div>
+          <button type="button" className="toggle-slider-container" onClick={handlePerformanceToggle} aria-expanded={showPerformanceChart} aria-controls="result-performance-panel">
+            <span className="analytics-title-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 20V12m7 8V4m7 16V8"/></svg></span>
+            <span className="toggle-label">Performance Analytics</span>
             <span className="toggle-status">{showPerformanceChart ? 'Hide' : 'Show'}</span>
-          </div>
+            <span className="analytics-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+          </button>
         </div>
 
         {/* Performance Dashboard - Conditional */}
-        {showPerformanceChart && (
-          <div className="performance-dashboard-wrapper">
+        <div id="result-performance-panel" className={`performance-dashboard-wrapper ${showPerformanceChart ? 'analytics-open' : ''}`} aria-hidden={!showPerformanceChart} inert={!showPerformanceChart}>
+          <div className="analytics-panel-inner">
             <PerformanceChart />
           </div>
-        )}
+        </div>
 
         {/* Action Buttons */}
         <div className="action-buttons">
