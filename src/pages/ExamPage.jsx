@@ -1,3 +1,4 @@
+import StudentBookmark from "../components/StudentBookmark";
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MathJaxContext } from 'better-react-mathjax';
@@ -935,6 +936,7 @@ function ExamPage() {
 
             <div className="exam-main-layout">
               <div className="exam-left">
+                <StudentBookmark questionId={q.questionId} />
                 <QuestionViewer
                   question={q}
                   currentIndex={current}
