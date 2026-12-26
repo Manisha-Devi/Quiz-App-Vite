@@ -1,3 +1,5 @@
+import StudentIcon from "../components/StudentIcon";
+import {StudentHeader,StudentBottomNav} from "../components/StudentNavigation";
 import React,{useEffect,useState} from "react";
 import {Link,Navigate,useNavigate} from "react-router-dom";
 import {studentToken,studyRequest} from "../services/studentStudyApi";
@@ -54,21 +56,21 @@ export default function BookmarksPage(){
  };
  const allSelected=filtered.length>0&&filtered.every(r=>selected.includes(r.questionId));
  return <main className={"vn-account vn-wrong "+(dark?"vn-dark":"")}>
- <header><Link to="/profile">‹ Profile</Link><strong>Bookmarks</strong><button onClick={()=>setDark(v=>!v)} aria-label="Toggle theme">{dark?"☀":"☾"}</button></header>
+ <StudentHeader title="Bookmarks" icon="bookmark" dark={dark} onTheme={()=>setDark(v=>!v)}/>
  <section className="vn-panel">
- <div className="vn-wrong-stats">{[[total,"Saved","blue"],[subjects,"Subjects","purple"],[topics,"Topics","green"]].map(([n,label,color])=><div key={label} className={color}><strong>{n}</strong><small>{label}</small></div>)}</div>
+ <div className="vn-wrong-stats">{[[total,"Saved","blue"],[subjects,"Subjects","purple"],[topics,"Topics","green"]].map(([n,label,color])=><div key={label} className={color}><strong>{n}</strong><StudentIcon name={label==="Saved"?"bookmark":label==="Subjects"?"book":label==="Topics"?"grid":label==="Mastered"?"target":label==="To Practice"?"play":"wrong"}/><small>{label}</small></div>)}</div>
  <label>Search questions<input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Subject, topic or question"/></label>
  <div className="vn-wrong-filters">{[["all","All"],["0","Easy"],["1","Medium"],["2","Hard"]].map(([v,label])=><button key={v} aria-pressed={level===v} onClick={()=>setLevel(v)}>{label}</button>)}</div>
  {busy?<p role="status">Loading your questions…</p>:error?<p role="alert">{error}</p>:<>
  <label className="vn-wrong-select"><input type="checkbox" checked={allSelected} onChange={()=>setSelected(old=>allSelected?old.filter(id=>!filtered.some(r=>r.questionId===id)):[...new Set([...old,...filtered.map(r=>r.questionId)])])}/> Select all ({selected.length} selected)</label>
  {!filtered.length&&<p>No matching saved questions.</p>}
  {filtered.map(r=><article key={r.questionId} className="vn-wrong-card">
- <div className="vn-wrong-head"><label><input type="checkbox" checked={selected.includes(r.questionId)} onChange={()=>toggle(r.questionId)}/> {r.question?.topic||r.question?.section||"Question"}</label><button type="button" onClick={()=>remove(r.questionId)} aria-label="Remove bookmark">★ Saved</button></div>
- <p>{r.question?.question||"Original question unavailable"}</p>
- {r.question&&<details><summary>Show Answer</summary>{r.question.options.map((o,i)=><div key={i} className={i===r.question.answer?"vn-correct":""}>{String.fromCharCode(65+i)}. {o}</div>)}{r.question.explanation&&<p>{r.question.explanation}</p>}</details>}
+ <div className="vn-wrong-head"><label><input type="checkbox" checked={selected.includes(r.questionId)} onChange={()=>toggle(r.questionId)}/> {r.question?.topic||r.question?.section||"Question"}</label><button type="button" onClick={()=>remove(r.questionId)} aria-label="Remove bookmark"><StudentIcon name="bookmark" size={16}/> Saved</button></div>
+ <div className="vn-question-meta">{r.savedAt&&<span>Saved {new Date(r.savedAt).toLocaleDateString("en-IN")}</span>}<span>{r.question?.subject||r.question?.section||"General"}</span><span className={"vn-level level-"+r.question?.level}>{["Easy","Medium","Hard"][r.question?.level]||"Unknown"}</span></div><p className="vn-question-text">{r.question?.question||"Original question unavailable"}</p>
+ {r.question&&<details><summary>Show Answer</summary>{r.question.options.map((o,i)=><div key={i} className={i===r.question.answer?"vn-correct":""}>{String.fromCharCode(65+i)}. {o}</div>)}{r.question.explanation&&<p className="vn-explanation">{r.question.explanation}</p>}</details>}
  </article>)}
  
  <button className="vn-primary" disabled={starting||!items.some(r=>selected.includes(r.questionId)&&r.question)} onClick={startPractice}>{starting?"Starting…":"Practice Bookmarks ("+selected.length+")"}</button>
  </>}
- </section></main>;
+ </section><StudentBottomNav/></main>;
 }
