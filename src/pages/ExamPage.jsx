@@ -6,6 +6,7 @@ import QuestionViewer from '../components/QuestionViewer';
 import QuestionNavigator from '../components/QuestionNavigator';
 import DrawingOverlay from '../components/DrawingOverlay';
 import dataManager from '../utils/dataManager';
+import {createProgressSync,studentToken,sessionFingerprint} from '../services/studentStudyApi';
 import '../styles/ExamPage.css';
 import { storeData, getData, openDb } from '../utils/indexedDB';
 
@@ -80,6 +81,8 @@ function ExamPage() {
   const [reviewMarks, setReviewMarks] = useState({});
   const [examMeta, setExamMeta] = useState({});
   const [examReady, setExamReady] = useState(false);
+  const cloudSync = useRef(null);
+  const [,setSyncStatus]=useState('');
   const [questions, setQuestions] = useState([]);
   const [current, setCurrent] = useState(0);
   const [review, setReview] = useState({});
@@ -152,6 +155,9 @@ function ExamPage() {
         ? { ...savedMeta, startedAt }
         : { ...savedMeta, startedAt: Date.now() };
       await dataManager.setExamData('examMeta', restoredMeta);
+      if (practiceMode && restoredMeta.studentAttemptId && studentToken() && restoredMeta.studentSession === await sessionFingerprint()) {
+        cloudSync.current=createProgressSync(restoredMeta.studentAttemptId,quizData.map(q=>q.questionId),restoredMeta.studentVersion||0);
+      }
       setExamMeta(restoredMeta);
       setExamReady(true);
 
@@ -421,6 +427,20 @@ function ExamPage() {
       saveExamState();
     }
   }, [answers, review, current, fiftyFiftyUsed, examReady]);
+
+  useEffect(()=>{
+    if(!examReady||!practiceMode||!cloudSync.current)return;
+    const sync=cloudSync.current;
+    const timer=setTimeout(()=>{
+      setSyncStatus('Saving');
+      sync.save(questions.map((_,i)=>Number.isInteger(answers[i])?answers[i]:null),current).then(async progress=>{
+        const meta=await dataManager.getExamData('examMeta');
+        if(meta?.studentAttemptId===progress.attemptId)await dataManager.setExamData('examMeta',{...meta,studentVersion:progress.version});
+        setSyncStatus('Saved');
+      }).catch(()=>setSyncStatus('Not synced'));
+    },700);
+    return ()=>clearTimeout(timer);
+  },[examReady,practiceMode,questions,answers,current]);
 
   // Tab visibility detection for warnings (only in exam mode)
   useEffect(() => {
