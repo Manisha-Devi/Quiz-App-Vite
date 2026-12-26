@@ -1,12 +1,16 @@
 import React,{useEffect,useState} from "react";
-import {Link,Navigate} from "react-router-dom";
+import {Link,Navigate,useNavigate} from "react-router-dom";
 import {studentToken,studyRequest} from "../services/studentStudyApi";
+import dataManager from "../utils/dataManager";
+import {sessionFingerprint} from "../services/studentStudyApi";
 import "./StudentAccount.css";
 import "./WrongQuestionsPage.css";
 
 export default function WrongQuestionsPage(){
  const [items,setItems]=useState([]),[total,setTotal]=useState(0),[busy,setBusy]=useState(true),[error,setError]=useState(""),[search,setSearch]=useState(""),[level,setLevel]=useState("all"),[dark,setDark]=useState(false),[selected,setSelected]=useState([]);
  const token=studentToken();
+ const navigate=useNavigate();
+ const [starting,setStarting]=useState(false);
  useEffect(()=>{
   let active=true;
   setItems([]);setSelected([]);setError("");setBusy(true);
@@ -27,6 +31,24 @@ export default function WrongQuestionsPage(){
  const filtered=items.filter(r=>{const q=r.question;return (level==="all"||String(q?.level)===level)&&[q?.question,q?.section,q?.topic].some(v=>String(v??"").toLowerCase().includes(search.toLowerCase()));});
  const mastered=items.filter(r=>r.mastered).length;
  const toggle=id=>setSelected(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);
+ const startPractice=async()=>{
+  if(starting)return;
+  const questions=items.filter(r=>selected.includes(r.questionId)&&r.question).map(r=>({...r.question,questionId:r.questionId}));
+  if(!questions.length||questions.length>500){setError("Select 1–500 available questions.");return;}
+  if(!window.confirm("Start a new practice quiz? Current local quiz will be replaced."))return;
+  setStarting(true);
+  try{
+   const fingerprint=await sessionFingerprint(token);
+   if(studentToken()!==token)throw new Error("Student session changed");
+   for(const [key,value] of [["practiceMode",true],["retryMode",false],["enableDrawing",false],["quizTime",questions.length]]){
+    await dataManager.setUserSetting(key,value);
+   }
+   if(!await dataManager.setExamData("finalQuiz",questions))throw new Error("Could not save quiz");
+   await dataManager.setExamData("examState",{answers:{},review:{},current:0,fiftyFiftyUsed:{}});
+   await dataManager.setExamData("examMeta",{startedAt:Date.now(),studentAttemptId:crypto.randomUUID(),studentVersion:0,studentSession:fingerprint});
+   navigate("/exam");
+  }catch(e){window.alert(e.message);}finally{setStarting(false);}
+ };
  const allSelected=filtered.length>0&&filtered.every(r=>selected.includes(r.questionId));
  return <main className={"vn-account vn-wrong "+(dark?"vn-dark":"")}>
  <header><Link to="/profile">‹ Profile</Link><strong>Wrong Questions</strong><button onClick={()=>setDark(v=>!v)} aria-label="Toggle theme">{dark?"☀":"☾"}</button></header>
@@ -43,7 +65,7 @@ export default function WrongQuestionsPage(){
  {r.question&&<details><summary>Show Answer</summary>{r.question.options.map((o,i)=><div key={i} className={i===r.question.answer?"vn-correct":i===r.lastWrongAnswer?"vn-incorrect":""}>{String.fromCharCode(65+i)}. {o}</div>)}{r.question.explanation&&<p>{r.question.explanation}</p>}</details>}
  </article>)}
  <p>Mastery: {mastered} / {total}</p><progress max={total||1} value={mastered}/>
- <button className="vn-primary" disabled>Practice Selected ({selected.length}) — coming soon</button>
+ <button className="vn-primary" disabled={starting||!items.some(r=>selected.includes(r.questionId)&&r.question)} onClick={startPractice}>{starting?"Starting…":"Practice Selected ("+selected.length+")"}</button>
  </>}
  </section></main>;
 }
