@@ -17,6 +17,6 @@ export function shuffleAnswerOptions(questions, random = Math.random) {
       [order[i], order[j]] = [order[j], order[i]];
     }
     if (order.every((index, position) => index === position)) order.push(order.shift());
-    return { ...question, options: order.map(index => options[index]), answer: order.indexOf(answer) };
+    return { ...question, originalOptionIndices: order.map(index => question.originalOptionIndices?.[index] ?? index), options: order.map(index => options[index]), answer: order.indexOf(answer) };
   });
 }
