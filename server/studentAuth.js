@@ -109,7 +109,11 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
   // Student-owned records; never accept a user ID from the client.
   const validId = id => typeof id==="string" && /^[a-zA-Z0-9_-]{1,128}$/.test(id) && !["__proto__","constructor","prototype"].includes(id);
   router.get("/study",async(req,res)=>{
-    const data=await db.read(), id=req.student.id;
+    let data=await db.read();const id=req.student.id;
+    if(Object.values(data.activeExams[id]||{}).some(p=>p.mode==="mock"&&p.deadline<=Date.now())){
+      await db.transact(d=>{const now=Date.now();for(const p of Object.values(d.activeExams[id]||{}))if(p.mode==="mock"&&p.deadline<=now)finishMock(d,id,p,now);});
+      data=await db.read();
+    }
     res.json({history:Object.values(data.quizHistory[id]||{}),bookmarks:Object.values(data.bookmarks[id]||{}),activeExams:Object.values(data.activeExams[id]||{}).map(({answerKey,...p})=>p),wrongQuestions:Object.values(data.wrongQuestions[id]||{})});
   });
   router.get("/revision",async(req,res)=>{
