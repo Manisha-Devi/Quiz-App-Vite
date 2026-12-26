@@ -5,57 +5,57 @@
 @media(prefers-reduced-motion:reduce){.vn-home-branch,.vn-home-folder-button>svg:last-child{transition:none}}
 
 /* Floating exam selection card — centered labels, matching pastel themes. */
-.vn-student-home .vn-home-library .vn-exam-dropdown{
+:is(.vn-student-home,.vn-mock) :is(.vn-home-library,.vn-mock-panel) .vn-exam-dropdown{
   --exam-card:#f5f7fa; --exam-menu:#ffffff; --exam-border:#e0e3eb;
   --exam-ink:#5144bb; --exam-text:#475569; --exam-selected:#ede9fe;
   --exam-hover:#f0edf7; min-width:0;
 }
-.sd-dark.vn-student-home .vn-home-library .vn-exam-dropdown {
+.sd-dark:is(.vn-student-home,.vn-mock) :is(.vn-home-library,.vn-mock-panel) .vn-exam-dropdown {
   --exam-card:#30303a; --exam-menu:#25252c; --exam-border:#484851;
   --exam-ink:#c4b5fd; --exam-text:#d1d5db; --exam-selected:#403653;
   --exam-hover:#34303f;
 }
-.sd.vn-student-home .vn-home-library .vn-exam-dropdown button.vn-exam-trigger,.sd.vn-student-home .vn-home-library .vn-exam-dropdown button.vn-exam-choice {
+.sd:is(.vn-student-home,.vn-mock) :is(.vn-home-library,.vn-mock-panel) .vn-exam-dropdown button.vn-exam-trigger,.sd:is(.vn-student-home,.vn-mock) :is(.vn-home-library,.vn-mock-panel) .vn-exam-dropdown button.vn-exam-choice {
   width:100%; min-width:0; margin:0; font:inherit; cursor:pointer;
   display:grid; grid-template-columns:32px minmax(0,1fr) 32px;
   align-items:center; gap:8px; text-align:center;
 }
-.sd.vn-student-home .vn-home-library .vn-exam-dropdown button.vn-exam-trigger {
+.sd:is(.vn-student-home,.vn-mock) :is(.vn-home-library,.vn-mock-panel) .vn-exam-dropdown button.vn-exam-trigger {
   border:1px solid var(--exam-border); border-radius:20px;
   min-height:48px; padding:9px 12px; background:var(--exam-card);
   color:var(--exam-ink); font-weight:600; box-shadow:none;
 }
-.vn-student-home .vn-home-library .vn-exam-trigger span, .vn-student-home .vn-home-library .vn-exam-choice-text{ min-width:0; overflow-wrap:anywhere; }
-.vn-student-home .vn-home-library .vn-exam-trigger svg{ width:22px; height:22px; justify-self:center; }
-.vn-student-home .vn-home-library .vn-exam-trigger .vn-exam-arrow{ width:18px; height:18px; transition:transform 350ms cubic-bezier(.22,1,.36,1); }
-.vn-student-home .vn-home-library .vn-exam-trigger[aria-expanded="true"] .vn-exam-arrow{ transform:rotate(180deg); }
-.vn-student-home .vn-home-library .vn-exam-dropdown-branch{
+:is(.vn-student-home,.vn-mock) :is(.vn-home-library,.vn-mock-panel) .vn-exam-trigger span, :is(.vn-student-home,.vn-mock) :is(.vn-home-library,.vn-mock-panel) .vn-exam-choice-text{ min-width:0; overflow-wrap:anywhere; }
+:is(.vn-student-home,.vn-mock) :is(.vn-home-library,.vn-mock-panel) .vn-exam-trigger svg{ width:22px; height:22px; justify-self:center; }
+:is(.vn-student-home,.vn-mock) :is(.vn-home-library,.vn-mock-panel) .vn-exam-trigger .vn-exam-arrow{ width:18px; height:18px; transition:transform 350ms cubic-bezier(.22,1,.36,1); }
+:is(.vn-student-home,.vn-mock) :is(.vn-home-library,.vn-mock-panel) .vn-exam-trigger[aria-expanded="true"] .vn-exam-arrow{ transform:rotate(180deg); }
+:is(.vn-student-home,.vn-mock) :is(.vn-home-library,.vn-mock-panel) .vn-exam-dropdown-branch{
   display:grid; grid-template-rows:0fr; opacity:0; visibility:hidden;
   transition:grid-template-rows 350ms cubic-bezier(.22,1,.36,1),opacity 280ms ease,visibility 0s linear 350ms;
 }
-.vn-student-home .vn-home-library .vn-exam-dropdown-branch.vn-exam-dropdown-open{
+:is(.vn-student-home,.vn-mock) :is(.vn-home-library,.vn-mock-panel) .vn-exam-dropdown-branch.vn-exam-dropdown-open{
   grid-template-rows:1fr; opacity:1; visibility:visible; transition-delay:0s;
 }
-.vn-student-home .vn-home-library .vn-exam-dropdown-clip{ min-height:0; overflow:hidden; }
-.vn-student-home .vn-home-library .vn-exam-choice-list{
+:is(.vn-student-home,.vn-mock) :is(.vn-home-library,.vn-mock-panel) .vn-exam-dropdown-clip{ min-height:0; overflow:hidden; }
+:is(.vn-student-home,.vn-mock) :is(.vn-home-library,.vn-mock-panel) .vn-exam-choice-list{
   display:grid; gap:4px; margin-top:8px; padding:4px;
   background:var(--exam-menu); border:1px solid var(--exam-border); border-radius:16px;
   max-height:320px; overflow-y:auto; scrollbar-width:thin;
 }
-.sd.vn-student-home .vn-home-library .vn-exam-dropdown button.vn-exam-choice {
+.sd:is(.vn-student-home,.vn-mock) :is(.vn-home-library,.vn-mock-panel) .vn-exam-dropdown button.vn-exam-choice {
   border:0; background:transparent; color:var(--exam-text);
   border-radius:12px; min-height:44px; padding:6px 8px; font-size:.9rem;
   box-shadow:none;
 }
-.sd.vn-student-home .vn-home-library .vn-exam-dropdown button.vn-exam-choice:hover { background:var(--exam-hover); }
-.sd.vn-student-home .vn-home-library .vn-exam-dropdown button.vn-exam-choice.vn-exam-choice-active { background:var(--exam-selected); color:var(--exam-ink); font-weight:600; }
-.vn-student-home .vn-home-library .vn-exam-choice-icon, .vn-student-home .vn-home-library .vn-exam-choice-check{
+.sd:is(.vn-student-home,.vn-mock) :is(.vn-home-library,.vn-mock-panel) .vn-exam-dropdown button.vn-exam-choice:hover { background:var(--exam-hover); }
+.sd:is(.vn-student-home,.vn-mock) :is(.vn-home-library,.vn-mock-panel) .vn-exam-dropdown button.vn-exam-choice.vn-exam-choice-active { background:var(--exam-selected); color:var(--exam-ink); font-weight:600; }
+:is(.vn-student-home,.vn-mock) :is(.vn-home-library,.vn-mock-panel) .vn-exam-choice-icon, :is(.vn-student-home,.vn-mock) :is(.vn-home-library,.vn-mock-panel) .vn-exam-choice-check{
   width:32px; height:32px; display:grid; place-items:center; color:var(--exam-ink);
 }
-.vn-student-home .vn-home-library .vn-exam-choice-icon{ background:var(--exam-card); border-radius:8px; }
-.vn-student-home .vn-home-library .vn-exam-choice-icon svg, .vn-student-home .vn-home-library .vn-exam-choice-check svg{ width:19px; height:19px; }
-.sd.vn-student-home .vn-home-library .vn-exam-dropdown button.vn-exam-choice:focus-visible { outline-offset:-2px; }
+:is(.vn-student-home,.vn-mock) :is(.vn-home-library,.vn-mock-panel) .vn-exam-choice-icon{ background:var(--exam-card); border-radius:8px; }
+:is(.vn-student-home,.vn-mock) :is(.vn-home-library,.vn-mock-panel) .vn-exam-choice-icon svg, :is(.vn-student-home,.vn-mock) :is(.vn-home-library,.vn-mock-panel) .vn-exam-choice-check svg{ width:19px; height:19px; }
+.sd:is(.vn-student-home,.vn-mock) :is(.vn-home-library,.vn-mock-panel) .vn-exam-dropdown button.vn-exam-choice:focus-visible { outline-offset:-2px; }
 @media(prefers-reduced-motion:reduce) {
   .vn-exam-dropdown-branch,.vn-exam-trigger .vn-exam-arrow { transition:none; }
 }
-.vn-student-home .vn-home-library .vn-exam-label{display:block;font-size:.85rem;font-weight:600;margin-bottom:8px}
+:is(.vn-student-home,.vn-mock) :is(.vn-home-library,.vn-mock-panel) .vn-exam-label{display:block;font-size:.85rem;font-weight:600;margin-bottom:8px}
