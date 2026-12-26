@@ -34,3 +34,33 @@ export function createProgressSync(attemptId,questionIds,initialVersion=0,option
 export async function sessionFingerprint(value=studentToken()){if(!value)return null;return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value))),x=>x.toString(16).padStart(2,"0")).join("");}
 
 export async function readPendingPractice(attemptId){const fingerprint=await sessionFingerprint();if(!fingerprint)return null;return dataManager.getExamData('studentPending:'+fingerprint+':'+attemptId);}
+
+export async function queuePracticeSubmission(attemptId,snapshot,owner=studentToken()){
+ const fingerprint=await sessionFingerprint(owner);
+ if(!fingerprint||studentToken()!==owner)throw new Error("Student session changed");
+ if(!await dataManager.setExamData("studentSubmission:"+fingerprint+":"+attemptId,{...snapshot,attemptId}))throw new Error("Could not persist submission");
+}
+export async function retryPracticeSubmission(attemptId){
+ const owner=studentToken(),fingerprint=await sessionFingerprint(owner);
+ if(!fingerprint)throw new Error("Sign in first");
+ const key="studentSubmission:"+fingerprint+":"+attemptId;
+ const snapshot=await dataManager.getExamData(key);
+ if(!snapshot)return null;
+ const study=await studyRequest("study",undefined,owner);
+ const existing=study.history.find(r=>r.attemptId===attemptId);
+ if(existing){await dataManager.deleteExamData(key);return existing;}
+ const remote=study.activeExams.find(r=>r.attemptId===attemptId);
+ const pending=await readPendingPractice(attemptId);
+ const version=pending?.version??snapshot.version;
+ const same=remote&&["questionIds","answers","optionOrders","currentIndex","reviewFlags","hiddenOptions"].every(k=>JSON.stringify(remote[k])===JSON.stringify(snapshot[k]));
+ let progress=remote;
+ if(!same){
+   if((remote?.version??0)!==version)throw new Error("Submission conflict — local result retained");
+   const result=await studyRequest("practice-progress",{...snapshot,version},owner);
+   progress=result.progress;
+ }
+ const result=await studyRequest("complete-practice",{attemptId,version:progress.version},owner);
+ await dataManager.deleteExamData(key);
+ await dataManager.deleteExamData("studentPending:"+fingerprint+":"+attemptId);
+ return result.record;
+}
