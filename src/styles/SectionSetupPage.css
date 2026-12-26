@@ -1462,3 +1462,9 @@
 @media(prefers-reduced-motion:reduce) {
   .section-page .section-card,.section-page .section-card .control-button,.section-page .section-card .question-slider { transition:none; }
 }
+
+
+/* Match the home page canvas in both themes; leave cards and header unchanged. */
+.section-page { background:#f3f6fb; background-attachment:scroll; }
+.section-page.dark-mode { background:#1a1a1a; }
+.section-page::before,.section-page.dark-mode::before { content:none; animation:none; }
