@@ -13,3 +13,45 @@
 .vn-profile .vn-profile-verification{background:#eee;color:#222;min-height:44px}
 .vn-dark .vn-profile .vn-profile-verification{background:#34303f;color:#e2e8f0}
 .vn-profile .vn-logout{min-height:48px}
+
+/* Approved Design 1: scoped authentication layout, no profile changes. */
+.vn-account.vn-auth{--auth-bg:#f5f4fa;--auth-panel:#fff;--auth-title:#293449;--auth-brand:#403777;--auth-accent:#6754ba;--auth-primary:#7060cb;--auth-icon:#8578bc;--auth-muted:#64748b;--auth-edge:#dce0ea;--auth-tabs:#f3f0fa;--auth-guest:#eeebfa;--auth-guest-edge:#d9d1f3;--auth-guest-icon:#ded5fa;--auth-guest-text:#5144bb;background:var(--auth-bg);color:var(--auth-title);padding:0 12px 20px;min-height:100dvh}
+.vn-account.vn-auth.vn-dark{--auth-bg:#1a1923;--auth-panel:#25252f;--auth-title:#f1effb;--auth-brand:#e6dfff;--auth-accent:#c4b5fd;--auth-icon:#b8a9e8;--auth-muted:#b5b5c9;--auth-edge:#484652;--auth-tabs:#34303f;--auth-guest:#393149;--auth-guest-edge:#55466e;--auth-guest-icon:#51416c;--auth-guest-text:#ddd6fe}
+.vn-auth .vn-auth-top{max-width:440px;margin:auto;padding:16px 4px 0;background:transparent;color:var(--auth-accent);gap:8px}
+.vn-auth .vn-auth-top a,.vn-auth .vn-auth-top button{width:34px;height:34px;display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:var(--auth-guest-icon);color:var(--auth-accent);text-decoration:none}
+.vn-auth .vn-auth-top button{background:transparent;cursor:pointer}
+.vn-auth .vn-brand{max-width:440px;margin:auto;padding:26px 12px 22px;background:transparent;color:var(--auth-brand);border-radius:0}
+.vn-auth .vn-brand-icon{width:76px;height:76px;background:#7060cb;border:0;border-radius:20px;color:white}
+.vn-auth .vn-brand h1{font-size:27px;line-height:1.25;letter-spacing:-.45px;margin:12px 0 5px}
+.vn-auth .vn-brand p{font-size:14px;opacity:1;color:var(--auth-muted);margin:0}
+.vn-auth .vn-panel{width:100%;max-width:440px;margin:0 auto;padding:22px 20px 16px;border:1px solid var(--auth-edge);border-radius:20px;background:var(--auth-panel);box-shadow:0 4px 18px #33415508}
+.vn-auth .vn-panel h2{color:var(--auth-title);font-size:24px;line-height:1.25;margin:0 0 6px;letter-spacing:-.35px}
+.vn-auth .vn-auth-description{color:var(--auth-muted);font-size:14px;margin:0 0 16px}
+.vn-auth .vn-panel nav{background:var(--auth-tabs);padding:4px;border-radius:12px;gap:4px;margin-bottom:16px}
+.vn-auth .vn-panel nav a{background:transparent;color:var(--auth-accent);border-radius:9px;padding:10px 8px;font-size:14px;line-height:22px}
+.vn-auth .vn-panel nav a.active{background:var(--auth-primary);color:#fff}
+.vn-auth .vn-auth-field{display:block;margin:0 0 14px;color:var(--auth-title);font-size:14px;font-weight:550}
+.vn-auth .vn-auth-field>label{margin:0}
+.vn-auth .vn-auth-input{display:flex;align-items:center;gap:10px;min-height:50px;margin-top:6px;padding:0 12px;border:1px solid var(--auth-edge);border-radius:12px;color:var(--auth-icon);background:var(--auth-panel)}
+.vn-auth .vn-auth-input:focus-within{border-color:var(--auth-accent);box-shadow:0 0 0 2px #7060cb22}
+.vn-auth .vn-panel .vn-auth-input input:not([type=checkbox]){flex:1;min-width:0;width:100%;padding:12px 0;margin:0;border:0;background:transparent;color:var(--auth-title);font-size:15px;min-height:48px;outline:0}
+.vn-auth .vn-auth-input input::placeholder{color:var(--auth-muted);opacity:.85}
+.vn-auth .vn-auth-input button{display:grid;place-items:center;background:transparent;color:var(--auth-icon);padding:0;min-width:32px;height:36px;flex-shrink:0}
+.vn-auth .vn-options{font-size:13px;gap:8px;margin:0 0 16px;justify-content:space-between}
+.vn-auth .vn-options label{display:flex;align-items:center;gap:6px;font-weight:400;margin:0;color:var(--auth-muted)}
+.vn-auth .vn-options input{margin:0;accent-color:#7060cb}
+.vn-auth .vn-options a,.vn-auth-return{color:var(--auth-accent);font-weight:550;text-decoration:none}
+.vn-auth .vn-primary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin:0;background:var(--auth-primary);color:white;border-radius:12px;font-weight:650}
+.vn-auth .vn-auth-return{display:block;text-align:center;margin:14px 0 0;font-size:13px}
+.vn-auth .vn-or{margin:19px 0 13px;color:var(--auth-muted);font-size:10px;letter-spacing:.45px;white-space:nowrap}
+.vn-auth .vn-or:before,.vn-auth .vn-or:after{background:var(--auth-edge)}
+.vn-auth .vn-quick-practice{margin:0;padding:11px 12px;gap:10px;background:var(--auth-guest);border-color:var(--auth-guest-edge);border-radius:12px;color:var(--auth-guest-text)}
+.vn-auth .vn-quick-practice .vn-auth-guest-icon{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;background:var(--auth-guest-icon);border-radius:9px;color:var(--auth-accent)}
+.vn-auth .vn-auth-guest-copy{flex:1;min-width:0}
+.vn-auth .vn-auth-guest-copy small{margin:2px 0 0;color:var(--auth-muted);font-size:11px}
+.vn-auth .vn-benefits{margin-top:14px;gap:5px}
+.vn-auth .vn-benefits>div{padding:6px 0;background:transparent;color:var(--auth-icon);gap:6px}
+.vn-auth .vn-benefits small{color:var(--auth-muted);font-size:11px}
+.vn-auth footer{color:var(--auth-muted);font-size:11px;padding:13px 0 0}
+.vn-auth-message{overflow-wrap:anywhere;background:var(--auth-tabs);color:var(--auth-title);border:1px solid var(--auth-edge);padding:10px 12px;border-radius:9px;margin:12px 0 0;font-size:13px}
+@media(max-width:360px){.vn-account.vn-auth{padding-inline:9px}.vn-auth .vn-panel{padding-inline:14px}.vn-auth .vn-brand{padding-block:20px 18px}.vn-auth .vn-options{font-size:12px}}
