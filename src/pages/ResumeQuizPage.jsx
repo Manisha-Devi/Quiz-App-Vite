@@ -29,7 +29,7 @@ export default function ResumeQuizPage(){
    if(!await dataManager.setExamData("finalQuiz",questions))throw new Error("Could not recover quiz");
    await dataManager.setFileImageMap({});
  }
- await dataManager.setExamData("examState",{answers,current:progress.currentIndex,review:Array.isArray(progress.reviewFlags)?Object.fromEntries(progress.reviewFlags.flatMap((v,i)=>v?[[i,true]]:[])):matchingOrder?local?.review||{}:{},fiftyFiftyUsed:Array.isArray(progress.fiftyFiftyFlags)?Object.fromEntries(progress.fiftyFiftyFlags.flatMap((v,i)=>v?[[i,true]]:[])):matchingOrder?local?.fiftyFiftyUsed||{}:{}});
+ await dataManager.setExamData("examState",{answers,current:progress.currentIndex,review:Array.isArray(progress.reviewFlags)?Object.fromEntries(progress.reviewFlags.flatMap((v,i)=>v?[[i,true]]:[])):matchingOrder?local?.review||{}:{},fiftyFiftyUsed:Array.isArray(progress.hiddenOptions)?Object.fromEntries(progress.hiddenOptions.flatMap((v,i)=>Array.isArray(v)?[[i,v]]:[])):matchingOrder?Object.fromEntries(Object.entries(local?.fiftyFiftyUsed||{}).filter(([,v])=>Array.isArray(v))):{}});
  await dataManager.setExamData("examMeta",{startedAt:matchingOrder?meta.startedAt||Date.now():Date.now(),studentAttemptId:progress.attemptId,studentVersion:progress.version,studentSession:fingerprint});
  navigate("/exam");
  }catch(e){setMessage(e.message);}finally{setBusy(false);}
