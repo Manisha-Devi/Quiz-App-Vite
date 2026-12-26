@@ -15,6 +15,10 @@ export async function studyRequest(path,body,expectedToken=studentToken()){
 export const loadStudy=()=>studyRequest("study");
 export const saveBookmark=(questionId,saved)=>studyRequest("bookmarks",{questionId,saved});
 export const discardPractice=attemptId=>studyRequest("discard-practice",{attemptId});
+const snapshotFields=["attemptId","questionIds","answers","optionOrders","currentIndex","reviewFlags","fiftyFiftyFlags","hiddenOptions"];
+export function samePracticeSnapshot(remote,local){
+ return !!remote&&remote.mode!=="mock"&&snapshotFields.every(k=>JSON.stringify(remote[k]??null)===JSON.stringify(local[k]??null));
+}
 export function createProgressSync(attemptId,questionIds,initialVersion=0,optionOrders){
  const owner=studentToken();
  let version=initialVersion,queue=Promise.resolve(),conflicted=false;
@@ -28,7 +32,19 @@ export function createProgressSync(attemptId,questionIds,initialVersion=0,option
    try{
     const result=await studyRequest("practice-progress",{...snapshot,version},owner);
     version=result.progress.version;await dataManager.deleteExamData(pendingKey);return result.progress;
-   }catch(error){if(error.status===409)conflicted=true;throw error;}
+   }catch(error){
+    if(error.status===409){
+      // A lost HTTP acknowledgement can leave the server exactly one version ahead.
+      // Accept only an exact matching snapshot; never overwrite another device's work.
+      const study=await studyRequest("study",undefined,owner);
+      const remote=study.activeExams.find(p=>p.attemptId===attemptId);
+      if(remote?.version===version+1&&samePracticeSnapshot(remote,snapshot)){
+        version=remote.version;await dataManager.deleteExamData(pendingKey);return remote;
+      }
+      conflicted=true;
+    }
+    throw error;
+   }
   });
   queue=job.catch(()=>{});return job;
  }};
@@ -51,11 +67,11 @@ export async function retryPracticeSubmission(attemptId){
  if(!snapshot)return null;
  const study=await studyRequest("study",undefined,owner);
  const existing=study.history.find(r=>r.attemptId===attemptId);
- if(existing){await dataManager.deleteExamData(key);return existing;}
+ if(existing){await dataManager.deleteExamData(key);await dataManager.deleteExamData("studentPending:"+fingerprint+":"+attemptId);return existing;}
  const remote=study.activeExams.find(r=>r.attemptId===attemptId);
  const pending=await readPendingPractice(attemptId);
  const version=pending?.version??snapshot.version;
- const same=remote&&["questionIds","answers","optionOrders","currentIndex","reviewFlags","hiddenOptions"].every(k=>JSON.stringify(remote[k])===JSON.stringify(snapshot[k]));
+ const same=samePracticeSnapshot(remote,snapshot);
  let progress=remote;
  if(!same){
    if((remote?.version??0)!==version)throw new Error("Submission conflict — local result retained");
