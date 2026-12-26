@@ -29,5 +29,9 @@ const paths={
  lock:<><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></>,
  zap:<path d="m13 2-9 12h7l-1 8 10-12h-7Z"/>,
  eye:<><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></>,
+ mail:<><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></>,
+ eyeOff:<><path d="m3 3 18 18M10.6 10.7a2 2 0 0 0 2.7 2.7M6.5 6.5C3.8 8.3 2 12 2 12s4 7 10 7c2.1 0 4-.8 5.5-2M10 5.2c.6-.1 1.3-.2 2-.2 6 0 10 7 10 7s-1 1.8-2.7 3.4"/></>,
+ arrowLeft:<path d="M19 12H5m7-7-7 7 7 7"/>,
+ arrowRight:<path d="M5 12h14m-7-7 7 7-7 7"/>,
 };
 export default function StudentIcon({name,size=22,className=""}){return <svg className={"vn-icon "+className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]||paths.book}</svg>}
