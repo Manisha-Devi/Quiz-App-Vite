@@ -29,6 +29,14 @@ try{
   });
   const page=await context.newPage();
   const errors=[];page.on("pageerror",err=>errors.push(err.message));
+  // Quick Practice must not reserve space or render account navigation.
+  await page.goto("http://127.0.0.1:4173/login");
+  await page.evaluate(()=>{localStorage.removeItem("vidyaneer.student.session");sessionStorage.removeItem("vidyaneer.student.session");});
+  await page.getByRole("link",{name:/Quick Practice/}).click();
+  await page.locator(".vn-exam-panel").waitFor({state:"visible"});
+  assert.equal(await page.getByRole("navigation",{name:"Student navigation"}).count(),0,"Guest Quick Practice must have no student bar");
+  assert.equal(await page.locator(".vn-bottom-layout").count(),0,"Guest Quick Practice must have no bottom clearance");
+  await page.screenshot({path:"visual-smoke/"+device+"-"+(dark?"dark":"light")+"-guest.png",fullPage:true});
   for(const [path,selector,expected] of [
    ["/",".vn-exam-panel","Browse Subjects"],["/dashboard",".sd-tools","Detailed Analysis"],["/login",".vn-benefits","Secure Account"],["/signup",".vn-panel","Create Account"],["/profile",".vn-profile-identity","Sample Student"],["/history",".sd-history-card","Practice Quiz"],["/wrong-questions",".vn-wrong-card","Which number"],["/bookmarks",".vn-wrong-card","Which number"],["/revision",".sr-card","Numbers"],["/mock-test",".vn-patterns","JKSSB JA"],["/analytics",".pa-answer","Correct"],["/resume",".vn-resume-card","Mock Test"]
   ]){
@@ -45,7 +53,8 @@ try{
     assert.equal(await nav.locator("[aria-current]").getAttribute("href"),tab);
     const checkBottom=()=>page.evaluate(()=>{const r=document.querySelector(".vn-global-bottom-nav").getBoundingClientRect();return Math.abs(r.bottom-window.innerHeight)<=1&&r.left>=-1&&r.right<=window.innerWidth+1;});
     assert.ok(await checkBottom(),path+" bar not anchored");
-    await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+    await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"}));
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     assert.ok(await checkBottom(),path+" bar moved on scroll");
     assert.ok(await page.evaluate(()=>{const bar=document.querySelector(".vn-global-bottom-nav").getBoundingClientRect();const main=document.querySelector(".App > main");return !main||main.getBoundingClientRect().bottom<=bar.top+1;}),path+" last content overlaps bar");
     await page.evaluate(()=>window.scrollTo(0,0));
