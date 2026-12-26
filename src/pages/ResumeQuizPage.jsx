@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from "react";
 import {Link,useNavigate} from "react-router-dom";
-import {loadStudy,discardPractice,studentToken} from "../services/studentStudyApi";
+import {loadStudy,discardPractice,studentToken,sessionFingerprint} from "../services/studentStudyApi";
 import dataManager from "../utils/dataManager";
 import "./StudentAccount.css";
 export default function ResumeQuizPage(){
@@ -12,7 +12,7 @@ export default function ResumeQuizPage(){
  try{
  const quiz=await dataManager.getExamData("finalQuiz"),meta=await dataManager.getExamData("examMeta");
  if(!Array.isArray(quiz)||meta?.studentAttemptId!==record.attemptId||JSON.stringify(quiz.map(q=>q.questionId))!==JSON.stringify(record.questionIds))throw new Error("Original quiz snapshot is not available on this device. Cross-device resume is not yet supported.");
- if(meta.studentSession!==studentToken())throw new Error("Original student session is not available.");
+ if(meta.studentSession!==await sessionFingerprint())throw new Error("Original student session is not available.");
  const answers=Object.fromEntries(record.answers.flatMap((a,i)=>a===null?[]:[[i,a]]));
  await dataManager.setExamData("examState",{answers,current:record.currentIndex,review:{},fiftyFiftyUsed:{}});
  await dataManager.setExamData("examMeta",{...meta,studentVersion:record.version});
