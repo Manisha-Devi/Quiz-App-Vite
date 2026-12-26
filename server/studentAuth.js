@@ -217,13 +217,13 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
     const progress=data.activeExams[req.student.id]?.[attemptId];
     if(!progress)return fail(res,404,"Practice attempt not found.");
     if(!lookupQuestions||!progress.optionOrders)return fail(res,409,"Original option order unavailable.");
-    const questions=await lookupQuestions(progress.questionIds);
+    const {questions,fileImageMap}=await lookupQuestions(progress.questionIds,true);
     if(!questions.every((q,i)=>q&&Array.isArray(q.options)&&q.options.length===progress.optionOrders[i].length))return fail(res,409,"Original questions unavailable or changed.");
     const snapshot=questions.map((q,i)=>{
       const order=progress.optionOrders[i];
       return {...q,questionId:progress.questionIds[i],originalOptionIndices:order,options:order.map(index=>q.options[index]),answer:order.indexOf(q.answer)};
     });
-    res.json({progress,questions:snapshot});
+    res.json({progress,questions:snapshot,fileImageMap});
   });
   router.post("/discard-practice",async(req,res)=>{
     const id=req.body?.attemptId;
