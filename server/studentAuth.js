@@ -107,6 +107,34 @@ export function createStudentAuthRouter(db, { sendMail } = {}) {
     next();
   });
   router.get("/me",(req,res)=>res.json({user:req.student.user}));
+  router.post("/profile",async(req,res)=>{
+    const name=req.body?.name;
+    if(typeof name!=="string"||!name.trim()||name.length>100) return fail(res,400,"Invalid name.");
+    const user=await db.transact(data=>{
+      const u=data.users[req.student.id];u.name=name.trim();return publicUser(u);
+    });
+    res.json({user});
+  });
+  const defaults={practice:true,drawing:false,shuffle:true,retry:false,dark:false,bold:false};
+  router.get("/settings",async(req,res)=>{
+    const data=await db.read();
+    res.json({settings:{...defaults,...data.settings[req.student.id]}});
+  });
+  router.post("/settings",async(req,res)=>{
+    const patch=req.body;
+    if(!patch||typeof patch!=="object"||Array.isArray(patch)||Object.entries(patch).some(([k,v])=>!Object.hasOwn(defaults,k)||typeof v!=="boolean")) return fail(res,400,"Invalid settings.");
+    const settings=await db.transact(data=>{
+      const next={...defaults,...data.settings[req.student.id],...patch};
+      data.settings[req.student.id]=next;return next;
+    });
+    res.json({settings});
+  });
+  router.post("/remove-device",async(req,res)=>{
+    await db.transact(data=>{
+      for(const [key,s] of Object.entries(data.sessions)) if(s.userId===req.student.id&&key!==req.student.sessionKey&&s.deviceId===req.body?.id) delete data.sessions[key];
+    });
+    res.sendStatus(204);
+  });
   router.get("/devices",async(req,res)=>{
     const data=await db.read();
     res.json({devices:Object.entries(data.sessions).filter(([,s])=>s.userId===req.student.id&&s.expiresAt>Date.now()).map(([id,s])=>({id:s.deviceId,current:id===req.student.sessionKey,expiresAt:s.expiresAt,createdAt:s.createdAt}))});
