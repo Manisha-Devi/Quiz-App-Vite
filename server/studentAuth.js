@@ -1,0 +1,69 @@
+import express from "express";
+import { randomUUID } from "node:crypto";
+import { hashPassword, verifyPassword, newSessionToken, digestSessionToken } from "./studentSecurity.js";
+
+export function createStudentAuthRouter(db) {
+  const router = express.Router();
+  const attempts = new Map();
+  const fail = (res, status, error) => res.status(status).json({error});
+  const emailOf = value => typeof value === "string" ? value.trim().toLowerCase() : "";
+  const publicUser = u => ({id:u.id,name:u.name,email:u.email,verified:u.verified});
+  router.use((_req,res,next)=>{res.set("Cache-Control","no-store");next();});
+  const limit = (req,res,next) => {
+    const now=Date.now(), key=req.ip;
+    for(const [k,v] of attempts) if(v.until<=now) attempts.delete(k);
+    if(!attempts.has(key) && attempts.size>=10000) return fail(res,429,"Try again later.");
+    const entry=attempts.get(key)||{count:0,until:now+60000};
+    attempts.set(key,entry);
+    if(++entry.count>5) return fail(res,429,"Try again later.");
+    next();
+  };
+  const session = (data,userId,remember) => {
+    const token=newSessionToken();
+    const expiresAt=Date.now()+(remember?30:1)*86400000;
+    for(const [id,s] of Object.entries(data.sessions)) if(s.expiresAt<=Date.now()) delete data.sessions[id];
+    data.sessions[digestSessionToken(token)]={userId,expiresAt};
+    return {token,expiresAt};
+  };
+  router.post("/register",limit,async(req,res)=>{
+    const {name,password,remember}=req.body||{};
+    const email=emailOf(req.body?.email);
+    if(typeof name!=="string"||!name.trim()||name.length>100||email.length>254||!/^\S+@\S+\.\S+$/.test(email)||typeof password!=="string"||password.length<12||password.length>256) return fail(res,400,"Invalid registration details.");
+    const passwordHash=await hashPassword(password);
+    const result=await db.transact(data=>{
+      if(Object.values(data.users).some(u=>u.email===email)) return null;
+      const user={id:randomUUID(),name:name.trim(),email,passwordHash,verified:false,createdAt:Date.now()};
+      data.users[user.id]=user;
+      return {user:publicUser(user),...session(data,user.id,remember===true)};
+    });
+    if(!result) return fail(res,409,"Account already exists.");
+    res.status(201).json(result);
+  });
+  router.post("/login",limit,async(req,res)=>{
+    const email=emailOf(req.body?.email), password=req.body?.password;
+    const snapshot=await db.read();
+    const user=Object.values(snapshot.users).find(u=>u.email===email);
+    if(!user||!await verifyPassword(password,user.passwordHash)) return fail(res,401,"Invalid email or password.");
+    const result=await db.transact(data=>{
+      const current=data.users[user.id];
+      if(!current||current.passwordHash!==user.passwordHash) return null;
+      return {user:publicUser(current),...session(data,user.id,req.body?.remember===true)};
+    });
+    if(!result) return fail(res,401,"Invalid email or password.");
+    res.json(result);
+  });
+  router.use(async(req,res,next)=>{
+    const match=/^Bearer ([a-f0-9]{64})$/.exec(req.get("Authorization")||"");
+    if(!match) return fail(res,401,"Login required.");
+    const key=digestSessionToken(match[1]), data=await db.read(), s=data.sessions[key];
+    if(!s||s.expiresAt<=Date.now()||!data.users[s.userId]) return fail(res,401,"Session expired.");
+    req.student={id:s.userId,sessionKey:key,user:publicUser(data.users[s.userId])};
+    next();
+  });
+  router.get("/me",(req,res)=>res.json({user:req.student.user}));
+  router.post("/logout",async(req,res)=>{
+    await db.transact(data=>{delete data.sessions[req.student.sessionKey];});
+    res.sendStatus(204);
+  });
+  return router;
+}
