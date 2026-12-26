@@ -19,6 +19,7 @@ const QuestionViewer = React.memo(function QuestionViewer({
   practiceMode = false,
   mockMode = false,
   allowReview = true,
+  bookmarkControl = null,
   onClear,
   fiftyFiftyUsed,
   onFiftyFiftyUse
@@ -240,6 +241,7 @@ const QuestionViewer = React.memo(function QuestionViewer({
         <div className="q-header">
           <div className="q-number">Q{currentIndex + 1}</div>
           <div className="header-actions">
+            {bookmarkControl}
             {practiceMode && (
               <button type="button" className="show-answer" onClick={handleShowAnswer} title="Show/Hide Answer" aria-pressed={showAnswer}>
                 {showAnswer ? 'Hide Answer' : 'Show Answer'}
@@ -320,6 +322,7 @@ QuestionViewer.propTypes = {
   isDarkMode: PropTypes.bool,
   isBoldMode: PropTypes.bool,
   swipeHandlers: PropTypes.object,
+  bookmarkControl: PropTypes.node,
   onClear: PropTypes.func,
   fiftyFiftyUsed: PropTypes.array,
   onFiftyFiftyUse: PropTypes.func
