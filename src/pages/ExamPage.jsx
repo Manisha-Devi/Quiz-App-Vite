@@ -436,7 +436,7 @@ function ExamPage() {
     const sync=cloudSync.current;
     const timer=setTimeout(()=>{
       setSyncStatus('Saving');
-      sync.save(questions.map((_,i)=>Number.isInteger(answers[i])?answers[i]:null),current).then(async progress=>{
+      sync.save(questions.map((_,i)=>Number.isInteger(answers[i])?answers[i]:null),current,questions.map((_,i)=>!!review[i]),questions.map((_,i)=>!!fiftyFiftyUsed[i])).then(async progress=>{
         const meta=await dataManager.getExamData('examMeta');
         if(meta?.studentAttemptId===progress.attemptId)await dataManager.setExamData('examMeta',{...meta,studentVersion:progress.version});
         setSyncStatus('Saved');
@@ -444,7 +444,7 @@ function ExamPage() {
     },700);
     pendingSyncTimer.current=timer;
     return ()=>clearTimeout(timer);
-  },[examReady,practiceMode,questions,answers,current]);
+  },[examReady,practiceMode,questions,answers,current,review,fiftyFiftyUsed]);
 
   // Tab visibility detection for warnings (only in exam mode)
   useEffect(() => {
@@ -547,7 +547,7 @@ function ExamPage() {
     const owner=studentToken();
     if(!owner || examMeta.studentSession!==await sessionFingerprint(owner))throw new Error("Student session changed");
     clearTimeout(pendingSyncTimer.current);
-    const progress=await cloudSync.current.save(questions.map((_,i)=>Number.isInteger(answers[i])?answers[i]:null),current);
+    const progress=await cloudSync.current.save(questions.map((_,i)=>Number.isInteger(answers[i])?answers[i]:null),current,questions.map((_,i)=>!!review[i]),questions.map((_,i)=>!!fiftyFiftyUsed[i]));
     await studyRequest("complete-practice",{attemptId:progress.attemptId,version:progress.version},owner);
   };
 
@@ -569,7 +569,7 @@ function ExamPage() {
       console.error('Error saving exam results:', error);
       navigate('/result');
     }
-  }, [answers, review, navigate, questions, current, practiceMode, examMeta]);
+  }, [answers, review, navigate, questions, current, practiceMode, examMeta,fiftyFiftyUsed]);
 
   const handleClear = useCallback(() => {
     setAnswers(a => { const c = { ...a }; delete c[current]; return c; });
@@ -762,7 +762,7 @@ function ExamPage() {
       console.error('Error saving exam results:', error);
       navigate('/result');
     }
-  }, [answers, review, navigate, questions, current, practiceMode, examMeta]);
+  }, [answers, review, navigate, questions, current, practiceMode, examMeta,fiftyFiftyUsed]);
 
   const cancelSubmit = useCallback(() => {
     setShowSubmitModal(false);
