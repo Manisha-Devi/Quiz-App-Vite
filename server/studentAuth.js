@@ -110,7 +110,16 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
   const validId = id => typeof id==="string" && /^[a-zA-Z0-9_-]{1,128}$/.test(id) && !["__proto__","constructor","prototype"].includes(id);
   router.get("/study",async(req,res)=>{
     const data=await db.read(), id=req.student.id;
-    res.json({history:Object.values(data.quizHistory[id]||{}),bookmarks:Object.values(data.bookmarks[id]||{}),activeExams:Object.values(data.activeExams[id]||{})});
+    res.json({history:Object.values(data.quizHistory[id]||{}),bookmarks:Object.values(data.bookmarks[id]||{}),activeExams:Object.values(data.activeExams[id]||{}),wrongQuestions:Object.values(data.wrongQuestions[id]||{})});
+  });
+  router.get("/wrong-questions",async(req,res)=>{
+    const data=await db.read();
+    const records=Object.values(data.wrongQuestions[req.student.id]||{}).sort((a,b)=>b.lastWrongAt-a.lastWrongAt);
+    const offset=Math.max(0,Number.parseInt(req.query.offset,10)||0);
+    const limit=Math.min(100,Math.max(1,Number.parseInt(req.query.limit,10)||50));
+    const page=records.slice(offset,offset+limit);
+    const questions=lookupQuestions&&page.length?await lookupQuestions(page.map(r=>r.questionId)):page.map(()=>null);
+    res.json({total:records.length,items:page.map((record,i)=>({...record,question:questions[i]||null}))});
   });
   router.post("/bookmarks",async(req,res)=>{
     const {questionId,saved}=req.body||{};
@@ -153,9 +162,17 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
           let correct=0,wrong=0,skipped=0;
           questions.forEach((q,i)=>{
             const a=progress.canonicalAnswers[i];
+            const questionId=progress.questionIds[i];
+            const bank=data.wrongQuestions[id]??={};
+            const previous=bank[questionId];
             if(a===null)skipped++;
-            else if(a===q.answer)correct++;
-            else wrong++;
+            else if(a===q.answer){
+              correct++;
+              if(previous)bank[questionId]={...previous,correctCount:(previous.correctCount||0)+1,consecutiveCorrect:(previous.consecutiveCorrect||0)+1,lastPracticedAt:record.completedAt};
+            }else{
+              wrong++;
+              bank[questionId]={...previous,questionId,wrongCount:(previous?.wrongCount||0)+1,correctCount:previous?.correctCount||0,consecutiveCorrect:0,lastWrongAnswer:a,lastWrongAt:record.completedAt,lastPracticedAt:record.completedAt,mastered:false};
+            }
           });
           Object.assign(record,{correct,wrong,skipped,accuracy:correct+wrong?Math.round(correct/(correct+wrong)*10000)/100:0,scorePercent:Math.round(correct/questions.length*10000)/100,scoreVerified:true});
         }
