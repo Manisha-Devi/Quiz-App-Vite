@@ -436,7 +436,7 @@ function ExamPage() {
     const sync=cloudSync.current;
     const timer=setTimeout(()=>{
       setSyncStatus('Saving');
-      sync.save(questions.map((_,i)=>Number.isInteger(answers[i])?answers[i]:null),current,questions.map((_,i)=>!!review[i]),questions.map((_,i)=>!!fiftyFiftyUsed[i])).then(async progress=>{
+      sync.save(questions.map((_,i)=>Number.isInteger(answers[i])?answers[i]:null),current,questions.map((_,i)=>!!review[i]),questions.map((_,i)=>!!fiftyFiftyUsed[i]),questions.map((_,i)=>Array.isArray(fiftyFiftyUsed[i])?fiftyFiftyUsed[i]:null)).then(async progress=>{
         const meta=await dataManager.getExamData('examMeta');
         if(meta?.studentAttemptId===progress.attemptId)await dataManager.setExamData('examMeta',{...meta,studentVersion:progress.version});
         setSyncStatus('Saved');
@@ -547,7 +547,7 @@ function ExamPage() {
     const owner=studentToken();
     if(!owner || examMeta.studentSession!==await sessionFingerprint(owner))throw new Error("Student session changed");
     clearTimeout(pendingSyncTimer.current);
-    const progress=await cloudSync.current.save(questions.map((_,i)=>Number.isInteger(answers[i])?answers[i]:null),current,questions.map((_,i)=>!!review[i]),questions.map((_,i)=>!!fiftyFiftyUsed[i]));
+    const progress=await cloudSync.current.save(questions.map((_,i)=>Number.isInteger(answers[i])?answers[i]:null),current,questions.map((_,i)=>!!review[i]),questions.map((_,i)=>!!fiftyFiftyUsed[i]),questions.map((_,i)=>Array.isArray(fiftyFiftyUsed[i])?fiftyFiftyUsed[i]:null));
     await studyRequest("complete-practice",{attemptId:progress.attemptId,version:progress.version},owner);
   };
 
