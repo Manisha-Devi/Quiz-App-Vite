@@ -26,7 +26,7 @@ jobs:
           name: dependency-security-audit
           path: npm-audit-*.json
       - run: npm run build
-      - run: node --test tests/indexedDBMigration.test.mjs
+      - run: node --test tests/indexedDBMigration.test.mjs tests/studentRecovery.test.mjs
       - run: npm install --no-save --package-lock=false --legacy-peer-deps playwright@1.51.1
       - run: npx playwright install --with-deps chromium
       - name: Run student visual smoke
