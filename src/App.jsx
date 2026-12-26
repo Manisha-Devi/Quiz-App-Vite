@@ -13,6 +13,8 @@ import StudentAccount from './pages/StudentAccount';
 import BookmarksPage from './pages/BookmarksPage';
 import WrongQuestionsPage from './pages/WrongQuestionsPage';
 import SubmissionRecovery from './components/SubmissionRecovery';
+import StudentHome from './pages/StudentHome';
+import { studentToken } from './services/studentStudyApi';
 import StudentDashboard from './pages/StudentDashboard';
 import QuizHistoryPage from './pages/QuizHistoryPage';
 import MockTestSetup from './pages/MockTestSetup';
@@ -24,7 +26,7 @@ import ResumeQuizPage from './pages/ResumeQuizPage';
 function HomePage() {
   const { search } = useLocation();
   const mode = new URLSearchParams(search).get("mode");
-  return mode === "upload" ? <UploadPage /> : <ServerDataPage />;
+  return mode === "upload" ? <UploadPage /> : studentToken() ? <StudentHome /> : <ServerDataPage />;
 }
 
 function App() {
@@ -77,7 +79,7 @@ function App() {
           <Route path="/exam" element={<ExamPage />} />
           <Route path="/result" element={<ResultPage />} />
           <Route path="/extract" element={<QuestionExtractorPage />} />
-          <Route path="/server-data" element={<ServerDataPage />} />
+          <Route path="/server-data" element={<HomePage />} />
         </Routes>
       </StudentNavigationFrame>
     </Router>
