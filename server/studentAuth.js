@@ -127,6 +127,15 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
     const questions=lookupQuestions&&page.length?await lookupQuestions(page.map(r=>r.questionId)):page.map(()=>null);
     res.json({total:records.length,items:page.map((record,i)=>({...record,question:questions[i]||null}))});
   });
+  router.get("/bookmarks",async(req,res)=>{
+    const data=await db.read();
+    const records=Object.values(data.bookmarks[req.student.id]||{}).sort((a,b)=>b.savedAt-a.savedAt);
+    const offset=Math.max(0,Number.parseInt(req.query.offset,10)||0);
+    const limit=Math.min(100,Math.max(1,Number.parseInt(req.query.limit,10)||50));
+    const page=records.slice(offset,offset+limit);
+    const questions=lookupQuestions&&page.length?await lookupQuestions(page.map(r=>r.questionId)):page.map(()=>null);
+    res.json({total:records.length,items:page.map((r,i)=>({...r,question:questions[i]||null}))});
+  });
   router.post("/bookmarks",async(req,res)=>{
     const {questionId,saved}=req.body||{};
     if(!validId(questionId)||typeof saved!=="boolean") return fail(res,400,"Invalid bookmark.");
