@@ -1111,3 +1111,31 @@
 @media(prefers-reduced-motion:reduce) {
   .exam-ui .time-warning,.exam-ui.dark-mode .time-warning { animation:none !important; }
 }
+
+
+/* Match the approved Premium Gradient Start Quiz button; footer submit only. */
+.exam-ui .exam-footer .submit {
+  display:grid; grid-template-columns:28px minmax(0,1fr) 28px;
+  align-items:center; gap:8px; min-width:182px; min-height:42px;
+  padding:6px 10px; border:0; border-radius:12px;
+  background:linear-gradient(110deg,#667eea,#764ba2); color:#fff;
+  box-shadow:none;
+}
+.exam-ui.dark-mode .exam-footer .submit {
+  background:linear-gradient(110deg,#4b4788,#654480) !important;
+  color:#fff !important; border-color:transparent !important;
+}
+.exam-ui .exam-footer .submit .exam-submit-symbol {
+  display:grid; place-items:center; width:28px; height:28px;
+  border-radius:8px; background:#ffffff25;
+}
+.exam-ui .exam-footer .submit .exam-submit-label {
+  min-width:0; text-align:center; font-weight:600;
+}
+.exam-ui .exam-footer .submit .exam-submit-arrow { justify-self:center; }
+.exam-ui .exam-footer .submit:hover:not(:disabled) { filter:brightness(1.04); }
+.exam-ui .exam-footer .submit:disabled { background:#e0e3eb; color:#747482; cursor:not-allowed; }
+.exam-ui.dark-mode .exam-footer .submit:disabled { background:#383840 !important; color:#a1a1ad !important; }
+@media(max-width:768px) {
+  .exam-ui .exam-footer .submit { width:100%; min-width:0; font-size:14px; }
+}

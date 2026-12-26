@@ -945,7 +945,11 @@ function ExamPage() {
                 <button type="button" onClick={handleNext} className="primary"><span>Save &amp; Next</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></button>
               </div>
               <div className="footer-right">
-                <button type="button" onClick={() => handleSubmit(false)} className="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><span>Submit Exam</span></button>
+                <button type="button" onClick={() => handleSubmit(false)} className="submit">
+                  <span className="exam-submit-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span>
+                  <span className="exam-submit-label">Submit Exam</span>
+                  <svg className="exam-submit-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                </button>
               </div>
             </footer>
           </div>
