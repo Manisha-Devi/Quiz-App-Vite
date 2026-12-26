@@ -2,7 +2,7 @@ import StudentIcon from "../components/StudentIcon";
 import {StudentHeader} from "../components/StudentNavigation";
 import React,{useEffect,useState} from "react";
 import {Link,useNavigate} from "react-router-dom";
-import {loadStudy,discardPractice,studentToken,sessionFingerprint,studyRequest,readPendingPractice} from "../services/studentStudyApi";
+import {loadStudy,discardPractice,studentToken,sessionFingerprint,studyRequest,readPendingPractice,samePracticeSnapshot} from "../services/studentStudyApi";
 import dataManager from "../utils/dataManager";
 import "./StudentAccount.css";
 import "./StudentDashboard.css";
@@ -38,12 +38,15 @@ export default function ResumeQuizPage(){
  const pending=await readPendingPractice(record.attemptId);
  if(pending){
    const compatible=JSON.stringify(pending.questionIds)===JSON.stringify(progress.questionIds)&&JSON.stringify(pending.optionOrders)===JSON.stringify(progress.optionOrders);
-   if(!compatible||pending.version!==progress.version){
+   const alreadySaved=compatible&&progress.version===pending.version+1&&samePracticeSnapshot(progress,pending);
+   if(!alreadySaved&&(!compatible||pending.version!==progress.version)){
      throw new Error("Local pending progress conflicts with cloud progress. Local answers retained; automatic resume blocked.");
    }
+   if(!alreadySaved){
    if(!window.confirm("Unsynced local answers found. Upload and resume these answers? Cancel keeps both copies unchanged."))return;
    const result=await studyRequest("practice-progress",{attemptId:pending.attemptId,questionIds:pending.questionIds,answers:pending.answers,currentIndex:pending.currentIndex,version:pending.version,optionOrders:pending.optionOrders,reviewFlags:pending.reviewFlags,fiftyFiftyFlags:pending.fiftyFiftyFlags,hiddenOptions:pending.hiddenOptions},token);
    progress=result.progress;
+   }
    // Retain pending record until local restore succeeds.
  }
 
