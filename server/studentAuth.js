@@ -116,7 +116,20 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
     const data=await db.read(),now=Date.now();
     const records=Object.values(data.revision[req.student.id]||{});
     const items=records.map(r=>({...r,status:r.completed?"completed":r.dueAt<=now?"due":"upcoming"})).sort((a,b)=>(a.dueAt??Infinity)-(b.dueAt??Infinity));
-    res.json({items,counts:{due:items.filter(r=>r.status==="due").length,upcoming:items.filter(r=>r.status==="upcoming").length,completed:items.filter(r=>r.completed).length}});
+    const day=t=>Math.floor((t+19800000)/86400000);
+    const questions=lookupQuestions&&items.length?await lookupQuestions(items.map(r=>r.questionId)):items.map(()=>null);
+    const enriched=items.map((r,i)=>({...r,calendarStatus:r.status==="due"?(day(r.dueAt)<day(now)?"overdue":"today"):r.status,question:questions[i]?{question:questions[i].question,subject:questions[i].subject||questions[i].section,topic:questions[i].topic}:null}));
+    res.json({items:enriched,counts:{due:items.filter(r=>r.status==="due").length,today:enriched.filter(r=>r.calendarStatus==="today").length,overdue:enriched.filter(r=>r.calendarStatus==="overdue").length,upcoming:items.filter(r=>r.status==="upcoming").length,completed:items.filter(r=>r.completed).length}});
+  });
+  router.post("/revision-start",async(req,res)=>{
+    const ids=req.body?.questionIds;
+    if(!Array.isArray(ids)||ids.length<1||ids.length>500||new Set(ids).size!==ids.length||!ids.every(validId))return fail(res,400,"Select 1–500 unique questions.");
+    const data=await db.read(),now=Date.now(),records=data.revision[req.student.id]||{};
+    if(!ids.every(id=>records[id]&&!records[id].completed&&records[id].dueAt<=now))return fail(res,409,"Select only due revision questions.");
+    if(!lookupQuestions)return fail(res,503,"Question bank unavailable.");
+    const {questions,fileImageMap}=await lookupQuestions(ids,true);
+    if(!questions.every(q=>q&&Array.isArray(q.options)&&q.options.length>=2))return fail(res,409,"Some original questions are unavailable.");
+    res.json({questions,fileImageMap});
   });
   router.get("/wrong-questions",async(req,res)=>{
     const data=await db.read();
