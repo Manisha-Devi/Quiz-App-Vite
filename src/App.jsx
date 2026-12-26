@@ -12,6 +12,7 @@ import './App.css';
 import StudentAccount from './pages/StudentAccount';
 import BookmarksPage from './pages/BookmarksPage';
 import WrongQuestionsPage from './pages/WrongQuestionsPage';
+import SubmissionRecovery from './components/SubmissionRecovery';
 import ResumeQuizPage from './pages/ResumeQuizPage';
 
 function HomePage() {
@@ -54,6 +55,7 @@ function App() {
   return (
     <Router>
       <div className="App">
+        <SubmissionRecovery />
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/bookmarks" element={<BookmarksPage />} />
