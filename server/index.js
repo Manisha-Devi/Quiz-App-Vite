@@ -3,7 +3,7 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import express from "express";
-import { openStudentDatabase } from "./studentDatabase.js";
+import { openStudentDatabase, privateStudentDirectory } from "./studentDatabase.js";
 import { createStudentAuthRouter } from "./studentAuth.js";
 import { createStudentMailer } from "./studentMailer.js";
 import { createQuestionBankService } from "./questionBank.js";
@@ -44,11 +44,7 @@ app.use(express.json({ limit: "15mb" }));
 
 // Opt-in only: use a private persistent directory outside the question-bank backup tree.
 if (process.env.STUDENT_DB_DIR) {
-  const privateDir = path.resolve(process.env.STUDENT_DB_DIR);
-  for (const root of [dataDirectory, bundledJsonDirectory, resourceDirectory]) {
-    const relative = path.relative(path.resolve(root), privateDir);
-    if (!relative || (!relative.startsWith(".." + path.sep) && relative !== ".." && !path.isAbsolute(relative))) throw new Error("Student database must be outside question-bank backup directories");
-  }
+  const privateDir = await privateStudentDirectory(process.env.STUDENT_DB_DIR,[dataDirectory,bundledJsonDirectory,resourceDirectory]);
   const studentDb = await openStudentDatabase(privateDir);
   app.use("/api/auth", createStudentAuthRouter(studentDb, { sendMail: createStudentMailer(), lookupQuestions: questionBank.lookupQuestions }));
   if (process.env.STUDENT_AUTO_BACKUP === "true") {
