@@ -1,0 +1,37 @@
+import React,{useState,useEffect} from "react";
+import {Link,useNavigate,useLocation} from "react-router-dom";
+import "./StudentAccount.css";
+const base=(import.meta.env.VITE_API_BASE_URL||"").replace(/\/$/,"");
+async function api(path,body,token){
+ const res=await fetch(base+"/api/auth/"+path,{method:body===undefined?"GET":"POST",headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});
+ const data=res.status===204?{}:await res.json();
+ if(!res.ok)throw new Error(data.error||"Request failed");
+ return data;
+}
+const key="vidyaneer.student.session";
+function token(){return sessionStorage.getItem(key)||localStorage.getItem(key);}
+export default function StudentAccount(){
+ const {pathname,hash}=useLocation(),navigate=useNavigate();
+ const profile=pathname==="/profile",reset=pathname==="/reset-password",verify=pathname==="/verify-email",signup=pathname==="/signup",forgot=pathname==="/forgot-password";
+ const [name,setName]=useState(""),[email,setEmail]=useState(""),[password,setPassword]=useState(""),[remember,setRemember]=useState(true),[show,setShow]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[user,setUser]=useState(null),[dark,setDark]=useState(false);
+ useEffect(()=>{setMessage("");setPassword("");if(profile){if(!token()){navigate("/login",{replace:true});return;}api("me",undefined,token()).then(d=>setUser(d.user)).catch(e=>setMessage(e.message));}},[pathname]);
+ async function submit(e){e.preventDefault();setBusy(true);setMessage("");try{
+ const linkToken=new URLSearchParams(hash.slice(1)).get("token");
+ if(verify){await api("verify-email",{token:linkToken});setMessage("Email verified. You can now log in.");}
+ else if(reset){await api("reset-password",{token:linkToken,password});setMessage("Password updated. Please log in.");}
+ else if(forgot){await api("forgot-password",{email});setMessage("If eligible, a reset email will be sent.");}
+ else {const d=await api(signup?"register":"login",{name,email,password,remember});localStorage.removeItem(key);sessionStorage.removeItem(key);(remember?localStorage:sessionStorage).setItem(key,d.token);navigate("/profile");}
+ }catch(e){setMessage(e.message);}finally{setBusy(false);}}
+ async function logout(){setBusy(true);try{await api("logout",{},token());localStorage.removeItem(key);sessionStorage.removeItem(key);navigate("/login");}catch(e){setMessage(e.message);}finally{setBusy(false);}}
+ return <main className={"vn-account "+(dark?"vn-dark":"")}><header><Link to="/">‹ Home</Link><strong>Vidya Neer</strong><button onClick={()=>setDark(!dark)} aria-label="Toggle theme">{dark?"☀":"☾"}</button></header><section className="vn-brand"><span>🎓</span><h1>Vidya Neer</h1><p>Learn • Practice • Achieve</p></section><section className="vn-panel">
+ {profile?<><h2>My Profile</h2>{user&&<><h3>{user.name}</h3><p>{user.email}</p><p>{user.verified?"Verified account":"Email not verified"}</p>{!user.verified&&<button disabled={busy} onClick={async()=>{setBusy(true);try{await api("request-verification",{email:user.email});setMessage("Verification requested.");}catch(e){setMessage(e.message);}finally{setBusy(false);}}}>Request verification</button>}<button disabled={busy} onClick={logout}>Logout</button></>}<Link className="vn-quick" to="/">Continue practice →</Link></>:<>
+ {!reset&&!verify&&!forgot&&<nav><Link to="/login" className={!signup?"active":""}>Login</Link><Link to="/signup" className={signup?"active":""}>Sign Up</Link></nav>}
+ <h2>{verify?"Verify Email":reset?"Reset Password":forgot?"Forgot Password":signup?"Create Account":"Welcome Back!"}</h2>
+ <form onSubmit={submit}>{signup&&<label>Full name<input required maxLength={100} value={name} onChange={e=>setName(e.target.value)}/></label>}
+ {!reset&&!verify&&<label>Email<input required type="email" value={email} onChange={e=>setEmail(e.target.value)}/></label>}
+ {!forgot&&!verify&&<label>Password<div className="vn-password"><input required type={show?"text":"password"} minLength={signup||reset?12:undefined} maxLength={256} value={password} onChange={e=>setPassword(e.target.value)}/><button type="button" onClick={()=>setShow(!show)}>{show?"Hide":"Show"}</button></div></label>}
+ {!forgot&&!verify&&!reset&&<div className="vn-options"><label><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)}/> Remember me</label><Link to="/forgot-password">Forgot password?</Link></div>}
+ <button className="vn-primary" disabled={busy}>{busy?"Please wait…":verify?"Verify Email":reset?"Reset Password":forgot?"Send Reset Link":signup?"Create Account":"Login"}</button></form>
+ <Link className="vn-quick" to="/">⚡ Quick Practice <small>Start without login →</small></Link>
+ </>}{message&&<p role="status">{message}</p>}</section><footer>© 2026 Vidya Neer</footer></main>;
+}
