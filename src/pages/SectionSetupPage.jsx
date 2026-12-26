@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { studentToken, studyRequest } from '../services/studentStudyApi';
 import { getAllImagesForJSONFile } from '../utils/indexedDB';
 import dataManager from '../utils/dataManager';
 import { shuffleAnswerOptions } from '../utils/shuffleAnswerOptions';
@@ -47,6 +48,8 @@ function SectionSetupPage() {
   const [questionRanges, setQuestionRanges] = useState({});
   const [sectionShuffleSettings, setSectionShuffleSettings] = useState({});
   const navigate = useNavigate();
+  const {search}=useLocation();
+  const studentSetup=new URLSearchParams(search).get("mode")==="student"&&!!studentToken();
 
   useEffect(() => {
     // Clear future pages data when entering Section Setup using dataManager
@@ -83,7 +86,8 @@ function SectionSetupPage() {
 
         setIsDarkMode(settings.darkMode || false);
         setQuizTime(0); // Start each new setup at zero, not the previous exam duration.
-        setPracticeMode(false); // Always start unchecked
+        setPracticeMode(studentSetup); // Guests retain original defaults; account practice defaults on.
+        if(studentSetup){try{const {settings:account}=await studyRequest("settings");setIsDarkMode(!!account.dark);setPracticeMode(account.practice!==false);}catch{/* Keep account practice default when settings cannot be loaded. */}}
         setEnableDrawing(false); // Always start unchecked
         setRetryMode(false); // Always start unchecked
 
