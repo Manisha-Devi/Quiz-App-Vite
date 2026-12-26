@@ -153,6 +153,16 @@ export function createStudentAuthRouter(db, { sendMail, lookupQuestions } = {}) 
     const questions=lookupQuestions&&page.length?await lookupQuestions(page.map(r=>r.questionId)):page.map(()=>null);
     res.json({total:records.length,items:page.map((r,i)=>({...r,question:questions[i]||null}))});
   });
+  router.post("/saved-practice",async(req,res)=>{
+    const {source,questionIds}=req.body||{};
+    if(!["bookmarks","wrongQuestions"].includes(source)||!Array.isArray(questionIds)||questionIds.length<1||questionIds.length>500||new Set(questionIds).size!==questionIds.length||!questionIds.every(validId))return fail(res,400,"Invalid saved question selection.");
+    const data=await db.read(),records=data[source][req.student.id]||{};
+    if(!questionIds.every(id=>Object.hasOwn(records,id)))return fail(res,404,"Some selected questions are not in your saved list.");
+    if(!lookupQuestions)return fail(res,503,"Question bank unavailable.");
+    const {questions,fileImageMap}=await lookupQuestions(questionIds,true);
+    if(!Array.isArray(questions)||questions.length!==questionIds.length||!questions.every((q,i)=>q&&q.questionId===questionIds[i]&&Array.isArray(q.options)&&q.options.length>=2&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.options.length))return fail(res,409,"Original questions unavailable or changed.");
+    res.json({questions,fileImageMap:fileImageMap||{}});
+  });
   router.post("/bookmarks",async(req,res)=>{
     const {questionId,saved}=req.body||{};
     if(!validId(questionId)||typeof saved!=="boolean") return fail(res,400,"Invalid bookmark.");
