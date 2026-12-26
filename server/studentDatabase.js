@@ -2,6 +2,7 @@ import { Low } from "lowdb";
 import { JSONFile } from "lowdb/node";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { randomUUID } from "node:crypto";
 
 const defaults = () => ({
   schemaVersion: 1, users: {}, sessions: {}, settings: {},
@@ -12,6 +13,7 @@ const defaults = () => ({
 export async function openStudentDatabase(directory) {
   if (!directory || !path.isAbsolute(directory)) throw new Error("Absolute private database directory required");
   await fs.mkdir(directory, { recursive: true, mode: 0o700 });
+  await fs.chmod(directory, 0o700);
   const filename = path.join(directory, "students.json");
   const db = new Low(new JSONFile(filename), defaults());
   await db.read();
@@ -41,8 +43,12 @@ export async function openStudentDatabase(directory) {
     backup: () => serial(async () => {
       const folder = path.join(directory, "backups");
       await fs.mkdir(folder, { recursive: true, mode: 0o700 });
-      const target = path.join(folder, "students-" + new Date().toISOString().replace(/[:.]/g, "-") + ".json");
-      await fs.writeFile(target, JSON.stringify(db.data, null, 2), { flag: "wx", mode: 0o600 });
+      const target = path.join(folder, "students-" + new Date().toISOString().replace(/[:.]/g, "-") + "-" + randomUUID() + ".json");
+      const temporary = target + ".tmp";
+      try {
+        await fs.writeFile(temporary, JSON.stringify(db.data, null, 2), { flag: "wx", mode: 0o600 });
+        await fs.rename(temporary, target);
+      } finally { await fs.rm(temporary, { force: true }); }
       return target;
     })
   };
