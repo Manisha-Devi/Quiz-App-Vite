@@ -22,7 +22,7 @@ export function createStudentAuthRouter(db, { sendMail } = {}) {
     const token=newSessionToken();
     const expiresAt=Date.now()+(remember?30:1)*86400000;
     for(const [id,s] of Object.entries(data.sessions)) if(s.expiresAt<=Date.now()) delete data.sessions[id];
-    data.sessions[digestSessionToken(token)]={userId,expiresAt};
+    data.sessions[digestSessionToken(token)]={userId,expiresAt,deviceId:randomUUID(),createdAt:Date.now()};
     return {token,expiresAt};
   };
   router.post("/register",limit,async(req,res)=>{
@@ -63,7 +63,10 @@ export function createStudentAuthRouter(db, { sendMail } = {}) {
       u[purpose+"Token"]={digest:digestSessionToken(token),expiresAt:Date.now()+1800000};
       return u.email;
     });
-    if(recipient) await sendMail({email:recipient,purpose,token});
+    if(recipient) {
+      try { await sendMail({email:recipient,purpose,token}); }
+      catch { console.error("Student email delivery failed"); }
+    }
     res.json({message:"If eligible, an email will be sent."});
   };
   router.post("/request-verification",limit,issueLink("verify"));
@@ -104,6 +107,16 @@ export function createStudentAuthRouter(db, { sendMail } = {}) {
     next();
   });
   router.get("/me",(req,res)=>res.json({user:req.student.user}));
+  router.get("/devices",async(req,res)=>{
+    const data=await db.read();
+    res.json({devices:Object.entries(data.sessions).filter(([,s])=>s.userId===req.student.id&&s.expiresAt>Date.now()).map(([id,s])=>({id:s.deviceId,current:id===req.student.sessionKey,expiresAt:s.expiresAt,createdAt:s.createdAt}))});
+  });
+  router.post("/logout-other-devices",async(req,res)=>{
+    await db.transact(data=>{
+      for(const [key,s] of Object.entries(data.sessions)) if(s.userId===req.student.id&&key!==req.student.sessionKey) delete data.sessions[key];
+    });
+    res.sendStatus(204);
+  });
   router.post("/logout",async(req,res)=>{
     await db.transact(data=>{delete data.sessions[req.student.sessionKey];});
     res.sendStatus(204);
