@@ -2353,3 +2353,62 @@
   .result-page .result-header .score-percentage { font-size:15px; }
   .result-page .result-header .header-controls>button { width:38px; }
 }
+
+
+/* Approved Soft Pastel Pills — result filter strip only. */
+.result-page .fixed-controls {
+  --filter-panel:#ffffff; --filter-edge:#e0e3eb;
+  padding:6px 12px; min-width:0; background:var(--filter-panel);
+  box-shadow:none; border-bottom:1px solid var(--filter-edge);
+  backdrop-filter:none;
+}
+.result-page.dark-mode .fixed-controls {
+  --filter-panel:#25252c; --filter-edge:#484851;
+  background:var(--filter-panel); box-shadow:none !important; backdrop-filter:none;
+}
+.result-page .filter-tabs,.result-page.dark-mode .filter-tabs {
+  box-sizing:border-box; width:max-content; max-width:100%; min-width:0;
+  display:flex; align-items:center; justify-content:flex-start;
+  gap:6px; padding:3px; border-radius:12px;
+  background:var(--filter-panel) !important; box-shadow:none !important;
+  overflow-x:auto; overscroll-behavior-x:contain;
+  scroll-behavior:smooth; scroll-snap-type:x proximity;
+  -webkit-overflow-scrolling:touch; scrollbar-width:none;
+}
+.result-page .filter-all { --pill-bg:#ede9fe; --pill-ink:#6355ca; }
+.result-page .filter-correct { --pill-bg:#dcfce7; --pill-ink:#166534; }
+.result-page .filter-incorrect { --pill-bg:#fee2e2; --pill-ink:#b91c1c; }
+.result-page .filter-skipped { --pill-bg:#ffedd5; --pill-ink:#9a3412; }
+.result-page.dark-mode .filter-all { --pill-bg:#44335e; --pill-ink:#c4b5fd; }
+.result-page.dark-mode .filter-correct { --pill-bg:#1d4034; --pill-ink:#86efac; }
+.result-page.dark-mode .filter-incorrect { --pill-bg:#422b30; --pill-ink:#fca5a5; }
+.result-page.dark-mode .filter-skipped { --pill-bg:#53392a; --pill-ink:#fdba74; }
+.result-page .filter-tabs .filter-tab,
+.result-page.dark-mode .filter-tabs .filter-tab {
+  box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center;
+  flex:0 0 auto; gap:5px; min-width:0; min-height:38px;
+  padding:8px 12px; border:1px solid transparent; border-radius:999px;
+  background:var(--pill-bg) !important; color:var(--pill-ink) !important;
+  font:inherit; font-size:13px; font-weight:500; line-height:1.3;
+  white-space:nowrap; box-shadow:none; scroll-snap-align:start;
+  transition:border-color .18s ease,filter .18s ease,transform .15s ease;
+}
+.result-page .filter-tabs .filter-tab::before { content:none; }
+.result-page .filter-tabs .filter-tab.active,
+.result-page.dark-mode .filter-tabs .filter-tab.active {
+  border-color:var(--pill-ink); font-weight:600; box-shadow:none;
+}
+.result-page .filter-tabs .filter-tab svg { display:block; width:17px; height:17px; flex:0 0 17px; }
+.result-page .filter-tabs .filter-tab:hover { filter:brightness(.96); }
+.result-page .filter-tabs .filter-tab:active { transform:scale(.98); }
+.result-page .filter-tabs .filter-tab:focus-visible { outline:2px solid var(--pill-ink); outline-offset:-3px; }
+@media(max-width:768px) {
+  .result-page .fixed-controls { padding:5px 9px; }
+  .result-page .filter-tabs,.result-page.dark-mode .filter-tabs { width:100%; }
+  .result-page .filter-tabs .filter-tab { padding:7px 10px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .result-page .filter-tabs { scroll-behavior:auto; }
+  .result-page .filter-tabs .filter-tab { transition:none; }
+  .result-page .filter-tabs .filter-tab:active { transform:none; }
+}

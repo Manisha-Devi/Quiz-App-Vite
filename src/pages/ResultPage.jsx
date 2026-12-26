@@ -488,7 +488,7 @@ function ResultPage() {
 
       {/* Fixed Controls Section */}
       <div className="fixed-controls">
-        <div className="filter-tabs">
+        <div className="filter-tabs" role="group" aria-label="Filter results">
           {[
             { key: 'all', label: 'All', count: stats.total },
             { key: 'correct', label: 'Correct', count: stats.correct },
@@ -497,10 +497,18 @@ function ResultPage() {
           ].map(filter => (
             <button
               key={filter.key}
-              className={`filter-tab ${currentFilter === filter.key ? 'active' : ''}`}
+              type="button"
+              className={`filter-tab filter-${filter.key} ${currentFilter === filter.key ? 'active' : ''}`}
+              aria-pressed={currentFilter === filter.key}
               onClick={() => setCurrentFilter(filter.key)}
             >
-              {filter.label} ({filter.count})
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                {filter.key === 'all' ? <><path d="m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></> :
+                  filter.key === 'correct' ? <><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></> :
+                  filter.key === 'incorrect' ? <><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></> :
+                  <><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></>}
+              </svg>
+              <span>{filter.label} ({filter.count})</span>
             </button>
           ))}
         </div>
