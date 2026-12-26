@@ -26,7 +26,7 @@ import ResumeQuizPage from './pages/ResumeQuizPage';
 function HomePage() {
   const { search } = useLocation();
   const mode = new URLSearchParams(search).get("mode");
-  return mode === "upload" ? <UploadPage /> : studentToken() ? <StudentHome /> : <ServerDataPage />;
+  return mode === "upload" ? <UploadPage /> : mode === "quick" || !studentToken() ? <ServerDataPage /> : <StudentHome />;
 }
 
 function App() {
